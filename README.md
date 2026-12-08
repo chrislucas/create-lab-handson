@@ -17,6 +17,8 @@ Siga create-lab-handson/PROMPT.md para <arquivo_fonte>.
 
 **Já tem um projeto Android?** Se houver um na pasta onde o Claude Code foi aberto (ou na do tema), o lab é construído dentro dele: o código vai para `<namespace>.labs.<algolab>`, os documentos para `labs/<algolab>/` e o esqueleto do kit não é usado ([`PROMPT.md` §1.2](PROMPT.md#12-projeto-android-existente)). Para forçar o esqueleto: `Ajustes: use o esqueleto`.
 
+**Arquivos de código soltos** (ex.: um `.kt` ou `.go` ao lado do PDF, fora de um build) também são fonte: o assistente decide se cada um é ponto de partida (vira a versão ingênua e é melhorado), só referência ou descartado, e explica por quê ([`PROMPT.md` §1.3](PROMPT.md#13-arquivos-de-código-soltos)). Os originais nunca são alterados.
+
 Opcional: uma segunda linha `Ajustes: …` (lista em [`PROMPT.md` §6](PROMPT.md#6-ajustes-que-você-pode-pedir)).
 
 **Backend ou app + backend** (o servidor também é assunto):

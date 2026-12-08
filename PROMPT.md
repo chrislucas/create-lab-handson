@@ -24,7 +24,7 @@ Você vai criar um **laboratório hands-on** para eu me preparar para entrevista
 |---|---|
 | `FONTE` | o arquivo passado na linha de comando (relativo à raiz do repositório ou absoluto). Se for uma pasta, todos os documentos dela são fonte principal. |
 | `TEMA` | o diretório onde está `FONTE` (se `FONTE` for uma pasta, a própria pasta). **Tudo é criado aqui**: `01_teoria.md`, `02_perguntas_e_respostas.md` e a pasta do projeto `03_projeto_pratico/`. |
-| `FONTES` | `FONTE` mais os outros documentos de `TEMA` (PDFs, `.md`, links citados). Leia inteiro. Se já existirem `01_teoria.md` e `02_perguntas_e_respostas.md`, eles também são fonte (revise e complete; não reescreva do zero o que está bom). |
+| `FONTES` | `FONTE` mais os outros documentos de `TEMA` (PDFs, `.md`, links citados). Leia inteiro. Se já existirem `01_teoria.md` e `02_perguntas_e_respostas.md`, eles também são fonte (revise e complete; não reescreva do zero o que está bom). Arquivos de código soltos também entram ([§1.3](#13-arquivos-de-código-soltos)). |
 | `KIT` | a pasta onde está este arquivo. |
 | `CWD` | a pasta onde o assistente está sendo executado (o diretório de trabalho da sessão). |
 | `PROJETO` | o projeto Android existente encontrado pela [§1.2](#12-projeto-android-existente), se houver. Sem ele, o projeto é o esqueleto em `TEMA/03_projeto_pratico/`. |
@@ -76,6 +76,27 @@ Antes do plano, procure um projeto Android que já exista:
 | Entrada para os labs | Home do esqueleto | a menos invasiva possível e fora do fluxo do produto: de preferência uma `Activity` de labs em `src/debug/` com ícone próprio; senão um item de menu de debug. Registre onde ficou |
 | Arquivos do projeto que já existiam | — | só os pontos de registro (DI, navegação, manifesto, catálogo, `build.gradle` do módulo). Liste cada um no `README.md` do lab ("arquivos do projeto alterados") |
 
+#### 1.3 Arquivos de código soltos
+
+Na mesma busca da §1.2, procure **arquivos de código soltos**: `.kt`, `.java`, `.go`, `.rs`, `.py`, `.ts`, `.sql`, `.proto`, `build.gradle*`, trechos de manifesto etc. que **não** fazem parte de um build (não estão sob um módulo de um projeto Gradle nem de um `go.mod`/`Cargo.toml`/`package.json`). Exemplo: `TotpGenerator.kt` ao lado do PDF, numa pasta `*-android/` que ainda não tem Gradle.
+
+Eles são `FONTES`: documentação ou exemplo do que eu quero fazer. Leia cada um **inteiro**, como leria um trecho de código de um post, e dê um veredito:
+
+| Veredito | Quando | O que fazer |
+|---|---|---|
+| **ponto de partida** | a ideia é boa e o código serve de base, mesmo com defeitos | parta dele no lab. Se tiver bugs ou fraquezas que o tema explica, ele é a **versão ingênua** do lab: o 💥 mostra o defeito real do meu arquivo, e a correção vem no passo seguinte. Melhore o resto (nomes, testabilidade, relógio e dispatchers injetáveis, arquitetura do kit) e diga no GUIA o que mudou em relação ao original e por quê |
+| **referência** | mostra a intenção (API, formato, fluxo), mas a implementação não serve de base (outra stack, código de exemplo, abordagem superada) | use como especificação do que o lab tem de fazer; implemente do jeito certo |
+| **descartado** | errado, inseguro ou fora do tema, sem nada que valha aproveitar | não use; explique por quê |
+
+Para decidir, analise como as fontes (§2): compila? está correto (casos de borda, concorrência, segurança, tempo)? segue boas práticas atuais? é testável? resolve o problema real do tema? Quando possível, **prove** o veredito: rode o arquivo ou um teste contra ele na solução (fase 3) e guarde o resultado (ex.: "o código original aceita o código anterior fora da janela: teste X falha").
+
+Registre:
+- no plano (fase 2), uma linha por arquivo: veredito + motivo;
+- na teoria, §8 ("⚠️ O que as fontes erram…"), os defeitos encontrados, citando o arquivo;
+- no GUIA, no passo em que o arquivo é usado, o caminho dele e o que muda.
+
+**Nunca altere, mova nem apague os arquivos soltos.** O lab copia o que aproveita; os originais ficam como estão. Se um deles estiver dentro do `PROJETO` (§1.2), continua lá intocado, a menos que eu peça.
+
 ### 2. Essência (não negociável)
 
 - **Problemas reais.** O que engenheiros sênior/staff resolvem em apps com milhões de usuários, não exemplos de tutorial.
@@ -111,6 +132,7 @@ Não crie `PROMPT.md` no projeto: o prompt mora no kit.
 **Fase 1 — Estudo.** Leia `FONTES` inteiras. Escreva (ou revise) `01_teoria.md` e `02_perguntas_e_respostas.md`. Pesquise a documentação oficial quando as fontes forem vagas ou antigas; versões de referência no topo da teoria.
 
 **Fase 2 — Plano do laboratório.** Liste também as sugestões das fontes que vieram sem código e decida, uma a uma, se entram (§2). Decida e registre (vai para o README e a ARQUITETURA do projeto):
+- **Arquivos soltos** ([§1.3](#13-arquivos-de-código-soltos)): veredito de cada um (ponto de partida, referência ou descartado) e onde entra no lab.
 - **Nome do app** (`<Algo>Lab`, PascalCase) e **pacote** (`dev.handson.<algolab>`). Com `PROJETO`: diga qual projeto será usado e qual o pacote do lab (`<namespace>.labs.<algolab>`); `<algolab>` continua sendo o nome curto do lab.
 - **Labs** (2 a 5 features): cada um demonstra um eixo do tema. Para cada lab: o problema real, a versão ingênua, o sintoma, a ferramenta que o mostra, a correção, o teste que a valida.
 - **Instrumentos** (vêm prontos no esqueleto): o que não é o foco, mas é necessário para observar (fakes de rede/banco com contadores, diário que sobrevive ao processo, gerador de carga, painel de métricas).

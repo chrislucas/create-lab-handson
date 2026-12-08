@@ -22,7 +22,7 @@ Você vai criar um **laboratório hands-on** de **backend** ou de **mobile + bac
 
 ### 1. Entradas e leitura obrigatória
 
-As entradas são as do [`PROMPT.md` §1](PROMPT.md#1-entradas) (`FONTE`, `TEMA`, `FONTES`, `KIT`, `AJUSTES`). `TEMA` é o diretório do arquivo fonte; **tudo é criado lá**. Se `TEMA` já tiver projetos de código (ex.: `*-android/`, `*-backend/` com arquivos soltos), eles são `FONTES`: leia, aproveite as ideias e **não os altere**.
+As entradas são as do [`PROMPT.md` §1](PROMPT.md#1-entradas) (`FONTE`, `TEMA`, `FONTES`, `KIT`, `AJUSTES`). `TEMA` é o diretório do arquivo fonte; **tudo é criado lá**. Se `TEMA` já tiver projetos de código (ex.: `*-android/`, `*-backend/` com arquivos soltos), eles são `FONTES`: leia, aproveite as ideias e **não os altere**. As §1.2 (projeto Android existente) e §1.3 (arquivos de código soltos: veredito de ponto de partida, referência ou descartado) do [`PROMPT.md`](PROMPT.md#13-arquivos-de-código-soltos) valem aqui, para os dois lados: um `.go` solto é analisado como o `.kt` solto.
 
 Leia, antes de escrever qualquer coisa:
 1. [`PROMPT.md`](PROMPT.md): **§2 (Essência), §4 (Fases) e §5 (Qualidade) valem aqui** com as diferenças descritas abaixo. Não as repita nos documentos; aplique-as.
