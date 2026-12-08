@@ -76,6 +76,8 @@ Antes do plano, procure um projeto Android que já exista:
 | Entrada para os labs | Home do esqueleto | a menos invasiva possível e fora do fluxo do produto: de preferência uma `Activity` de labs em `src/debug/` com ícone próprio; senão um item de menu de debug. Registre onde ficou |
 | Arquivos do projeto que já existiam | — | só os pontos de registro (DI, navegação, manifesto, catálogo, `build.gradle` do módulo). Liste cada um no `README.md` do lab ("arquivos do projeto alterados") |
 
+**`PROJETO` que é um template recém-criado** (só o que o assistente do Android Studio gera: uma `MainActivity` com `Greeting`, o tema, os testes de exemplo; sem features nem histórico de produto): o projeto foi criado **para** o tema, então o lab é o próprio app. O código fica na raiz do `namespace`, com a estrutura de `KIT/ARQUITETURA.md`; a `MainActivity` é a entrada (sem `Activity` de labs); os documentos continuam em `PROJETO/labs/<algolab>/`. Registre isso como desvio consciente. Se as versões do template forem antigas demais para as bibliotecas do tema (ex.: Kotlin que não lê os metadados delas), atualize o mínimo necessário e liste no `ARQUITETURA.md` do lab.
+
 #### 1.3 Arquivos de código soltos
 
 Na mesma busca da §1.2, procure **arquivos de código soltos**: `.kt`, `.java`, `.go`, `.rs`, `.py`, `.ts`, `.sql`, `.proto`, `build.gradle*`, trechos de manifesto etc. que **não** fazem parte de um build (não estão sob um módulo de um projeto Gradle nem de um `go.mod`/`Cargo.toml`/`package.json`). Exemplo: `TotpGenerator.kt` ao lado do PDF, numa pasta `*-android/` que ainda não tem Gradle.
@@ -149,6 +151,7 @@ Com `PROJETO`, a solução é uma cópia dele: `rsync -a --exclude build --exclu
 Implemente **tudo** o que o GUIA vai pedir, passo a passo, na ordem do GUIA (o código de cada passo tem de compilar sozinho, sem depender dos passos seguintes). A cada passo: `./gradlew :app:assembleDebug :app:testDebugUnitTest`. Depois:
 - **Valide cada 💥 por mutação:** aplique o bug numa cópia, rode, e guarde a mensagem real (falha de teste, log, número). É ela que vai no GUIA.
 - **Comportamento de runtime** (processo, sistema, rede, renderização, performance): rode no emulador/aparelho (comandos em `GOTCHAS.md` e `AMBIENTE_LOCAL.md`) e marque com 🔬 o que foi verificado. O que não der para reproduzir vira "roteiro" com a ressalva explícita.
+- **Arquivos que evoluem por vários passos** (o app cresce em versões: v1 simples → v2 → …): ao fim de cada passo verde, guarde uma cópia da solução (`snap/pN`). O GUIA mostra cada arquivo na versão do passo com `@@M caminho @pN@@` e o `reproduzir` lê de `--versao pN=snap/pN` (ver [`scripts/README.md`](scripts/README.md)). Versões que o usuário quer guardar viram branches sugeridas no GUIA.
 - **Testes com threads reais ou tempo real:** rode várias vezes; crie disputa artificial se o ambiente ocioso esconder o bug.
 - Anote os **números** medidos (com aparelho/API: números de emulador são só relativos).
 
@@ -161,7 +164,7 @@ Com `PROJETO`: não rode o `novo_projeto.sh`. Os instrumentos e placeholders ent
 
 **Fase 5 — Documentos.** Escreva `GUIA.md`, `README.md` e `ARQUITETURA.md` do projeto pelos modelos. O código do GUIA sai da solução que compilou: escreva um modelo `GUIA.tpl.md` no scratchpad com marcadores (`@@M caminho@@` para cada arquivo, `<!-- @@edit … @@ -->` para edições pontuais como a troca da navegação) e use [`KIT/scripts/guia.py`](scripts/guia.py):
 - `gerar` insere os arquivos da solução e avisa se algum ficou de fora do GUIA;
-- `reproduzir` aplica os passos em ordem sobre uma cópia do esqueleto e roda build + testes ao fim de cada um. **Todo passo tem de sair verde, com a contagem de testes que o GUIA anuncia.**
+- `reproduzir` aplica os passos em ordem sobre uma cópia do esqueleto e roda build + testes ao fim de cada um. **Todo passo tem de sair verde, com a contagem de testes que o GUIA anuncia.** Com `--comparar <solução>`, confirme também que a cópia final é idêntica à solução.
 Com `PROJETO`: `--esqueleto PROJETO`, raízes apontando para o pacote do lab no módulo do app, `--cmd` e `--junit` com o nome real do módulo (ex.: `:feature:x:testDebugUnitTest`, `'feature/x/build/test-results/**/*.xml'`); os caminhos no GUIA partem da raiz do `PROJETO`.
 Revise os links relativos (`../01_teoria.md#…`, `../02_perguntas_e_respostas.md#…`): âncoras no estilo do GitHub; evite linkar títulos com emoji.
 

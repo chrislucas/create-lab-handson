@@ -10,12 +10,14 @@
 - **`compileSdk` 37 falha no `checkAarMetadata` com Compose BOM 2026.12** → use `compileSdk { version = release(37) { minorApiLevel = 1 } }`.
 - **AGP 9 já tem Kotlin embutido.** Aplicar `org.jetbrains.kotlin.android` quebra o build. Só `compose-compiler` e `kotlin-serialization`.
 - **Gradle 9 falha `testDebugUnitTest` se existem fontes de teste sem nenhum `@Test`** → o esqueleto tem `AppContainerTest`; mantenha pelo menos um teste.
+- **Projeto existente com Kotlin antigo (ex.: template com 2.2.x) não compila com as bibliotecas atuais**: `Module was compiled with an incompatible version of Kotlin. The binary version of its metadata is 2.4.0, expected version is 2.2.0` (kotlinx-serialization 1.13 e Navigation 3 trazem `kotlin-stdlib` 2.4). Suba `kotlin` no catálogo (2.5.0) e registre a mudança na ARQUITETURA do lab.
 - Pelo terminal, sem `local.properties` nem `ANDROID_HOME`, o build falha com "SDK location not found". O Studio cria o arquivo; `scripts/novo_projeto.sh` também, se achar o SDK (`ANDROID_HOME` ou caminho padrão).
 
 ## Coroutines e Flow
 
 - **`distinctUntilChanged()` em `StateFlow` é erro de compilação** (deprecated com nível ERROR: `StateFlow` já é distinto).
-- **`advanceUntilIdle()` não roda tarefas do `backgroundScope`** até o fim. Escritores que precisam terminar no teste vão num `launch` comum, não no `backgroundScope`.
+- **`advanceUntilIdle()` não roda tarefas do `backgroundScope`** até o fim. Escritores que precisam terminar no teste vão num `launch` comum, não no `backgroundScope`. Quando o `backgroundScope` faz o papel de um escopo de app (o que se testa é justamente o trabalho de fundo), avance com `runCurrent()` e `advanceTimeBy()`, que rodam as tarefas de fundo.
+- **Turbine + `stateIn(scope, …, inicial)`**: o primeiro `awaitItem()` é o valor **inicial**, antes do `combine`/`map` emitir. Consuma-o explicitamente.
 - **`limitedParallelism(1)` serializa, mas não fixa a thread**: só troca de thread sob disputa do pool. Teste que prova isso precisa de carga artificial no `Dispatchers.IO`.
 - Testes com threads reais: um ambiente ocioso esconde condições de corrida. Crie disputa e rode o teste várias vezes antes de publicar.
 
@@ -31,16 +33,18 @@
 
 ## Robolectric
 
+- **`Bitmap.compress` de verdade na JVM** exige `@GraphicsMode(GraphicsMode.Mode.NATIVE)`. Imagem de teste para compressão precisa parecer foto (ruído por pixel): blocos de cor lisa alinhados à grade 8×8 do JPEG comprimem melhor no original do que reduzidos, e o teste "ficou menor" falha.
+
 - **Robolectric 4.18 com toolchain JDK 17** → o SDK 36 exige Java 21. Crie `app/src/test/resources/robolectric.properties` com `sdk=35`.
 - Precisa de `testOptions.unitTests.isIncludeAndroidResources = true`.
 
 ## Testes de UI do Compose na JVM (Robolectric)
 
 - Dependências: `testImplementation(platform(compose.bom))`, `testImplementation(ui-test-junit4)`, `debugImplementation(ui-test-manifest)`, `testImplementation(robolectric)`.
-- **`createComposeRule()` do pacote `junit4` está deprecated** → use `androidx.compose.ui.test.junit4.v2.createComposeRule`.
+- **`createComposeRule()` do pacote `junit4` está deprecated na BOM 2026.12** → use `androidx.compose.ui.test.junit4.v2.createComposeRule`. Em BOMs anteriores (ex.: 2026.02, de projetos existentes) o pacote `v2` não existe (`Unresolved reference 'v2'`): use o `createComposeRule` clássico.
 - **Limites de um nó com `clickable` são os do próprio `clickable`**, não os da cadeia inteira: `assertWidthIsEqualTo` num alvo com `padding` antes do `clickable` mede só o conteúdo. Para geometria, ponha a `testTag` num contêiner (palco) de tamanho fixo.
 - **Contar recomposições:** `SideEffect { state.intValue++ }` num `@Composable` marcado com **`@NonRestartableComposable`**; sem a anotação o rastreador é "skippable" e o contador fica em 1. Leia o número em **outro** escopo (senão o medido recompõe em loop). Um `Box` inline divide o escopo de quem o contém: meça uma função separada.
-- Tempo controlado: `rule.mainClock.autoAdvance = false` + `advanceTimeBy(ms)`.
+- Tempo controlado: `rule.mainClock.autoAdvance = false` + `advanceTimeBy(ms)`. Mudou um estado **fora** da composição (`restart++` no corpo do teste)? Chame `rule.waitForIdle()` **antes** de `advanceTimeBy`: a notificação do snapshot passa pelo looper do Robolectric, e na ordem inversa a recomposição só acontece no avanço seguinte. `runOnIdle {}` sozinho não resolve.
 - **A fase de desenho só roda quando alguém pede pixels:** `@GraphicsMode(GraphicsMode.Mode.NATIVE)` + `onNodeWithTag(..).captureToImage()` (cada captura = um frame). Sem isso, contadores de draw ficam em 0.
 - `performScrollTo()` não acha item de lista/grade preguiçosa ainda não composto → `onNode(hasScrollToKeyAction()).performScrollToKey(key)`.
 - Finders usam a árvore **mesclada** (`useUnmergedTree = false`): um `Text` igual a um chip de filtro dá "found 2 nodes"; um nó escondido por `clearAndSetSemantics` ainda existe com `useUnmergedTree = true`.
@@ -63,6 +67,9 @@
 - Arquivos de emulador `goldfish`/`qemu` (`/dev/qemu_pipe`…) existem na API 33 e **não** na 36 (virtio). A imagem Google APIs é `dev-keys`, não `test-keys`.
 - `adb shell input tap` gera toque de **aparelho virtual** (`deviceId=-1`, `touchMajor=0`); o touchscreen do emulador (`adb emu event mouse X Y`) gera toque de aparelho "real" (`virtual=false`). Use os dois para contrastar humano × robô.
 - `adb shell screenrecord` **não** dispara `addScreenRecordingCallback` nem `DisplayManager`; `KEYCODE_SYSRQ` (`adb shell input keyevent 120`) dispara o callback de print (API 34+). `overlay_display_devices` cria um display secundário (e `onDisplayChanged` dispara várias vezes por display). Restaure as `settings` que mexer (`settings delete global overlay_display_devices`).
+- **Câmera aberta ou fechada:** `adb shell dumpsys media.camera | grep "Device .* is"` (`Device 1 is open` / `is closed, no client instance`). Com Navigation 3, o `LocalLifecycleOwner` de cada entrada é destruído ao sair da pilha, e o CameraX desvincula sozinho: um `unbind` esquecido só aparece com outro dono (ex.: a Activity).
+- **AVD em modo avião** (ícone ✈ na barra de status) → OkHttp falha com `Failed to connect to /10.0.2.2:8080`. `adb shell settings get global airplane_mode_on`; `adb shell cmd connectivity airplane-mode disable|enable`. Restaure o estado original no fim.
+- **Emulador fechado no meio de um comando:** `adb -s <serial> …` fica em `- waiting for device -` para sempre e trava a cadeia de comandos. Em sessões longas, confira `adb devices` antes de cada bloco ou use `timeout`. Se o emulador foi fechado por alguém, não o religue sem perguntar.
 - **Emulador compartilhado:** se outro trabalho (ex.: macrobenchmark) usa o mesmo emulador, ele toma o primeiro plano e o seu app "fecha". Use outro emulador e `ANDROID_SERIAL`.
 
 ## Rust / JNI no app
@@ -77,6 +84,11 @@
 - O linker do NDK já liga RELRO completo e `BIND_NOW`, e um `cdylib` só exporta os `#[no_mangle]`: version script e `-z relro -z now` são redundantes. Meça com `llvm-nm -D`, `llvm-readelf -d`, `llvm-strings` do NDK.
 - `TextView.setText(CharSequence)` cria `String` (`stringOrSpannedString`); `setText(char[], 0, n)` guarda o array (`CharWrapper`). Teste pela identidade do array.
 
+## Rede (OkHttp 5)
+
+- **`mockwebserver3`**: `MockResponse` é imutável → `MockResponse.Builder().code(500).headersDelay(5, TimeUnit.SECONDS).build()`; `RecordedRequest.body` é `ByteString?` (`.utf8()`); `takeRequest(2, TimeUnit.SECONDS)` não trava o teste para sempre.
+- Teste de cancelamento de chamada HTTP: use `runBlocking` + `Dispatchers.IO` (tempo **real**) e um servidor que segura a resposta; meça o `cancelAndJoin()`.
+
 ## Medições
 
 - Números de emulador são **relativos**: sempre diga aparelho/API junto do número.
@@ -85,6 +97,7 @@
 ## Shell (zsh, padrão no macOS)
 
 - zsh **não** divide variáveis em palavras: `R="--a x --b y"; cmd $R` passa um argumento só. Use `${=R}` (ou um array). O mesmo vale para listas de `--exclude` em `diff`/`rsync`.
+- Scripts que montam muitos argumentos repetidos (`--versao p0=… --versao p1=…`): escreva um script `bash` com array (`V+=(--versao "p$i=…")` e `"${V[@]}"`), em vez de lutar com a divisão de palavras do zsh.
 - Heredoc com crases ou `$`: use `<<'EOF'` (com aspas), senão o shell executa o que está entre crases.
 
 ## Backend (qualquer stack)

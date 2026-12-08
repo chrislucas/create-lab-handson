@@ -153,21 +153,24 @@ Garante duas regras do [`PROMPT.md`](../PROMPT.md):
 Requer Python 3.9 ou mais novo e usa só a biblioteca padrão.
 
 ```text
-python3 guia.py gerar      MODELO SAIDA --solucao DIR [--raiz L=dir]... [--cobrir GLOB]... [--ignorar TRECHO]...
-python3 guia.py reproduzir MODELO --solucao DIR --esqueleto DIR --cmd 'CMD' [--raiz L=dir]...
-                           [--junit GLOB] [--passos N,M] [--dir-trabalho DIR] [--manter]
+python3 guia.py gerar      MODELO SAIDA --solucao DIR [--raiz L=dir]... [--versao TAG=DIR]...
+                           [--cobrir GLOB]... [--ignorar TRECHO]...
+python3 guia.py reproduzir MODELO --solucao DIR --esqueleto DIR --cmd 'CMD' [--raiz L=dir]... [--versao TAG=DIR]...
+                           [--junit GLOB] [--passos N,M] [--dir-trabalho DIR] [--manter] [--comparar DIR]
 python3 guia.py -h | gerar -h | reproduzir -h
 ```
 
 ### O modelo (`GUIA.tpl.md`)
 
-É o GUIA em Markdown com três tipos de marcador. Ele fica no scratchpad, junto da solução: não vai para o lab.
+É o GUIA em Markdown com quatro tipos de marcador. Ele fica no scratchpad, junto da solução: não vai para o lab.
 
 | Marcador | Em `gerar` | Em `reproduzir` |
 |---|---|---|
 | `@@M caminho/Arquivo.kt@@` | troca pelo rótulo `` `caminho/Arquivo.kt`: `` + bloco de código com o arquivo inteiro da solução | copia o arquivo da solução para a cópia do esqueleto |
 | `@@T caminho/ArquivoTest.kt@@` | idem, rótulo com "(teste)" | idem |
 | `@@<LETRA> caminho@@` (qualquer letra maiúscula) | idem, rótulo sem sufixo | idem |
+| `@@M caminho/Arquivo.kt @TAG@@` | idem, lendo o arquivo da **versão** `TAG` (`--versao TAG=DIR`) em vez da solução final | idem, copiando de `DIR` |
+| `<!-- @@rm arquivo @@ -->` | **some** do GUIA | apaga o `arquivo` (caminho a partir da raiz do projeto) da cópia; arquivo inexistente gera `⚠️ passo N: @@rm não encontrou …` |
 | `<!-- @@edit arquivo \| regex \| substituição @@ -->` | **some** do GUIA (é comentário HTML) | aplica `re.sub(regex, substituição, flags=re.M)` no `arquivo` (caminho a partir da raiz do projeto); a substituição aceita `\1` |
 | `## Passo N` (título, no início da linha; o resto do título é livre: `## Passo 4 [backend]: …`) | texto normal | divide o modelo em passos; `N` é o que `--passos` usa. O que vem antes do primeiro passo é ignorado |
 
@@ -194,6 +197,8 @@ python3 guia.py -h | gerar -h | reproduzir -h
 
   Extensão fora da lista: o bloco sai sem linguagem.
 - **Edições:** para o leitor ver a mudança, escreva-a também em texto visível no passo. O marcador `@@edit` só a aplica no `reproduzir`.
+- **Versões (`@TAG`):** para labs em que o mesmo arquivo evolui por vários passos (v1 simples → v2 → …). Durante a fase 3, ao fim de cada passo verde, copie a solução para um diretório por passo (ex.: `rsync -a --exclude build --exclude .gradle SOL/ snap/p3/`) e escreva os marcadores com a versão do passo (`@@M core/di/AppContainer.kt @p3@@`). `DIR` tem a mesma estrutura da solução; o destino na cópia é o mesmo caminho. Um arquivo pode aparecer em vários passos, cada vez com uma versão: o GUIA mostra o arquivo inteiro (ponha em `<details>` quando a mudança for pequena e diga em texto o que mudou).
+- **Remoções:** o texto do passo deve dizer ao leitor o que apagar; o `@@rm` só aplica no `reproduzir`.
 - **Separadores do `@@edit`:** o separador é ` | ` (com espaços). A regex não pode conter ` | `; use `\|` ou uma classe de caracteres.
 
 ### `gerar`
@@ -206,13 +211,15 @@ python3 guia.py -h | gerar -h | reproduzir -h
 | `--raiz L=dir` | se o modelo tiver `@@L …@@` | sim, uma por letra | prefixo (relativo a `--solucao`) dos marcadores da letra `L`. `L=` (vazio) = raiz da solução. A barra final é opcional |
 | `--cobrir GLOB` | não | sim | arquivos da solução (glob relativo a `--solucao`, `**` recursivo) que **devem** aparecer no GUIA; o script lista os que faltam |
 | `--ignorar TRECHO` | não | sim | tira da cobertura os caminhos que contêm `TRECHO` (substring, não glob) |
+| `--versao TAG=DIR` | se o modelo tiver `@TAG` | sim, uma por versão | diretório de onde os marcadores `@TAG` leem. Versão sem `--versao`: `versão "TAG" não definida`, saída `1` |
 
 O `gerar` sempre:
 - Troca os marcadores.
-- Apaga os `@@edit`.
+- Apaga os `@@edit` e os `@@rm`.
 - Junta linhas em branco repetidas.
 - Imprime `SAIDA: N linhas, K arquivos inseridos`.
-- Avisa `⚠️ inseridos mais de uma vez` se um arquivo aparece em dois passos. Pela regra do kit, um arquivo nasce em um passo e as mudanças posteriores são `@@edit`.
+- Avisa `⚠️ inseridos mais de uma vez` se o mesmo arquivo **na mesma versão** aparece em dois passos. Pela regra do kit, um arquivo nasce em um passo e as mudanças posteriores são `@@edit` ou uma nova versão (`@TAG`).
+- A cobertura considera o caminho, qualquer que seja a versão.
 
 **Combinações de `--cobrir`/`--ignorar`:**
 
@@ -234,10 +241,12 @@ Fora esses dois casos, a saída é `0`, mesmo com avisos de cobertura ou de dupl
 Roteiro:
 1. Copia `--esqueleto` para um diretório novo.
 2. Para cada `## Passo N`, em ordem:
-   1. Copia os arquivos dos marcadores da solução.
-   2. Aplica os `@@edit`.
-   3. Roda `--cmd` com `sh` dentro da cópia.
-3. Imprime uma linha por passo: `passo N: exit=X`, com contagem de testes quando há `--junit`. Abaixo dela vêm até 6 linhas de erro da saída do comando. Contam como erro as linhas que começam com `e: `, `error`, `FAIL`, `--- FAIL`, `panic:`, `E   `, ou que contêm `: error`.
+   1. Copia os arquivos dos marcadores (da solução ou da versão `@TAG`).
+   2. Apaga os arquivos dos `@@rm`.
+   3. Aplica os `@@edit`.
+   4. Roda `--cmd` com `sh` dentro da cópia.
+3. Com `--comparar DIR`, compara a cópia final com `DIR` (normalmente a solução) e imprime `✅ a cópia reproduzida é idêntica a DIR` ou as listas `só na cópia`, `só na referência` e `diferentes`. Ignora `build/`, `.gradle/`, `.idea/`, `.kotlin/`, `local.properties` e `.DS_Store`. É a prova de que o GUIA reconstrói a solução **inteira**, não só que cada passo compila.
+4. Imprime uma linha por passo: `passo N: exit=X`, com contagem de testes quando há `--junit`. Abaixo dela vêm até 6 linhas de erro da saída do comando. Contam como erro as linhas que começam com `e: `, `error`, `FAIL`, `--- FAIL`, `panic:`, `E   `, ou que contêm `: error`.
 
 O `stdout` do comando não é mostrado; o diagnóstico vem pelo `exit` e pelas linhas de erro. Um passo que falha não interrompe os seguintes.
 
@@ -254,14 +263,16 @@ Na cópia do esqueleto, nunca entram `.git/`, `build/`, `.gradle/`, `.idea/`, `.
 | `--passos N,M` | não | não | só roda `--cmd` nestes passos. **Os arquivos e edições de todos os passos continuam sendo aplicados**, para o passo N partir do estado certo. Número inexistente: nenhum comando roda e não há aviso |
 | `--dir-trabalho DIR` | não | não | diretório (que deve existir) onde criar a cópia `guia_reproduzir_XXXX`. Padrão: o temp do sistema. Use o scratchpad |
 | `--manter` | não | não | não apaga a cópia no fim (para abrir no Android Studio, rodar o app ou depurar um passo) |
+| `--versao TAG=DIR` | se o modelo tiver `@TAG` | sim | como no `gerar` |
+| `--comparar DIR` | não | não | no fim, compara a cópia com `DIR` (ver o roteiro). Diferença conta como problema (saída `1`) |
 
 **Código de saída:**
-- `1` se algum passo terminou com `exit ≠ 0`, se algum teste falhou (com `--junit`) ou se algum `@@edit` não encontrou a regex. A edição não encontrada também gera a linha `⚠️ passo N: edição não encontrou …`.
+- `1` se algum passo terminou com `exit ≠ 0`, se algum teste falhou (com `--junit`), se algum `@@edit` não encontrou a regex, se algum `@@rm` não encontrou o arquivo ou se o `--comparar` achou diferença. A edição não encontrada também gera a linha `⚠️ passo N: edição não encontrou …`.
 - `0` se tudo passou.
 
 Por isso o `reproduzir` serve de verificação em script: `guia.py reproduzir … && echo GUIA ok`.
 
-**Todas as combinações das opções opcionais.** `--raiz` é repetível e independente das outras: entra sempre que o modelo usar a letra.
+**Todas as combinações das opções opcionais.** `--raiz` e `--versao` são repetíveis e independentes das outras: entram sempre que o modelo usar a letra ou a versão. `--comparar` também é independente: só acrescenta a comparação final (e o código de saída `1` se houver diferença), qualquer que seja a combinação abaixo.
 
 | `--junit` | `--passos` | `--dir-trabalho` | `--manter` | Comportamento |
 |---|---|---|---|---|
@@ -318,3 +329,16 @@ Em `core/navigation/AppNavigation.kt`, troque o placeholder pela Route:
 
 <!-- @@edit app/src/main/kotlin/dev/handson/x/core/navigation/AppNavigation.kt | ^(\s*)entry<Lab1Destination> \{ LabPlaceholder.*$ | \1entry<Lab1Destination> { RaspRoute(onBack = back) } @@ -->
 ```
+
+**Versões por passo** (lab em que os arquivos evoluem; um snapshot da solução por passo, em `snap/pN`):
+
+```bash
+#!/bin/bash   # bash, não zsh: o array monta os --versao
+V=(); for i in $(seq 0 11); do V+=(--versao "p$i=$S/snap/p$i"); done
+python3 guia.py reproduzir GUIA.tpl.md --solucao $S/sol --esqueleto $S/snap/p0 \
+  --raiz M=app/src/main/java/com/x/ --raiz T=app/src/test/java/com/x/ --raiz R= "${V[@]}" \
+  --cmd './gradlew :app:assembleDebug :app:testDebugUnitTest -q' --junit 'app/build/test-results/**/*.xml' \
+  --dir-trabalho $S/repro --comparar $S/sol
+```
+
+No modelo: `@@M core/di/AppContainer.kt @p3@@`, `@@R app/src/main/AndroidManifest.xml @p7@@` (raiz `R=` vazia = raiz do projeto) e `<!-- @@rm app/src/main/java/com/x/core/Provisorio.kt @@ -->`.
