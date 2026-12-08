@@ -1,0 +1,31 @@
+# Laboratórios de referência
+
+> O PROMPT manda ler **pelo menos um** destes projetos antes de escrever (§1). Eles são o padrão de **forma, tom e profundidade**: o novo lab deve ficar no mesmo nível.
+> Caminhos relativos à raiz do repositório. Ao criar um lab novo que fique bom, acrescente-o aqui.
+
+| Projeto | Teoria e perguntas | Projeto prático | O que ele exemplifica melhor |
+|---|---|---|---|
+| WorkManager × JobScheduler × Thread | `trabalho_em_background/workmanager_vs_jobscheduler_vs_thread/01_teoria.md`, `02_perguntas_e_respostas.md` | `trabalho_em_background/workmanager_vs_jobscheduler_vs_thread/03_projeto_pratico/` | **o mais completo**: 4 labs, instrumentos prontos (diário que sobrevive ao processo, servidor falso que conta duplicatas), experimentos com `adb` e emulador (🔬), Robolectric, Koin, guia de 15 passos, discussão extra (`04_*.md`) |
+| Backpressure | `flow/backpressure/01_teoria.md`, `02_perguntas_e_respostas.md` | `flow/backpressure/03_projeto_pratico/` | lab de **estratégias comparáveis** (chips alternam a estratégia em runtime) + features com fonte de alta frequência; `domain/engine`; testes com tempo virtual |
+| StateFlow × SharedFlow | `flow/stateflow_vs_sharedflow/01_teoria.md`, `02_perguntas_e_respostas.md` | `flow/stateflow_vs_sharedflow/android-stateflow-and-sharedflow/03_projeto_pratico/` | **DI manual** (`AppContainer` + `LocalAppContainer`), labs de API pura, desvios conscientes documentados na ARQUITETURA |
+| Modifiers do Compose | `jetpack_compose/modifier_labs/01_teoria.md`, `02_perguntas_e_respostas.md` | `jetpack_compose/modifier_labs/03_projeto_pratico/` | **tema de UI sem dados**: 8 labs com instrumentos de medição (contador de recomposições, contador de desenho, sonda de layout); todos os 💥 provados por **testes de UI na JVM** (Robolectric: toque em coordenadas, relógio controlado, `captureToImage`, árvore de semântica); regras puras que preveem o resultado; GUIA validado passo a passo |
+| SDK de segurança bancária | `seguranca/security_sdk/01_teoria.md`, `02_perguntas_e_respostas.md` | `seguranca/security_sdk/03_projeto_pratico/` | **referência de `mobile+backend`** (e de código nativo): três projetos (Android, Rust via JNI, Go) + `contrato/` OpenAPI com **vetores binários lidos pelos testes dos três lados**; o esqueleto do backend devolve `501` apontando o passo; contagem de testes por linguagem em cada passo; 💥 validados por mutação; e2e 🔬 com o servidor local (aceito × negado). GUIA grande (~6.000 linhas): é o teto, não a meta |
+| Busca com debounce | — | `flow/busca_com_debounce/android-debounce-typing-search/03_projeto_pratico/` | feature de produto com rede (Retrofit/OkHttp + MockWebServer), Koin |
+| Server-Sent Events | — | `flow/server_sent_events/android-server-sent-event/03_projeto_pratico/` | infraestrutura extra no esqueleto (servidor local em Python) |
+
+## O que ler em cada um
+
+1. `03_projeto_pratico/README.md`: como o lab se apresenta (o que o app faz, pronto × você escreve, perguntas cobertas).
+2. `03_projeto_pratico/GUIA.md`: o **sumário**, o **passo 0** e **dois passos completos** (um com 💥 validado e um de testes). Observe o tamanho: cada passo tem o código inteiro dos arquivos, o porquê, a verificação, o experimento que quebra e a pergunta de entrevista.
+3. `03_projeto_pratico/ARQUITETURA.md`: a seção "onde mora cada mecanismo" e a de escala.
+4. `01_teoria.md` (seções e a tabela de correções da fonte) e as 3 primeiras perguntas de `02_perguntas_e_respostas.md`.
+
+## Ordem de grandeza (para calibrar)
+
+| Entregável | Referências têm |
+|---|---|
+| `01_teoria.md` | 8–9 seções numeradas, tabelas, armadilhas com 🔬, tabela "o que a fonte erra" com 6–10 linhas |
+| `02_perguntas_e_respostas.md` | 20–30 perguntas, ~1/3 [Staff], code review, simulado final |
+| `GUIA.md` | 12–15 passos (0…N + bônus), 2.500–4.000 linhas, 25–45 testes ao final |
+| Esqueleto | compila, 3–6 testes de fumaça dos instrumentos, placeholders apontando o passo |
+| `mobile+backend` | o mesmo, por lado: esqueleto do servidor sobe e responde `501` com o passo; `contrato/openapi.yaml` + fixtures desde o passo 0 |

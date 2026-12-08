@@ -1,0 +1,320 @@
+# Scripts do kit
+
+Três scripts, um para cada momento da criação de um lab:
+
+| Script | Quando | O que faz |
+|---|---|---|
+| [`novo_projeto.sh`](#novo_projetosh) | fases 3 e 4 (Android) | copia `esqueleto/` para um destino e renomeia pacote, app, tema e rótulo |
+| [`novo_backend.sh`](#novo_backendsh) | fases 3 e 4 (backend) | copia `esqueleto_backend/<stack>/` para um destino e renomeia o módulo |
+| [`guia.py`](#guiapy) | fase 5 | `gerar`: monta o `GUIA.md` a partir de um modelo e da solução; `reproduzir`: aplica os passos do GUIA sobre o esqueleto e compila/testa a cada passo |
+
+Todos rodam a partir de qualquer diretório: os scripts acham o kit pelo próprio caminho. Os exemplos abaixo usam `KIT=/Users/…/medium-android-interview/create-lab-handson`.
+
+Os dois `.sh` seguem as mesmas regras:
+- **Não sobrescrevem nada.** Se o destino existe e tem arquivos, param sem mudar nada.
+- Se faltar argumento, imprimem o cabeçalho de ajuda.
+- Saem com código `1` em qualquer erro.
+
+---
+
+## `novo_projeto.sh`
+
+Cria um projeto Android pronto para compilar, a partir de [`../esqueleto/`](../esqueleto/).
+
+```text
+novo_projeto.sh <destino> <pacote> <NomeDoApp> ["Nome exibido"]
+```
+
+### Argumentos
+
+| # | Argumento | Obrigatório | Regra | Efeito |
+|---|---|---|---|---|
+| 1 | `destino` | sim | não existir, ou ser um diretório vazio | onde o projeto é criado (criado com `mkdir -p`) |
+| 2 | `pacote` | sim | `^[a-z][a-z0-9]*$`: minúsculo, sem ponto, sem hífen (`meulab`) | vira `dev.handson.<pacote>` em `namespace`, `applicationId` e pastas `kotlin/dev/handson/<pacote>/` (main e test) |
+| 3 | `NomeDoApp` | sim | `^[A-Z][A-Za-z0-9]*$`: PascalCase (`MeuLab`) | `MeuLabApp` (classe `Application`), `Theme.MeuLab`, `rootProject.name = "MeuLab"` |
+| 4 | `"Nome exibido"` | não | texto livre (use aspas se tiver espaço) | rótulo do app (`app_name`) e textos "Lab Kit". **Padrão: o próprio `NomeDoApp`** |
+
+Não há flags (`-x`/`--x`): só argumentos posicionais.
+
+### Variáveis de ambiente
+
+O script escreve `local.properties` (`sdk.dir=…`) com o **primeiro** destes caminhos que tiver uma pasta `platforms/`:
+
+1. `$ANDROID_HOME`
+2. `$ANDROID_SDK_ROOT`
+3. `~/Library/Android/sdk` (padrão do Android Studio no macOS)
+4. `~/Android/Sdk` (padrão no Linux)
+
+Se nenhum servir, o projeto é criado mesmo assim. O script avisa `⚠️ SDK não encontrado`, e **não** cria `local.properties`. Crie o arquivo à mão, ou exporte `ANDROID_HOME` e rode o script de novo em outro destino.
+
+### Todas as combinações
+
+| Argumentos | Destino | SDK encontrado? | Resultado | Saída |
+|---|---|---|---|---|
+| menos de 3 | qualquer | qualquer | imprime a ajuda, nada é criado | `1` |
+| 3 ou 4, `pacote` inválido | qualquer | qualquer | `pacote deve ser minúsculo, sem pontos` | `1` |
+| 3 ou 4, `NomeDoApp` inválido | qualquer | qualquer | `NomeDoApp deve ser PascalCase` | `1` |
+| 3 ou 4 válidos | existe e tem arquivos | qualquer | `já existe e não está vazio: nada foi feito` | `1` |
+| 3 válidos | não existe **ou** vazio | sim | projeto criado; rótulo = `NomeDoApp` | `0` |
+| 4 válidos | não existe **ou** vazio | sim | projeto criado; rótulo = 4º argumento | `0` |
+| 3 válidos | não existe **ou** vazio | não | projeto criado sem `local.properties` + aviso | `0` |
+| 4 válidos | não existe **ou** vazio | não | idem, com o rótulo do 4º argumento | `0` |
+| mais de 4 | | | os excedentes são ignorados | como a linha de 4 |
+
+As validações acontecem nesta ordem: quantidade → `pacote` → `NomeDoApp` → destino. A mensagem que aparece é a do primeiro erro.
+
+No fim, se ainda restar `labkit`/`LabKit` em `app/` ou `settings.gradle.kts`, o script lista os arquivos. Isso só acontece se você acrescentar arquivos ao `esqueleto/` com extensões que ele não trata: ele renomeia só `.kt`, `.kts`, `.xml` e `.toml`.
+
+### O que é copiado
+
+`esqueleto/` inteiro, exceto `build/`, `.gradle/`, `.idea/`, `.kotlin/` e `local.properties`. `gradlew` recebe `chmod +x`.
+
+### Exemplos
+
+```bash
+# Esqueleto do lab, na pasta do tema (fase 4)
+$KIT/scripts/novo_projeto.sh jetpack_compose/modifier_labs/03_projeto_pratico modifierlab ModifierLab "Modifier Lab"
+
+# Solução completa, no scratchpad (fase 3): mesmo pacote e nome, outro destino
+$KIT/scripts/novo_projeto.sh /tmp/…/modlab/sol modifierlab ModifierLab "Modifier Lab"
+
+# Lado Android de um lab mobile+backend
+$KIT/scripts/novo_projeto.sh seguranca/x/03_projeto_pratico/android xlab XLab "X Lab"
+
+# Sem rótulo: o app aparece como "MeuLab"
+$KIT/scripts/novo_projeto.sh /tmp/teste meulab MeuLab
+
+# SDK fora dos caminhos padrão
+ANDROID_HOME=/opt/android-sdk $KIT/scripts/novo_projeto.sh /tmp/teste meulab MeuLab
+```
+
+Validar: `(cd <destino> && ./gradlew :app:assembleDebug :app:testDebugUnitTest)`.
+
+---
+
+## `novo_backend.sh`
+
+Cria um projeto backend a partir de [`../esqueleto_backend/<stack>/`](../esqueleto_backend/).
+
+```text
+novo_backend.sh <destino> <stack> <nome>
+```
+
+### Argumentos
+
+| # | Argumento | Obrigatório | Regra | Efeito |
+|---|---|---|---|---|
+| 1 | `destino` | sim | não existir, ou ser um diretório vazio | onde o projeto é criado |
+| 2 | `stack` | sim | nome de uma pasta de `esqueleto_backend/` (hoje: `go`) | qual esqueleto copiar |
+| 3 | `nome` | sim | `^[a-z][a-z0-9]*$` (`totplab`) | Go: módulo `handson/<nome>` em `go.mod` e nos imports; título "`<nome>` API" |
+
+Não há flags nem variáveis de ambiente.
+
+### Todas as combinações
+
+| Argumentos | `stack` | Destino | Resultado | Saída |
+|---|---|---|---|---|
+| menos de 3 | | | imprime a ajuda | `1` |
+| 3, `nome` inválido | qualquer | qualquer | `nome deve ser minúsculo, sem pontos nem hífens` | `1` |
+| 3 válidos | sem pasta em `esqueleto_backend/` (ex.: `ktor`) | qualquer | lista as stacks disponíveis e aponta [`backend/STACKS.md`](../backend/STACKS.md) | `1` |
+| 3 válidos | existente | existe e tem arquivos | `nada foi feito` | `1` |
+| 3 válidos | `go` | não existe ou vazio | copia; renomeia `handson/labkit` → `handson/<nome>` em `*.go`, `go.mod`, `*.yaml`, `*.http` e `Makefile` | `0` |
+| 3 válidos | outra pasta que você criou em `esqueleto_backend/` | não existe ou vazio | só copia; diz para renomear conforme `STACKS.md` | `0` |
+| mais de 3 | | | os excedentes são ignorados | como a linha de 3 |
+
+Ordem das validações: quantidade → `nome` → `stack` → destino.
+
+Ao final, se restar `labkit` (sem diferenciar maiúsculas) em algum arquivo, ele é listado.
+
+O que não é copiado: `bin/`, `build/`, `.gradle/`, `node_modules/` e `.venv/`.
+
+### Exemplos
+
+```bash
+# Lab só de backend: o projeto é a raiz de 03_projeto_pratico
+$KIT/scripts/novo_backend.sh /…/my-topt-authenticator/03_projeto_pratico go totplab
+
+# Lab mobile+backend: o servidor fica em backend/
+$KIT/scripts/novo_backend.sh seguranca/x/03_projeto_pratico/backend go xlab
+```
+
+Validar (Go): `(cd <destino> && gofmt -l . && go vet ./... && go test -race ./...)`.
+
+**Nova stack:** crie a pasta `esqueleto_backend/<stack>/` com o nome provisório `labkit` e acrescente um `case` no script com a renomeação que ela precisa.
+
+---
+
+## `guia.py`
+
+Garante duas regras do [`PROMPT.md`](../PROMPT.md):
+- O código do GUIA sai da solução que compilou.
+- Cada passo compila sozinho, sem depender dos passos seguintes.
+
+Requer Python 3.9 ou mais novo e usa só a biblioteca padrão.
+
+```text
+python3 guia.py gerar      MODELO SAIDA --solucao DIR [--raiz L=dir]... [--cobrir GLOB]... [--ignorar TRECHO]...
+python3 guia.py reproduzir MODELO --solucao DIR --esqueleto DIR --cmd 'CMD' [--raiz L=dir]...
+                           [--junit GLOB] [--passos N,M] [--dir-trabalho DIR] [--manter]
+python3 guia.py -h | gerar -h | reproduzir -h
+```
+
+### O modelo (`GUIA.tpl.md`)
+
+É o GUIA em Markdown com três tipos de marcador. Ele fica no scratchpad, junto da solução: não vai para o lab.
+
+| Marcador | Em `gerar` | Em `reproduzir` |
+|---|---|---|
+| `@@M caminho/Arquivo.kt@@` | troca pelo rótulo `` `caminho/Arquivo.kt`: `` + bloco de código com o arquivo inteiro da solução | copia o arquivo da solução para a cópia do esqueleto |
+| `@@T caminho/ArquivoTest.kt@@` | idem, rótulo com "(teste)" | idem |
+| `@@<LETRA> caminho@@` (qualquer letra maiúscula) | idem, rótulo sem sufixo | idem |
+| `<!-- @@edit arquivo \| regex \| substituição @@ -->` | **some** do GUIA (é comentário HTML) | aplica `re.sub(regex, substituição, flags=re.M)` no `arquivo` (caminho a partir da raiz do projeto); a substituição aceita `\1` |
+| `## Passo N` (título, no início da linha; o resto do título é livre: `## Passo 4 [backend]: …`) | texto normal | divide o modelo em passos; `N` é o que `--passos` usa. O que vem antes do primeiro passo é ignorado |
+
+- **Caminho real de um marcador:** é o valor de `--raiz LETRA` seguido do caminho escrito no marcador. Exemplo: `--raiz M=app/src/main/kotlin/dev/handson/x/` com `@@M feature/a/A.kt@@` lê `SOL/app/src/main/kotlin/dev/handson/x/feature/a/A.kt`.
+- **Linguagem do bloco de código:** vem da extensão:
+
+  | Extensões | Linguagem |
+  |---|---|
+  | `.kt`, `.kts` | kotlin |
+  | `.go` | go |
+  | `.py` | python |
+  | `.ts` | typescript |
+  | `.js` | javascript |
+  | `.java` | java |
+  | `.sql` | sql |
+  | `.yaml`, `.yml` | yaml |
+  | `.json` | json |
+  | `.toml` | toml |
+  | `.xml` | xml |
+  | `.proto` | protobuf |
+  | `.sh` | bash |
+  | `.md` | markdown |
+  | `.gradle` | groovy |
+
+  Extensão fora da lista: o bloco sai sem linguagem.
+- **Edições:** para o leitor ver a mudança, escreva-a também em texto visível no passo. O marcador `@@edit` só a aplica no `reproduzir`.
+- **Separadores do `@@edit`:** o separador é ` | ` (com espaços). A regex não pode conter ` | `; use `\|` ou uma classe de caracteres.
+
+### `gerar`
+
+| Opção | Obrigatória | Repetível | Significado |
+|---|---|---|---|
+| `MODELO` | sim | | o `GUIA.tpl.md` |
+| `SAIDA` | sim | | arquivo gerado (sobrescrito se existir) |
+| `--solucao DIR` | sim | | raiz do projeto com a solução completa |
+| `--raiz L=dir` | se o modelo tiver `@@L …@@` | sim, uma por letra | prefixo (relativo a `--solucao`) dos marcadores da letra `L`. `L=` (vazio) = raiz da solução. A barra final é opcional |
+| `--cobrir GLOB` | não | sim | arquivos da solução (glob relativo a `--solucao`, `**` recursivo) que **devem** aparecer no GUIA; o script lista os que faltam |
+| `--ignorar TRECHO` | não | sim | tira da cobertura os caminhos que contêm `TRECHO` (substring, não glob) |
+
+O `gerar` sempre:
+- Troca os marcadores.
+- Apaga os `@@edit`.
+- Junta linhas em branco repetidas.
+- Imprime `SAIDA: N linhas, K arquivos inseridos`.
+- Avisa `⚠️ inseridos mais de uma vez` se um arquivo aparece em dois passos. Pela regra do kit, um arquivo nasce em um passo e as mudanças posteriores são `@@edit`.
+
+**Combinações de `--cobrir`/`--ignorar`:**
+
+| `--cobrir` | `--ignorar` | Efeito |
+|---|---|---|
+| não | não | só gera |
+| sim | não | gera e lista os arquivos dos globs que não estão no GUIA (ou `✅ todos os arquivos…`) |
+| sim | sim | idem, desconsiderando os caminhos com os trechos ignorados (ex.: `/home/`, que já vem no esqueleto) |
+| não | sim | `--ignorar` não tem efeito (só filtra a cobertura) |
+
+**Erros:**
+- Marcador com letra sem `--raiz`: `raiz "M" não definida`, saída `1`.
+- Arquivo do marcador inexistente na solução: `FileNotFoundError` do Python, saída `1`.
+
+Fora esses dois casos, a saída é `0`, mesmo com avisos de cobertura ou de duplicata. Leia a saída.
+
+### `reproduzir`
+
+Roteiro:
+1. Copia `--esqueleto` para um diretório novo.
+2. Para cada `## Passo N`, em ordem:
+   1. Copia os arquivos dos marcadores da solução.
+   2. Aplica os `@@edit`.
+   3. Roda `--cmd` com `sh` dentro da cópia.
+3. Imprime uma linha por passo: `passo N: exit=X`, com contagem de testes quando há `--junit`. Abaixo dela vêm até 6 linhas de erro da saída do comando. Contam como erro as linhas que começam com `e: `, `error`, `FAIL`, `--- FAIL`, `panic:`, `E   `, ou que contêm `: error`.
+
+O `stdout` do comando não é mostrado; o diagnóstico vem pelo `exit` e pelas linhas de erro. Um passo que falha não interrompe os seguintes.
+
+Na cópia do esqueleto, nunca entram `build/`, `.gradle/`, `.idea/`, `.kotlin/`, `node_modules/`, `.venv/`, `bin/` nem `target/`.
+
+| Opção | Obrigatória | Repetível | Significado |
+|---|---|---|---|
+| `MODELO` | sim | | o `GUIA.tpl.md` |
+| `--solucao DIR` | sim | | de onde vêm os arquivos dos marcadores |
+| `--esqueleto DIR` | sim | | o projeto inicial (não é modificado: o script trabalha numa cópia) |
+| `--cmd 'CMD'` | sim | | comando de verificação rodado após cada passo, na raiz da cópia (ex.: `./gradlew :app:assembleDebug :app:testDebugUnitTest -q`; `go vet ./... && go test -race ./...`; vários lados com `&&`) |
+| `--raiz L=dir` | se o modelo tiver `@@L …@@` | sim | como no `gerar` |
+| `--junit GLOB` | não | não | glob (relativo à cópia, `**` recursivo) dos XML JUnit. A cada passo, conta `<testcase>` e falhas (`<failure`/`<error `) e **apaga** os XML lidos, para o passo seguinte contar do zero. Sem ele, só há `exit`. Go e cargo não geram JUnit: use o `exit` |
+| `--passos N,M` | não | não | só roda `--cmd` nestes passos. **Os arquivos e edições de todos os passos continuam sendo aplicados**, para o passo N partir do estado certo. Número inexistente: nenhum comando roda e não há aviso |
+| `--dir-trabalho DIR` | não | não | diretório (que deve existir) onde criar a cópia `guia_reproduzir_XXXX`. Padrão: o temp do sistema. Use o scratchpad |
+| `--manter` | não | não | não apaga a cópia no fim (para abrir no Android Studio, rodar o app ou depurar um passo) |
+
+**Código de saída:**
+- `1` se algum passo terminou com `exit ≠ 0`, se algum teste falhou (com `--junit`) ou se algum `@@edit` não encontrou a regex. A edição não encontrada também gera a linha `⚠️ passo N: edição não encontrou …`.
+- `0` se tudo passou.
+
+Por isso o `reproduzir` serve de verificação em script: `guia.py reproduzir … && echo GUIA ok`.
+
+**Todas as combinações das opções opcionais.** `--raiz` é repetível e independente das outras: entra sempre que o modelo usar a letra.
+
+| `--junit` | `--passos` | `--dir-trabalho` | `--manter` | Comportamento |
+|---|---|---|---|---|
+| – | – | – | – | roda o comando em todos os passos; só `exit`; cópia no temp, apagada no fim |
+| – | – | – | ✓ | idem, cópia no temp **mantida** (o caminho aparece na 1ª linha) |
+| – | – | ✓ | – | idem ao primeiro, cópia em `DIR`, apagada |
+| – | – | ✓ | ✓ | idem, cópia em `DIR` mantida |
+| – | ✓ | – | – | aplica todos os passos; comando só nos listados; só `exit` |
+| – | ✓ | – | ✓ | idem, cópia mantida no temp: o estado final é o do **último** passo do modelo, não o do último listado |
+| – | ✓ | ✓ | – | idem, cópia em `DIR`, apagada |
+| – | ✓ | ✓ | ✓ | idem, cópia em `DIR` mantida |
+| ✓ | – | – | – | todos os passos com `exit` + `testes=T falhas=F` (compare `T` com o que o GUIA anuncia) |
+| ✓ | – | – | ✓ | idem, cópia mantida; os XML do último passo já foram apagados (rode o comando de novo para revê-los) |
+| ✓ | – | ✓ | – | idem ao anterior sem manter, cópia em `DIR` |
+| ✓ | – | ✓ | ✓ | idem, cópia em `DIR` mantida |
+| ✓ | ✓ | – | – | contagem de testes só nos passos listados |
+| ✓ | ✓ | – | ✓ | idem, cópia mantida no temp |
+| ✓ | ✓ | ✓ | – | idem, cópia em `DIR` |
+| ✓ | ✓ | ✓ | ✓ | idem, cópia em `DIR` mantida |
+
+Para inspecionar o estado **exato** de um passo intermediário com `--manter`, faça uma cópia do modelo cortada depois de `## Passo N` e reproduza essa cópia.
+
+### Exemplos
+
+```bash
+SOL=/tmp/…/modlab/sol           # solução completa (compilada e testada)
+ESQ=jetpack_compose/modifier_labs/03_projeto_pratico
+R="--raiz M=app/src/main/kotlin/dev/handson/modifierlab/ --raiz T=app/src/test/kotlin/dev/handson/modifierlab/"
+
+# Gerar o GUIA e conferir que todo arquivo de feature da solução aparece nele
+python3 $KIT/scripts/guia.py gerar GUIA.tpl.md $ESQ/GUIA.md --solucao $SOL $R \
+  --cobrir 'app/src/*/kotlin/**/feature/**/*.kt' --ignorar /home/
+
+# Reproduzir todos os passos com contagem de testes
+python3 $KIT/scripts/guia.py reproduzir GUIA.tpl.md --solucao $SOL --esqueleto $ESQ $R \
+  --cmd './gradlew :app:assembleDebug :app:testDebugUnitTest -q' \
+  --junit 'app/build/test-results/**/*.xml' --dir-trabalho /tmp/…/scratch
+
+# Só conferir os passos 7 e 8, e guardar a cópia para abrir no Studio
+python3 $KIT/scripts/guia.py reproduzir GUIA.tpl.md --solucao $SOL --esqueleto $ESQ $R \
+  --cmd './gradlew :app:testDebugUnitTest -q' --passos 7,8 --manter
+
+# Lab mobile+backend: uma raiz por lado e um comando que testa os dois
+python3 $KIT/scripts/guia.py reproduzir GUIA.tpl.md --solucao $SOL --esqueleto $ESQ \
+  --raiz B=backend/ --raiz A=android/app/src/main/kotlin/dev/handson/xlab/ --raiz T=android/app/src/test/kotlin/dev/handson/xlab/ \
+  --cmd '(cd backend && go vet ./... && go test -race -count=1 ./...) && (cd android && ./gradlew :app:testDebugUnitTest -q)' \
+  --junit 'android/app/build/test-results/**/*.xml'
+```
+
+**`@@edit` típico** (trocar o placeholder da navegação pela Route do passo):
+
+```markdown
+Em `core/navigation/AppNavigation.kt`, troque o placeholder pela Route:
+
+<!-- @@edit app/src/main/kotlin/dev/handson/x/core/navigation/AppNavigation.kt | ^(\s*)entry<Lab1Destination> \{ LabPlaceholder.*$ | \1entry<Lab1Destination> { RaspRoute(onBack = back) } @@ -->
+```

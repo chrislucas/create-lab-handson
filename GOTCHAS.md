@@ -1,0 +1,103 @@
+# GOTCHAS: armadilhas já resolvidas
+
+> Lido pelo assistente antes de começar (PROMPT §1) e **atualizado** ao terminar cada lab (PROMPT §4, fase 6).
+> Formato: sintoma → causa → solução. Só o que vale para qualquer máquina; caminhos, AVDs e o que é desta máquina vão em `AMBIENTE_LOCAL.md`.
+
+---
+
+## Build (AGP 9 / Gradle 9)
+
+- **`compileSdk` 37 falha no `checkAarMetadata` com Compose BOM 2026.12** → use `compileSdk { version = release(37) { minorApiLevel = 1 } }`.
+- **AGP 9 já tem Kotlin embutido.** Aplicar `org.jetbrains.kotlin.android` quebra o build. Só `compose-compiler` e `kotlin-serialization`.
+- **Gradle 9 falha `testDebugUnitTest` se existem fontes de teste sem nenhum `@Test`** → o esqueleto tem `AppContainerTest`; mantenha pelo menos um teste.
+- Pelo terminal, sem `local.properties` nem `ANDROID_HOME`, o build falha com "SDK location not found". O Studio cria o arquivo; `scripts/novo_projeto.sh` também, se achar o SDK (`ANDROID_HOME` ou caminho padrão).
+
+## Coroutines e Flow
+
+- **`distinctUntilChanged()` em `StateFlow` é erro de compilação** (deprecated com nível ERROR: `StateFlow` já é distinto).
+- **`advanceUntilIdle()` não roda tarefas do `backgroundScope`** até o fim. Escritores que precisam terminar no teste vão num `launch` comum, não no `backgroundScope`.
+- **`limitedParallelism(1)` serializa, mas não fixa a thread**: só troca de thread sob disputa do pool. Teste que prova isso precisa de carga artificial no `Dispatchers.IO`.
+- Testes com threads reais: um ambiente ocioso esconde condições de corrida. Crie disputa e rode o teste várias vezes antes de publicar.
+
+## Compose / Material 3
+
+- `Slider(value = …)` do M3 está deprecated na BOM 2026.12 → nos labs, use chips (`ChoiceRow`) para escolher valores.
+
+## Koin
+
+- **`viewModelOf(::X)`/`factoryOf` resolvem TODOS os parâmetros do construtor, inclusive os que têm default** (ex.: `io: CoroutineDispatcher = Dispatchers.IO`) → `NoDefinitionFoundException` ao abrir a tela. Use `viewModel { X(get(), get()) }`.
+- **Robolectric + `startKoin` no `Application`** → `KoinApplicationAlreadyStartedException` a partir do segundo teste. Anote os testes com `@Config(application = Application::class)`.
+- Workers: `Configuration.Provider` + `KoinWorkerFactory()` + `workerOf(::X)` **e** remover o inicializador do WorkManager do manifest; sem a remoção não há crash, só `NoSuchMethodException` no log e trabalho `FAILED`.
+
+## Robolectric
+
+- **Robolectric 4.18 com toolchain JDK 17** → o SDK 36 exige Java 21. Crie `app/src/test/resources/robolectric.properties` com `sdk=35`.
+- Precisa de `testOptions.unitTests.isIncludeAndroidResources = true`.
+
+## Testes de UI do Compose na JVM (Robolectric)
+
+- Dependências: `testImplementation(platform(compose.bom))`, `testImplementation(ui-test-junit4)`, `debugImplementation(ui-test-manifest)`, `testImplementation(robolectric)`.
+- **`createComposeRule()` do pacote `junit4` está deprecated** → use `androidx.compose.ui.test.junit4.v2.createComposeRule`.
+- **Limites de um nó com `clickable` são os do próprio `clickable`**, não os da cadeia inteira: `assertWidthIsEqualTo` num alvo com `padding` antes do `clickable` mede só o conteúdo. Para geometria, ponha a `testTag` num contêiner (palco) de tamanho fixo.
+- **Contar recomposições:** `SideEffect { state.intValue++ }` num `@Composable` marcado com **`@NonRestartableComposable`**; sem a anotação o rastreador é "skippable" e o contador fica em 1. Leia o número em **outro** escopo (senão o medido recompõe em loop). Um `Box` inline divide o escopo de quem o contém: meça uma função separada.
+- Tempo controlado: `rule.mainClock.autoAdvance = false` + `advanceTimeBy(ms)`.
+- **A fase de desenho só roda quando alguém pede pixels:** `@GraphicsMode(GraphicsMode.Mode.NATIVE)` + `onNodeWithTag(..).captureToImage()` (cada captura = um frame). Sem isso, contadores de draw ficam em 0.
+- `performScrollTo()` não acha item de lista/grade preguiçosa ainda não composto → `onNode(hasScrollToKeyAction()).performScrollToKey(key)`.
+- Finders usam a árvore **mesclada** (`useUnmergedTree = false`): um `Text` igual a um chip de filtro dá "found 2 nodes"; um nó escondido por `clearAndSetSemantics` ainda existe com `useUnmergedTree = true`.
+- `positionChange()` já devolve `Offset.Zero` para mudanças consumidas: remover a checagem `isConsumed` não quebra o teste. Para mostrar o bug, leia o delta cru (`position - previousPosition`).
+
+## Emulador e `adb`
+
+- `uiautomator dump /dev/tty` lê os textos da tela para conferir números sem screenshot (ex.: um contador). Com dois emuladores abertos, `adb -s` precisa do serial; em scripts, exporte `ANDROID_SERIAL`.
+
+- **Botão Stop do Studio = force stop**, que cancela jobs e alarmes. Para simular o low memory killer: `adb shell run-as <pkg> kill -9 <pid>` (API 34+).
+- Imagens de emulador arm64 antigas (API 28) podem nunca terminar o boot (ficam `offline`); prefira API 33+.
+- **API 33:** `run-as <pkg> kill -9` é negado pelo SELinux (`avc denied sigkill`) → `adb root` + `adb shell kill -9 <pid>`. **Sempre confirme com `adb shell pidof <pkg>`**: um kill que falhou deixa o processo vivo e esconde o bug.
+- `adb shell am kill <pkg>` recusa enquanto um job roda.
+- **Cached apps freezer:** no API 36, o app é congelado ~60 s depois de ir para a Home. Threads param sem aviso.
+- `adb shell cmd jobscheduler run -f <pkg> <id>` força um job; `adb shell dumpsys jobscheduler` mostra namespaces e restrições.
+
+- **Compose `Dialog`/`Popup` reaplicam a `FLAG_SECURE` da própria janela** pelo `securePolicy` (padrão `Inherit`): um `window.addFlags(FLAG_SECURE)` manual é desfeito. Use `DialogProperties(securePolicy = SecureFlagPolicy.SecureOn)`.
+- **`importantForAccessibility = NO_HIDE_DESCENDANTS` não esconde o texto de `uiautomator dump`** (que pede nós não importantes). Para provar que um texto não chega à acessibilidade, confira o `AccessibilityNodeInfo` (`createAccessibilityNodeInfo().text`), não a visão compacta.
+- **SELinux esconde propriedades do app (API 34+):** `ro.debuggable` (`userdebug_or_eng_prop`) volta vazia para `untrusted_app`, embora `adb shell getprop` mostre `1`. `getprop -Z <prop>` mostra o contexto; o logcat mostra o `avc: denied`. Teste regras de ambiente em duas APIs (ex.: 33 e 36).
+- Arquivos de emulador `goldfish`/`qemu` (`/dev/qemu_pipe`…) existem na API 33 e **não** na 36 (virtio). A imagem Google APIs é `dev-keys`, não `test-keys`.
+- `adb shell input tap` gera toque de **aparelho virtual** (`deviceId=-1`, `touchMajor=0`); o touchscreen do emulador (`adb emu event mouse X Y`) gera toque de aparelho "real" (`virtual=false`). Use os dois para contrastar humano × robô.
+- `adb shell screenrecord` **não** dispara `addScreenRecordingCallback` nem `DisplayManager`; `KEYCODE_SYSRQ` (`adb shell input keyevent 120`) dispara o callback de print (API 34+). `overlay_display_devices` cria um display secundário (e `onDisplayChanged` dispara várias vezes por display). Restaure as `settings` que mexer (`settings delete global overlay_display_devices`).
+- **Emulador compartilhado:** se outro trabalho (ex.: macrobenchmark) usa o mesmo emulador, ele toma o primeiro plano e o seu app "fecha". Use outro emulador e `ANDROID_SERIAL`.
+
+## Rust / JNI no app
+
+- Build: `cargo-ndk` (`cargo ndk -t arm64-v8a -o <dir> build --release`) numa tarefa Gradle cujo `outDir` entra por `variant.sources.jniLibs?.addGeneratedSourceDirectory`. Uma segunda tarefa compila o crate para o **computador** (`.dylib`/`.so`), e os testes JVM recebem `-Djava.library.path`: o Kotlin testa o Rust real, sem aparelho.
+- **Configuration cache:** um lambda de provider que lê variável do script (`rustAbis.flatMap` dentro de `map {}`) dá "cannot serialize Gradle script object references". Monte listas fora do lambda; o NDK entra como propriedade `@get:Internal` (`androidComponents.sdkComponents.ndkDirectory`).
+- `ndk { abiFilters += listOf("arm64-v8a") }` igual às ABIs que o cargo compila; senão um aparelho x86_64 instala o APK e quebra no `loadLibrary`.
+- **`RegisterNatives` no `JNI_OnLoad`** em vez de `Java_pacote_Classe_metodo`: o `.so` exporta só `JNI_OnLoad`. Mas se **uma** classe registrada não existir, o `loadLibrary` falha com `NoClassDefFoundError` e todo o núcleo para: num GUIA incremental, a classe Kotlin e a linha de registro entram no mesmo passo.
+- `external fun` em `object` precisa de `@JvmStatic` para casar com a assinatura registrada como estática.
+- Helpers de ponte `pub` (não `pub(crate)`) evitam `dead_code` no esqueleto, quando ainda nenhum módulo os usa.
+- `trim-paths` ainda é instável (Cargo 1.99): para tirar `/Users/<você>` das mensagens de pânico do `.so`, passe `RUSTFLAGS=--remap-path-prefix=<home>=~` pelo `environment` da tarefa Gradle.
+- O linker do NDK já liga RELRO completo e `BIND_NOW`, e um `cdylib` só exporta os `#[no_mangle]`: version script e `-z relro -z now` são redundantes. Meça com `llvm-nm -D`, `llvm-readelf -d`, `llvm-strings` do NDK.
+- `TextView.setText(CharSequence)` cria `String` (`stringOrSpannedString`); `setText(char[], 0, n)` guarda o array (`CharWrapper`). Teste pela identidade do array.
+
+## Medições
+
+- Números de emulador são **relativos**: sempre diga aparelho/API junto do número.
+- Para comparar versões, mantenha a mesma build e os mesmos dados; mude uma variável por vez.
+
+## Shell (zsh, padrão no macOS)
+
+- zsh **não** divide variáveis em palavras: `R="--a x --b y"; cmd $R` passa um argumento só. Use `${=R}` (ou um array). O mesmo vale para listas de `--exclude` em `diff`/`rsync`.
+- Heredoc com crases ou `$`: use `<<'EOF'` (com aspas), senão o shell executa o que está entre crases.
+
+## Backend (qualquer stack)
+
+- Vetores binários compartilhados (`contrato/fixtures/*.json` com hex) lidos pelos testes de **todos** os lados são o teste de contrato da cripto. Gere-os uma vez com um lado e confira com os outros dois.
+- Go: `go test` guarda resultado em cache; para medir/reproduzir, `-count=1`. O detector de corridas (`-race`) faz parte de "teste verde" nos labs.
+- Go 1.22+: o `ServeMux` aceita método e curinga (`"POST /v1/x/{id}"`, `r.PathValue("id")`); não precisa de roteador externo para um lab.
+- `go run` sobe um binário filho: matar o `go run` nem sempre mata o servidor. Para parar: `pkill -f '<caminho>/exe/server'` ou rode `go build -o bin/server ./cmd/server && ./bin/server`.
+- Estado global (mapa + mutex no pacote, como nas fontes do TOTP) compartilha dados entre testes. Crie o servidor por construtor (`Routes(deps)`) e um store novo por teste.
+
+## Mobile + backend
+
+- No emulador, `localhost` é o próprio emulador: o host é **`10.0.2.2`**, que chega ao **loopback** do computador. Um servidor em `127.0.0.1` basta (verificado no lab `security_sdk`); `0.0.0.0` só para aparelho físico na rede (ou `adb reverse tcp:8080 tcp:8080` e `localhost`, que serve para aparelho por USB).
+- Porta do servidor ocupada na máquina: parametrize os dois lados (`make run ADDR=127.0.0.1:8087` e `-PapiBaseUrl=http://10.0.2.2:8087/` lido por `providers.gradleProperty` para o `BuildConfig`).
+- Android 9+ bloqueia HTTP sem TLS: `network_security_config` com `cleartextTrafficPermitted` **só** para `10.0.2.2`/`localhost`, e **só** no source set `debug`.
+- Relógio do emulador × do host podem divergir (snapshot restaurado volta no tempo): em temas com tempo (TOTP, expiração), compare `adb shell date` com `date` antes de culpar o código.

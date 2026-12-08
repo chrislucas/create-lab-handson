@@ -1,0 +1,8 @@
+### Saúde
+GET http://127.0.0.1:8080/healthz
+
+### Placeholder (501 com o passo do GUIA)
+POST http://127.0.0.1:8080/v1/example
+Content-Type: application/json
+
+{}

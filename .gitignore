@@ -1,0 +1,9 @@
+# Específico de cada máquina (caminhos do SDK, AVDs, portas): não versionar.
+AMBIENTE_LOCAL.md
+
+.DS_Store
+build/
+.gradle/
+.kotlin/
+target/
+local.properties
