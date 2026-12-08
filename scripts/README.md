@@ -241,7 +241,7 @@ Roteiro:
 
 O `stdout` do comando não é mostrado; o diagnóstico vem pelo `exit` e pelas linhas de erro. Um passo que falha não interrompe os seguintes.
 
-Na cópia do esqueleto, nunca entram `build/`, `.gradle/`, `.idea/`, `.kotlin/`, `node_modules/`, `.venv/`, `bin/` nem `target/`.
+Na cópia do esqueleto, nunca entram `.git/`, `build/`, `.gradle/`, `.idea/`, `.kotlin/`, `node_modules/`, `.venv/`, `bin/` nem `target/`. Por isso `--esqueleto` pode ser um projeto Android existente (`PROMPT.md` §1.2): o repositório dele não é copiado nem alterado.
 
 | Opção | Obrigatória | Repetível | Significado |
 |---|---|---|---|

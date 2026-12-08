@@ -8,7 +8,7 @@ Abra o Claude Code (ou outra LLM com acesso a arquivos e terminal) na raiz do re
 Siga create-lab-handson/PROMPT.md para <arquivo_fonte>.
 ```
 
-`<arquivo_fonte>` é o documento do tema (PDF, post, `.md`). Pode ser também a pasta que o contém. O laboratório é criado **no mesmo diretório do arquivo fonte**. Opcionalmente, acrescente uma linha `Ajustes: …` ([§6](#6-ajustes-que-você-pode-pedir)). Nada mais precisa ser apontado: arquitetura, modelos e esqueleto estão neste kit.
+`<arquivo_fonte>` é o documento do tema (PDF, post, `.md`). Pode ser também a pasta que o contém. O laboratório é criado **no mesmo diretório do arquivo fonte**. Se já houver um projeto Android na pasta onde o assistente foi aberto (ou na do tema), o lab é construído **dentro dele** em vez de num esqueleto novo ([§1.2](#12-projeto-android-existente)). Opcionalmente, acrescente uma linha `Ajustes: …` ([§6](#6-ajustes-que-você-pode-pedir)). Nada mais precisa ser apontado: arquitetura, modelos e esqueleto estão neste kit.
 
 Fonte fora deste repositório? Use o caminho absoluto do kit (`Siga /…/create-lab-handson/PROMPT.md para /…/fonte.pdf.`). Tema com servidor (backend, ou app + backend)? Use [`PROMPT_BACKEND.md`](PROMPT_BACKEND.md); se esquecer, a §1.1 encaminha.
 
@@ -26,6 +26,8 @@ Você vai criar um **laboratório hands-on** para eu me preparar para entrevista
 | `TEMA` | o diretório onde está `FONTE` (se `FONTE` for uma pasta, a própria pasta). **Tudo é criado aqui**: `01_teoria.md`, `02_perguntas_e_respostas.md` e a pasta do projeto `03_projeto_pratico/`. |
 | `FONTES` | `FONTE` mais os outros documentos de `TEMA` (PDFs, `.md`, links citados). Leia inteiro. Se já existirem `01_teoria.md` e `02_perguntas_e_respostas.md`, eles também são fonte (revise e complete; não reescreva do zero o que está bom). |
 | `KIT` | a pasta onde está este arquivo. |
+| `CWD` | a pasta onde o assistente está sendo executado (o diretório de trabalho da sessão). |
+| `PROJETO` | o projeto Android existente encontrado pela [§1.2](#12-projeto-android-existente), se houver. Sem ele, o projeto é o esqueleto em `TEMA/03_projeto_pratico/`. |
 | `AJUSTES` | linha opcional do usuário. Tem precedência sobre este prompt. |
 
 Leia, antes de escrever qualquer coisa:
@@ -40,6 +42,39 @@ Leia, antes de escrever qualquer coisa:
 Antes de planejar, classifique pelas fontes:
 - **Android** (o assunto está no app; um servidor, se houver, é só instrumento, como o servidor SSE local): siga este prompt.
 - **Backend** ou **mobile + backend** (o servidor também é assunto: API, protocolo entre app e servidor, autenticação, 2FA, sincronização): siga [`KIT/PROMPT_BACKEND.md`](PROMPT_BACKEND.md), que reaproveita as seções deste prompt e identifica a linguagem e o framework do backend.
+
+#### 1.2 Projeto Android existente
+
+Antes do plano, procure um projeto Android que já exista:
+
+- **Onde:** em `CWD` e em `TEMA`, na própria pasta e nas subpastas até 3 níveis.
+- **O que conta como projeto:** a raiz de um build Gradle (`settings.gradle.kts` ou `settings.gradle`) com pelo menos um módulo que aplica o plugin `com.android.application` (direto ou por alias do catálogo, ex.: `alias(libs.plugins.android.application)`).
+- **O que não conta:** o próprio `KIT` (inclui `esqueleto/`), qualquer `03_projeto_pratico/` (são labs deste kit, não base para outro), `build/`, `.gradle/`, `node_modules/`, pastas ignoradas pelo git, e builds auxiliares (`buildSrc/`, `build-logic/`, builds incluídos por outro `settings`).
+
+| Resultado | O que fazer |
+|---|---|
+| nenhum | fluxo padrão: esqueleto do kit em `TEMA/03_projeto_pratico/` |
+| um | ele é o `PROJETO`: o lab é construído nele. Diga isso no plano (fase 2) |
+| mais de um | liste os caminhos e pergunte qual usar (ou se prefiro o esqueleto). Espere a resposta |
+
+`Ajustes: use o esqueleto` desliga a busca; `Ajustes: projeto em <caminho>` escolhe o projeto sem buscar.
+
+**Antes de mexer no `PROJETO`:**
+1. Se for um repositório git com alterações não commitadas, mostre-as e **pergunte** antes de escrever. Nunca crie branch nem commit sem eu pedir.
+2. Descubra o módulo do app (nem sempre é `:app`), o `namespace`, a DI, a navegação, as bibliotecas de teste e as versões (catálogo, `compileSdk`, `minSdk`).
+3. Rode a **linha de base**: `assembleDebug` + testes unitários do módulo. Se não passar, pare e relate: não conserte o projeto sem eu pedir. Anote quantos testes já existem (as contagens do GUIA somam com eles).
+
+**O que muda com um `PROJETO`:**
+
+| Item | Fluxo padrão | Com `PROJETO` |
+|---|---|---|
+| Teoria e perguntas | `TEMA/` | `TEMA/` (igual) |
+| Projeto | `TEMA/03_projeto_pratico/` (esqueleto do kit) | o próprio `PROJETO`; não crie `03_projeto_pratico/` |
+| `GUIA.md`, `README.md`, `ARQUITETURA.md` do lab | `03_projeto_pratico/` | `PROJETO/labs/<algolab>/` (cabe mais de um lab no mesmo projeto). Ajuste os links relativos para chegar à teoria em `TEMA` |
+| Nome e pacote | `<Algo>Lab`, `dev.handson.<algolab>` | o app e o `namespace` do projeto; o código do lab fica em `<namespace>.labs.<algolab>` no módulo do app, ou num módulo novo se o projeto já é modularizado por feature (siga a convenção dele) |
+| Stack e convenções | `KIT/ARQUITETURA.md` | **as do projeto vencem** (versões, DI, navegação, bibliotecas de teste, `minSdk`). `KIT/ARQUITETURA.md` vale dentro do pacote do lab no que não conflitar. Não atualize dependências do projeto; acrescente só o que o tema exige, pelo catálogo dele. Todo conflito vira "desvio consciente" no `ARQUITETURA.md` do lab |
+| Entrada para os labs | Home do esqueleto | a menos invasiva possível e fora do fluxo do produto: de preferência uma `Activity` de labs em `src/debug/` com ícone próprio; senão um item de menu de debug. Registre onde ficou |
+| Arquivos do projeto que já existiam | — | só os pontos de registro (DI, navegação, manifesto, catálogo, `build.gradle` do módulo). Liste cada um no `README.md` do lab ("arquivos do projeto alterados") |
 
 ### 2. Essência (não negociável)
 
@@ -60,7 +95,7 @@ Em `TEMA/`:
 | `02_perguntas_e_respostas.md` | `KIT/modelos/02_perguntas_e_respostas.md` | Q1…Qn, [Sênior]/[Staff], cada uma aponta o passo do GUIA |
 | `04_<assunto>.md` (opcional) | — | só se as fontes terminarem com uma pergunta aberta que mereça discussão própria |
 
-Em `TEMA/03_projeto_pratico/`:
+Em `TEMA/03_projeto_pratico/` (com um `PROJETO` da [§1.2](#12-projeto-android-existente): o projeto é ele, e os três documentos vão para `PROJETO/labs/<algolab>/`):
 
 | Arquivo | Modelo |
 |---|---|
@@ -76,7 +111,7 @@ Não crie `PROMPT.md` no projeto: o prompt mora no kit.
 **Fase 1 — Estudo.** Leia `FONTES` inteiras. Escreva (ou revise) `01_teoria.md` e `02_perguntas_e_respostas.md`. Pesquise a documentação oficial quando as fontes forem vagas ou antigas; versões de referência no topo da teoria.
 
 **Fase 2 — Plano do laboratório.** Liste também as sugestões das fontes que vieram sem código e decida, uma a uma, se entram (§2). Decida e registre (vai para o README e a ARQUITETURA do projeto):
-- **Nome do app** (`<Algo>Lab`, PascalCase) e **pacote** (`dev.handson.<algolab>`).
+- **Nome do app** (`<Algo>Lab`, PascalCase) e **pacote** (`dev.handson.<algolab>`). Com `PROJETO`: diga qual projeto será usado e qual o pacote do lab (`<namespace>.labs.<algolab>`); `<algolab>` continua sendo o nome curto do lab.
 - **Labs** (2 a 5 features): cada um demonstra um eixo do tema. Para cada lab: o problema real, a versão ingênua, o sintoma, a ferramenta que o mostra, a correção, o teste que a valida.
 - **Instrumentos** (vêm prontos no esqueleto): o que não é o foco, mas é necessário para observar (fakes de rede/banco com contadores, diário que sobrevive ao processo, gerador de carga, painel de métricas).
 - **Você escreve** (fica no GUIA): todo o código do tema.
@@ -88,6 +123,7 @@ Mostre o plano em poucas linhas no chat e siga sem esperar resposta, salvo se `A
 ```bash
 KIT/scripts/novo_projeto.sh <scratch>/<algolab>_solucao <algolab> <AlgoLab> "<Algo Lab>"
 ```
+Com `PROJETO`, a solução é uma cópia dele: `rsync -a --exclude build --exclude .gradle --exclude .idea --exclude .kotlin PROJETO/ <scratch>/<algolab>_solucao/` (sem o `novo_projeto.sh`). Rode a linha de base na cópia antes de começar.
 Implemente **tudo** o que o GUIA vai pedir, passo a passo, na ordem do GUIA (o código de cada passo tem de compilar sozinho, sem depender dos passos seguintes). A cada passo: `./gradlew :app:assembleDebug :app:testDebugUnitTest`. Depois:
 - **Valide cada 💥 por mutação:** aplique o bug numa cópia, rode, e guarde a mensagem real (falha de teste, log, número). É ela que vai no GUIA.
 - **Comportamento de runtime** (processo, sistema, rede, renderização, performance): rode no emulador/aparelho (comandos em `GOTCHAS.md` e `AMBIENTE_LOCAL.md`) e marque com 🔬 o que foi verificado. O que não der para reproduzir vira "roteiro" com a ressalva explícita.
@@ -99,17 +135,19 @@ Implemente **tudo** o que o GUIA vai pedir, passo a passo, na ordem do GUIA (o c
 KIT/scripts/novo_projeto.sh TEMA/03_projeto_pratico <algolab> <AlgoLab> "<Algo Lab>"
 ```
 Copie da solução só os **instrumentos** e o que não é o assunto: chaves de navegação de todos os labs, `LabPlaceholder` em cada entrada (dizendo em que passo nasce), Home com a lista de labs, modelos de domínio que só existem para os instrumentos, testes de fumaça dos instrumentos, dependências Gradle que os passos vão usar, `TODO(passo N)` nos pontos onde o GUIA manda mexer. Pastas da arquitetura que o usuário vai preencher ganham `.gitkeep`. Rode `assembleDebug` + `testDebugUnitTest`: têm de passar. Confirme que **nenhum** arquivo do assunto ficou no esqueleto.
+Com `PROJETO`: não rode o `novo_projeto.sh`. Os instrumentos e placeholders entram direto no `PROJETO`, no pacote do lab, e os arquivos que já existiam só mudam nos pontos de registro ([§1.2](#12-projeto-android-existente)). O "esqueleto" é o `PROJETO` nesse estado: build e testes verdes, com a linha de base inteira ainda passando.
 
 **Fase 5 — Documentos.** Escreva `GUIA.md`, `README.md` e `ARQUITETURA.md` do projeto pelos modelos. O código do GUIA sai da solução que compilou: escreva um modelo `GUIA.tpl.md` no scratchpad com marcadores (`@@M caminho@@` para cada arquivo, `<!-- @@edit … @@ -->` para edições pontuais como a troca da navegação) e use [`KIT/scripts/guia.py`](scripts/guia.py):
 - `gerar` insere os arquivos da solução e avisa se algum ficou de fora do GUIA;
 - `reproduzir` aplica os passos em ordem sobre uma cópia do esqueleto e roda build + testes ao fim de cada um. **Todo passo tem de sair verde, com a contagem de testes que o GUIA anuncia.**
+Com `PROJETO`: `--esqueleto PROJETO`, raízes apontando para o pacote do lab no módulo do app, `--cmd` e `--junit` com o nome real do módulo (ex.: `:feature:x:testDebugUnitTest`, `'feature/x/build/test-results/**/*.xml'`); os caminhos no GUIA partem da raiz do `PROJETO`.
 Revise os links relativos (`../01_teoria.md#…`, `../02_perguntas_e_respostas.md#…`): âncoras no estilo do GitHub; evite linkar títulos com emoji.
 
 **Fase 6 — Fechamento.**
 1. Apague a solução do scratchpad (ou deixe-a só lá; nunca no projeto).
-2. Se o `README.md` da raiz do repositório tiver um índice de projetos práticos, acrescente a linha do novo projeto.
+2. Se o `README.md` da raiz do repositório tiver um índice de projetos práticos, acrescente a linha do novo projeto (com `PROJETO`, aponte para `PROJETO/labs/<algolab>/`).
 3. Acrescente a `KIT/GOTCHAS.md` toda armadilha nova de build/teste/emulador que custou mais de uma tentativa (genérica; o que for só desta máquina vai em `KIT/AMBIENTE_LOCAL.md`).
-4. Responda com: o que foi criado; resultado de build e testes do esqueleto e da solução (quantos testes); quantos passos o GUIA tem; o que foi verificado no emulador (🔬) e o que ficou como roteiro; o que ficou de fora e por quê.
+4. Responda com: o que foi criado (com `PROJETO`: qual projeto foi usado, a linha de base e a lista de arquivos dele que foram alterados); resultado de build e testes do esqueleto e da solução (quantos testes); quantos passos o GUIA tem; o que foi verificado no emulador (🔬) e o que ficou como roteiro; o que ficou de fora e por quê.
 
 ### 5. Regras de qualidade
 
@@ -134,3 +172,5 @@ Acrescente uma linha `Ajustes:` ao comando. Exemplos:
 | `Ajustes: multi-módulo` | `:app`, `:core:*`, `:feature:*` (fase 3 da imagem) desde o início |
 | `Ajustes: foco em <subtema>` | menos labs, mais profundidade |
 | `Ajustes: me mostre o plano antes` | para na fase 2 e espera aprovação |
+| `Ajustes: use o esqueleto` | ignora projetos Android existentes ([§1.2](#12-projeto-android-existente)) e cria `03_projeto_pratico/` |
+| `Ajustes: projeto em <caminho>` | usa esse projeto Android como `PROJETO`, sem procurar |

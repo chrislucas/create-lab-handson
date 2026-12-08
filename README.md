@@ -15,6 +15,8 @@ Siga create-lab-handson/PROMPT.md para <arquivo_fonte>.
 
 `<arquivo_fonte>` é o documento do tema (PDF, post, `.md`). Tudo é criado no diretório dele: `01_teoria.md`, `02_perguntas_e_respostas.md` e o projeto em `03_projeto_pratico/`.
 
+**Já tem um projeto Android?** Se houver um na pasta onde o Claude Code foi aberto (ou na do tema), o lab é construído dentro dele: o código vai para `<namespace>.labs.<algolab>`, os documentos para `labs/<algolab>/` e o esqueleto do kit não é usado ([`PROMPT.md` §1.2](PROMPT.md#12-projeto-android-existente)). Para forçar o esqueleto: `Ajustes: use o esqueleto`.
+
 Opcional: uma segunda linha `Ajustes: …` (lista em [`PROMPT.md` §6](PROMPT.md#6-ajustes-que-você-pode-pedir)).
 
 **Backend ou app + backend** (o servidor também é assunto):
@@ -60,6 +62,7 @@ pasta do tema (PDFs)                      create-lab-handson/
   3. Solução completa no scratchpad ◀── scripts/novo_projeto.sh + esqueleto/
         build + testes + 💥 validados por mutação + 🔬 no emulador
   4. Esqueleto ──────▶ 03_projeto_pratico/ (só instrumentos + placeholders; compila)
+                       ou o projeto Android existente + labs/<algolab>/ (§1.2)
   5. Documentos ─────▶ GUIA.md (scripts/guia.py: código da solução, passos reproduzidos), README.md, ARQUITETURA.md
   6. Fechamento ─────▶ README da raiz, GOTCHAS.md, relatório
 ```

@@ -56,7 +56,7 @@ Em `TEMA/03_projeto_pratico/`:
 | Modo `backend` | Modo `mobile+backend` |
 |---|---|
 | projeto backend esqueleto (raiz) | `backend/`: projeto backend esqueleto |
-| | `android/`: projeto Android esqueleto, criado com `KIT/scripts/novo_projeto.sh` |
+| | `android/`: projeto Android esqueleto, criado com `KIT/scripts/novo_projeto.sh`. Se a busca do [`PROMPT.md` §1.2](PROMPT.md#12-projeto-android-existente) achar um projeto Android existente, **ele** é o lado do app: não crie `android/`; os passos do app vão nele, com as regras da §1.2 |
 | `api/openapi.yaml` (ou `.proto`), se houver API | `contrato/openapi.yaml` (ou `.proto`): a fonte da verdade da API |
 | `requests.http` ou `scripts/*.sh` com chamadas `curl` prontas | idem, em `backend/` |
 | `docker-compose.yml` **só** se o assunto exigir infraestrutura (banco, fila, cache) | idem |
@@ -76,7 +76,7 @@ Um `Makefile` (ou `scripts/dev.sh`) com os alvos `run`, `test`, `lint` é bem-vi
 
 **Fase 3 (Solução completa no scratchpad).**
 - Backend: crie o projeto pelo roteiro de [`backend/STACKS.md`](backend/STACKS.md) da stack escolhida. A cada passo, rode build + testes + lint da stack (ex.: Go: `go build ./... && go vet ./... && go test -race ./...`).
-- Android (se houver): `KIT/scripts/novo_projeto.sh <scratch>/<algolab>_solucao/android …`, como no `PROMPT.md`.
+- Android (se houver): `KIT/scripts/novo_projeto.sh <scratch>/<algolab>_solucao/android …`, como no `PROMPT.md`; com projeto existente, uma cópia dele (`PROMPT.md` §1.2 e fase 3).
 - **🔬 no backend** = executado de verdade: servidor rodando + `curl` (guarde a resposta real), teste de carga curto quando o tema for desempenho ou concorrência (rode mais de uma vez).
 - **🔬 ponta a ponta** (`mobile+backend`): servidor local + app no emulador falando com ele (`10.0.2.2` ou `adb reverse`, ver `GOTCHAS.md`), com evidência (log do servidor + tela/`uiautomator dump`).
 - Testes do app contra o servidor: no Android, `MockWebServer` com **as mesmas fixtures** do contrato (os JSONs de exemplo do `openapi.yaml`). No backend, testes de handler que validam as respostas contra os mesmos exemplos. Se um lado mudar o formato, o teste do outro quebra.
@@ -84,7 +84,7 @@ Um `Makefile` (ou `scripts/dev.sh`) com os alvos `run`, `test`, `lint` é bem-vi
 
 **Fase 4 (Esqueleto).**
 - Backend: compila, sobe, responde `GET /healthz`, tem os instrumentos e testes de fumaça. Cada rota do assunto existe e responde **`501 Not Implemented`** com `{"passo": N}` (o `LabPlaceholder` do backend; ver `STACKS.md`). Pastas que o usuário vai preencher ganham `.gitkeep`.
-- Android (se houver): `KIT/scripts/novo_projeto.sh TEMA/03_projeto_pratico/android <algolab> <AlgoLab> "<Algo Lab>"` + instrumentos, como no `PROMPT.md`.
+- Android (se houver): `KIT/scripts/novo_projeto.sh TEMA/03_projeto_pratico/android <algolab> <AlgoLab> "<Algo Lab>"` + instrumentos, como no `PROMPT.md`; com projeto existente, os instrumentos entram nele (`PROMPT.md` §1.2 e fase 4).
 - Rode build + testes dos dois lados. Confirme que **nenhum** código do assunto ficou no esqueleto.
 
 **Fase 5 (Documentos).** Como no `PROMPT.md`, gerando o GUIA com [`scripts/guia.py`](scripts/guia.py): uma raiz por lado (ex.: `--raiz B=backend/ --raiz A=android/app/src/main/kotlin/dev/handson/<algolab>/ --raiz T=android/app/src/test/kotlin/dev/handson/<algolab>/`) e `reproduzir` com um `--cmd` que testa os dois lados. Cada bloco de código do GUIA diz o lado e o caminho a partir de `03_projeto_pratico/`.

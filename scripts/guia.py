@@ -98,7 +98,7 @@ def reproduzir(a):
     parts = re.split(r'(?m)^## Passo (\d+)', tpl)
     work = tempfile.mkdtemp(prefix='guia_reproduzir_', dir=a.dir_trabalho)
     shutil.copytree(a.esqueleto, work, dirs_exist_ok=True,
-                    ignore=shutil.ignore_patterns('build', '.gradle', '.idea', '.kotlin', 'node_modules', '.venv', 'bin', 'target'))
+                    ignore=shutil.ignore_patterns('.git', 'build', '.gradle', '.idea', '.kotlin', 'node_modules', '.venv', 'bin', 'target'))
     only = {p.strip() for p in a.passos.split(',')} if a.passos else None
     print('diretório de trabalho:', work)
     problemas = 0
