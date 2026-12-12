@@ -25,11 +25,13 @@ Uso:
   guia.py gerar  GUIA.tpl.md SAIDA.md --solucao SOL --raiz M=app/src/main/kotlin/dev/handson/x/ \\
                  --raiz T=app/src/test/kotlin/dev/handson/x/ [--cobrir 'app/src/*/kotlin/**/feature/**/*.kt' --ignorar '/home/']
   guia.py reproduzir GUIA.tpl.md --solucao SOL --esqueleto ESQ --raiz ... --cmd './gradlew :app:assembleDebug :app:testDebugUnitTest -q' \\
-                 [--junit 'app/build/test-results/**/*.xml'] [--passos 3,4]
+                 [--junit 'app/build/test-results/**/*.xml' | --contar go | --contar cargo] [--passos 3,4]
 
 "reproduzir" copia o esqueleto para um diretório temporário, aplica os passos em ordem e roda --cmd
 ao fim de cada um. Com --comparar DIR, no fim compara a cópia com DIR (normalmente a solução) e lista os
-arquivos que diferem ou que só existem de um lado: é a prova de que o GUIA reconstrói a solução inteira. Mostra o código de saída, as linhas de erro e (com --junit) quantos testes e falhas.
+arquivos que diferem ou que só existem de um lado: é a prova de que o GUIA reconstrói a solução inteira. Mostra o código de saída, as linhas de erro e (com --junit ou --contar) quantos testes e falhas.
+--junit lê os XML do Gradle/Maven; --contar lê a saída do --cmd: "go" (o --cmd precisa de `go test -v`)
+conta as linhas "--- PASS/FAIL" (subtestes incluídos); "cargo" soma os "test result: … N passed; M failed".
 Compare a contagem com a que o GUIA anuncia em cada passo. Sai com 1 se algum passo falhou
 (exit ≠ 0, falha de teste) ou se alguma edição não encontrou o texto; 0 se tudo passou.
 
@@ -50,7 +52,8 @@ RM = re.compile(r'<!-- @@rm (.+?) @@ -->')
 IGNORADOS = ('.git', 'build', '.gradle', '.idea', '.kotlin', 'node_modules', '.venv', 'bin', 'target', 'local.properties')
 LANG = {'.kt': 'kotlin', '.kts': 'kotlin', '.go': 'go', '.py': 'python', '.ts': 'typescript', '.js': 'javascript',
         '.java': 'java', '.sql': 'sql', '.yaml': 'yaml', '.yml': 'yaml', '.json': 'json', '.toml': 'toml',
-        '.xml': 'xml', '.proto': 'protobuf', '.sh': 'bash', '.md': 'markdown', '.gradle': 'groovy'}
+        '.xml': 'xml', '.proto': 'protobuf', '.sh': 'bash', '.md': 'markdown', '.gradle': 'groovy', '.rs': 'rust',
+        '.c': 'c', '.h': 'c', '.cpp': 'cpp', '.hpp': 'cpp', '.mod': 'go', '.txt': 'text'}
 
 
 def roots(pairs):
@@ -161,9 +164,11 @@ def reproduzir(a):
                 total += t.count('<testcase')
                 fails += t.count('<failure') + t.count('<error ')
                 os.remove(f)
+        elif a.contar:
+            total, fails = contar_testes(a.contar, res.stdout + res.stderr)
         errs = [l for l in (res.stdout + res.stderr).splitlines()
                 if re.match(r'^(e: |error|.*: error|FAIL|--- FAIL|panic:|E   )', l)]
-        extra = f' testes={total} falhas={fails}' if a.junit else ''
+        extra = f' testes={total} falhas={fails}' if a.junit or a.contar else ''
         print(f'passo {n}: exit={res.returncode}{extra}')
         if res.returncode != 0 or fails:
             problemas += 1
@@ -176,6 +181,19 @@ def reproduzir(a):
         shutil.rmtree(work, ignore_errors=True)
     if problemas:
         sys.exit(1)
+
+
+def contar_testes(tipo, saida):
+    """(total, falhas) a partir da saída do comando de teste: 'go' (go test -v) ou 'cargo' (cargo test)."""
+    if tipo == 'go':
+        passou = len(re.findall(r'(?m)^\s*--- PASS', saida))
+        falhou = len(re.findall(r'(?m)^\s*--- FAIL', saida))
+        return passou + falhou, falhou
+    passou = falhou = 0
+    for p, f in re.findall(r'test result: \w+\. (\d+) passed; (\d+) failed', saida):
+        passou += int(p)
+        falhou += int(f)
+    return passou + falhou, falhou
 
 
 def arquivos(raiz):
@@ -215,6 +233,8 @@ def main():
     p.add_argument('--solucao', required=True); p.add_argument('--esqueleto', required=True)
     p.add_argument('--raiz', action='append'); p.add_argument('--cmd', required=True)
     p.add_argument('--junit', help="glob dos XML de resultado (ex.: 'app/build/test-results/**/*.xml')")
+    p.add_argument('--contar', choices=['go', 'cargo'],
+                   help='conta os testes pela saída do --cmd (go: use go test -v; cargo: cargo test)')
     p.add_argument('--passos', help='só roda o comando nestes passos (os arquivos de todos são aplicados)')
     p.add_argument('--dir-trabalho', default=None, help='onde criar a cópia (padrão: temp do sistema; use o scratchpad)')
     p.add_argument('--manter', action='store_true', help='não apaga a cópia no fim')

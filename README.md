@@ -21,6 +21,16 @@ Siga create-lab-handson/PROMPT.md para <arquivo_fonte>.
 
 Opcional: uma segunda linha `Ajustes: …` (lista em [`PROMPT.md` §6](PROMPT.md#6-ajustes-que-você-pode-pedir)).
 
+**Qualquer software: algoritmos, estruturas de dados, sistemas, ferramentas** (Go, Java, Kotlin ou Rust). Passe três caminhos: a descrição do que você quer estudar, as fontes (pasta com PDF/`.txt`/`.md`/código, ou um arquivo com links) e onde criar o lab:
+
+```bash
+create-lab-handson/scripts/novo_lab.py <descricao.md> <fontes> <destino> [--linguagem go|java|kotlin|rust] [--plano]
+```
+
+Labs de algoritmos servem para explorar ideias, entrevistas, aprender e competições: além de teoria, perguntas e GUIA, trazem a versão de competição e `04_problemas.md`, uma escada de problemas reais de juízes online (🟢 1 → 🔴 5) com o juiz local `juiz.py` (AC/WA/TLE/RE e teste de estresse contra o oráculo).
+
+O script faz o inventário das fontes e abre o Claude Code no destino seguindo [`PROMPT_SOFTWARE.md`](PROMPT_SOFTWARE.md), que encaminha para o prompt Android ou de backend quando o tema for desses tipos. Se o destino já for um projeto (ex.: um Gradle Kotlin/JVM recém-criado), o lab é construído dentro dele. Modelo da descrição: [`modelos/DESCRICAO.md`](modelos/DESCRICAO.md). Sem o script: [`PROMPT_SOFTWARE.md` → Como usar](PROMPT_SOFTWARE.md#como-usar).
+
 **Backend ou app + backend** (o servidor também é assunto):
 
 ```text
@@ -44,12 +54,19 @@ O PROMPT não depende de um tema específico nem de caminhos absolutos. O que é
 | [`REFERENCIAS.md`](REFERENCIAS.md) | os labs prontos que servem de padrão de forma, tom e profundidade, e a ordem de grandeza de cada entregável |
 | [`GOTCHAS.md`](GOTCHAS.md) | armadilhas de build/teste/emulador já resolvidas; a LLM acrescenta as novas ao fim de cada lab |
 | `AMBIENTE_LOCAL.md` | opcional, **fora do git** (`.gitignore`): SDK, AVDs e comandos da sua máquina. Crie o seu; o PROMPT o lê se existir |
-| [`modelos/`](modelos/) | formato de `01_teoria`, `02_perguntas_e_respostas`, `GUIA`, `README` e `ARQUITETURA` do projeto (Android e backend) |
+| [`modelos/`](modelos/) | formato de `01_teoria`, `02_perguntas_e_respostas`, `04_problemas` (escada de juízes online), `GUIA`, `README` e `ARQUITETURA` do projeto (Android, backend e software) e da descrição passada ao `novo_lab.py` (`DESCRICAO.md`) |
 | [`esqueleto/`](esqueleto/) | projeto Gradle base (pacote `dev.handson.labkit`) que compila e passa nos testes |
+| [`PROMPT_SOFTWARE.md`](PROMPT_SOFTWARE.md) | labs de software de qualquer natureza (algoritmos, estruturas de dados, sistemas, linguagens, ferramentas): entradas descrição + fontes + destino, leitura de links, escolha da linguagem, projeto existente no destino, essência para algoritmos (oráculo, contadores, *trace*, reduções) |
+| [`software/ARQUITETURA_SOFTWARE.md`](software/ARQUITETURA_SOFTWARE.md) | arquitetura padrão de um lab de software: núcleo puro, variantes, aplicações, experimentos, instrumentos, testes contra oráculo, medição |
+| [`software/LINGUAGENS.md`](software/LINGUAGENS.md) | escolha da linguagem e, para Go, Java, Kotlin e Rust: estrutura, comandos, testes, *benchmark*, placeholder, parâmetros do `guia.py` |
+| [`esqueleto_software/`](esqueleto_software/) | esqueletos `go/`, `java/`, `kotlin/`, `rust/` iguais entre si: CLI `lab` de experimentos, `Counters`, `Tracer`, `Rng` (SplitMix64, mesma sequência nas quatro), `Bench`, `forAll`, placeholder do passo; build, testes e lint verdes |
 | [`esqueleto_backend/go/`](esqueleto_backend/go/) | backend Go base: `net/http`, relógio injetável, erros RFC 9457, request ID, log `slog`, placeholder 501 com o passo; `go test -race` verde |
 | [`scripts/README.md`](scripts/README.md) | **manual dos scripts**: argumentos, flags, variáveis de ambiente, códigos de saída e todas as combinações de uso |
 | [`scripts/novo_projeto.sh`](scripts/novo_projeto.sh) | copia o esqueleto Android renomeando pacote, Application, tema e rótulo |
 | [`scripts/novo_backend.sh`](scripts/novo_backend.sh) | copia um esqueleto de backend (`go`) renomeando o módulo |
+| [`scripts/novo_lab.py`](scripts/novo_lab.py) | **ponto de entrada** de um lab a partir de descrição + fontes + destino: inventário (documentos, links, código, projeto no destino) e o Claude Code aberto com o pedido |
+| [`scripts/novo_software.sh`](scripts/novo_software.sh) | copia um esqueleto de software (`go`, `java`, `kotlin`, `rust`) renomeando pacote/módulo/crate e põe o juiz local em `problemas/` |
+| [`scripts/juiz.py`](scripts/juiz.py) | juiz local de problemas de juízes online (Kotlin, Java, Go, Rust): casos com limite de tempo, vereditos AC/WA/TLE/RE e estresse contra oráculo |
 | [`scripts/guia.py`](scripts/guia.py) | gera o `GUIA.md` a partir da solução (`@@M arquivo@@`) e reproduz os passos sobre o esqueleto, compilando e testando cada um |
 | [`historico/`](historico/) | versões anteriores do prompt e da arquitetura (a da raiz e a do Background Lab), só para consulta |
 
@@ -74,4 +91,6 @@ pasta do tema (PDFs)                      create-lab-handson/
 - **Atualizar versões:** edite `esqueleto/gradle/libs.versions.toml` (e o `compileSdk`/`gradle-wrapper.properties` se preciso), rode `scripts/novo_projeto.sh <pasta_temporaria>/t testlab TestLab` e `./gradlew :app:assembleDebug :app:testDebugUnitTest` na cópia. Atualize a tabela de stack em `ARQUITETURA.md` §2.
 - **Mudar a arquitetura padrão:** edite `ARQUITETURA.md` e, se afetar código, o `esqueleto/`. Os projetos antigos não mudam.
 - **Validar o esqueleto (dez/2026):** build + 1 teste verdes com AGP 9.5.3, Gradle 9.9.3, Kotlin 2.5.0, Compose BOM 2026.12.00. Backend Go: `gofmt`, `go vet`, `go test -race` verdes com Go 1.25.6.
+- **Esqueletos de software (dez/2026):** `go` (Go 1.25.6: `gofmt`, `go vet`, `go test -race`, 9 testes), `java` (JDK 25, Gradle 9.9.3, JUnit 6.1.3, `-Xlint:all -Werror`, 8 testes), `kotlin` (Kotlin 2.5.0, JDK 25, JUnit 6.1.3, `allWarningsAsErrors`, 8 testes), `rust` (Rust 1.99, edição 2024, `fmt` + `clippy -D warnings`, 8 testes). Para validar depois de mexer: `scripts/novo_software.sh <tmp>/x <linguagem> xlab` e `make lint test` (Go, Rust) ou `./gradlew test` (JVM) na cópia; o experimento `instrumentos 1000 --seed 42` tem de contar `comparisons 252248` nas quatro.
+- **Nova linguagem de software:** depois de um lab bom numa linguagem sem esqueleto, copie a base do lab (sem o assunto) para `esqueleto_software/<linguagem>/`, acrescente o caso em `scripts/novo_software.sh` e a seção em `software/LINGUAGENS.md`.
 - **Nova stack de backend:** depois de um lab bom numa stack sem esqueleto, copie o esqueleto do lab (sem o assunto) para `esqueleto_backend/<stack>/`, acrescente o caso em `scripts/novo_backend.sh` e marque "validado" em `backend/STACKS.md`.

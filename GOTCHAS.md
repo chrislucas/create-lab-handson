@@ -103,7 +103,7 @@
 - Mutação feita com `python -c "…"` no bash: `"\\n"` dentro de aspas duplas chega errado ao Python e o código mutado não compila. Escreva cada mutação num arquivo `.py` (`<<'EOF'`) e rode-o.
 - `guia.py`: o texto novo do `@@edit` é um *replacement* do `re.sub`: aceita `\n`, `\t`, `\\` e octal (`\174` = `|`), mas **não** `\x7c`. Como `" | "` separa os campos do marcador, codifique o `|` do código (`str | None`, `a || b`) como `\174`. Para arquivos que evoluem com diffs pequenos, gerar os `@@edit` de um `diff` entre snapshots (e mostrar o `diff` no GUIA) evita repetir o arquivo inteiro e o `--comparar` prova o resultado.
 - `guia.py reproduzir --comparar` acusa `__pycache__`, `.ruff_cache`, `.pytest_cache` como "só na cópia": rode com `PYTHONDONTWRITEBYTECODE=1`, `ruff --no-cache` e `pytest -p no:cacheprovider` (e limpe a solução antes).
-- `guia.py --junit` conta `<testcase`: `pytest --junitxml=build/test-results/py.xml`; para Go, converta `go test -json` num XML mínimo (um `<testcase>` por teste de topo, `<failure/>` nos que falharam) com `set -o pipefail`.
+- `guia.py --junit` conta `<testcase`: `pytest --junitxml=build/test-results/py.xml`. Go e Rust: `--contar go` (com `go test -v` no `--cmd`) ou `--contar cargo`, que leem a saída do comando (antes de 12/2026 era preciso converter `go test -json` num XML).
 - `guia.py` antes de 12/2026 juntava linhas em branco repetidas **também dentro dos blocos de código**: o Python do GUIA perdia as duas linhas entre definições e deixava de bater com o `ruff format`. Corrigido (a compactação só vale fora dos blocos). Passo inserido depois de publicado: `## Passo 12b` é aceito (sufixo de letra; `--passos 12b`), sem renumerar âncoras e links.
 - Dependência nova no meio do GUIA (`go get`, `uv add`): o `reproduzir` não roda a ferramenta. Mostre o comando e o trecho do `go.mod`/`pyproject` ao leitor, e aplique `go.mod`/`go.sum` (ou `uv.lock`) com `@@edit` **ocultos**, gerados do diff entre as snapshots.
 - Solução apagada e o GUIA precisa de mais um passo: o GUIA publicado + o esqueleto reconstroem as snapshots (blocos inteiros por caminho e os `diff` "(o que muda)" aplicados em ordem). Rode `ruff format` nas snapshots Python se o GUIA antigo perdeu linhas em branco, confira `gerar` contra o GUIA publicado (ignorando linhas em branco) e só então altere.
@@ -142,3 +142,19 @@
 - Porta do servidor ocupada na máquina: parametrize os dois lados (`make run ADDR=127.0.0.1:8087` e `-PapiBaseUrl=http://10.0.2.2:8087/` lido por `providers.gradleProperty` para o `BuildConfig`).
 - Android 9+ bloqueia HTTP sem TLS: `network_security_config` com `cleartextTrafficPermitted` **só** para `10.0.2.2`/`localhost`, e **só** no source set `debug`.
 - Relógio do emulador × do host podem divergir (snapshot restaurado volta no tempo): em temas com tempo (TOTP, expiração), compare `adb shell date` com `date` antes de culpar o código.
+
+## Labs de software (Go, Java, Kotlin, Rust)
+
+- **Tempo varia, contador não.** O mesmo `instrumentos 1000 --seed 42` mediu de 77 µs a 340 µs no Kotlin entre execuções seguidas (e a ordem entre as linguagens mudou de uma rodada para outra), enquanto `comparisons 252248` foi igual nas quatro. Compare algoritmos por contadores; tempo só com várias rodadas e a mesma máquina, e diferença menor que o espalhamento não é diferença.
+- `go run ./cmd/lab x` sai com `1` (e imprime `exit status 3`) quando o programa sai com outro código: para conferir o código de saída real, `go build -o bin/lab ./cmd/lab && ./bin/lab x`. JVM: `make install` → `build/install/lab/bin/lab`.
+- Kotlin não aceita literal hexadecimal de ponto flutuante (`0x1.0p-53`, válido em Java e Go): `LEADING_WHITESPACE_REQUIRED`. Use `x.toDouble() / (1L shl 53)`.
+- Java/Kotlin: `String.format("%.3f", …)` usa o locale da máquina (pt-BR → vírgula decimal) e a saída deixa de bater com a das outras linguagens e com o GUIA. Use `Locale.ROOT`.
+- Gradle 9 com JUnit Jupiter: declare `testRuntimeOnly("org.junit.platform:junit-platform-launcher")` junto do BOM (`org.junit:junit-bom`); sem ele o `test` não acha o *launcher*.
+- Gradle rodando no JDK 26 imprime `WARNING: A restricted method in java.lang.System has been called … native-platform`: é do próprio Gradle, inofensivo. Filtre (`grep -v '^WARNING'`) ao guardar saídas para o GUIA.
+- `Random(seed)` da plataforma (Kotlin, Java, `math/rand`) não gera a mesma sequência entre linguagens nem entre versões: instâncias e testes dos labs usam o `Rng` (SplitMix64) do kit, que tem os mesmos vetores de teste nas quatro.
+- Rust: `cargo test` mede e roda em *debug*; `measure` e tabelas de crescimento sempre com `--release` (`make bench`).
+- `claude --add-dir` aceita vários valores e engole o texto que vier depois: no `novo_lab.py` o pedido vai **antes** das opções.
+- Juiz local no macOS: o sistema de arquivos não distingue caixa, então `os.path.isfile("main.kt")` acha `Main.kt` e a pasta parece ter duas soluções. Compare com `os.listdir` (o `juiz.py` já faz isso).
+- `kotlinc` leva ~4 s para compilar um `Main.kt` de 10 linhas (o `juiz.py` só recompila quando a fonte muda). O tempo do juiz local inclui a partida da JVM (0,05–0,3 s por caso): compare versões com ele, mas não o trate como o tempo do juiz online.
+- Soluções de juiz em Go dentro de `problemas/<pasta>/main.go` fazem parte do módulo do lab: entram em `go vet ./...`, `gofmt -l .` e `go test ./...` (como pacote sem testes). Mantenha-as formatadas; Rust (`main.rs`) e JVM ficam fora do build do lab.
+

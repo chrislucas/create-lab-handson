@@ -30,6 +30,8 @@ Você vai criar um **laboratório hands-on** para eu me preparar para entrevista
 | `PROJETO` | o projeto Android existente encontrado pela [§1.2](#12-projeto-android-existente), se houver. Sem ele, o projeto é o esqueleto em `TEMA/03_projeto_pratico/`. |
 | `AJUSTES` | linha opcional do usuário. Tem precedência sobre este prompt. |
 
+**Entradas explícitas** (pedido montado pelo [`scripts/novo_lab.py`](scripts/novo_lab.py) ou pelo [`PROMPT_SOFTWARE.md`](PROMPT_SOFTWARE.md)): com as linhas `Descrição:`, `Fontes:` e `Destino:`, `TEMA` é o destino e `FONTES` são a descrição (que define o escopo), as fontes (pasta ou arquivo, e os links delas: abra cada um) e os demais documentos do destino. A §1.2 procura o projeto Android no destino.
+
 Leia, antes de escrever qualquer coisa:
 1. `KIT/ARQUITETURA.md`: a arquitetura padrão (stack, pastas, contrato MVVM+MVI, DI, testes, como escalar). Ela segue a imagem `KIT/arch_android_atualizada.jpeg`: **abra a imagem** e use-a para organizar pastas e camadas.
 2. `KIT/REFERENCIAS.md` e **pelo menos um** dos laboratórios listados lá (README, sumário + passo 0 + dois passos do GUIA, ARQUITETURA, início da teoria e das perguntas). Eles são o padrão de forma, tom e **profundidade**: o novo lab tem de ficar no mesmo nível (ordem de grandeza no fim do arquivo).
@@ -42,6 +44,7 @@ Leia, antes de escrever qualquer coisa:
 Antes de planejar, classifique pelas fontes:
 - **Android** (o assunto está no app; um servidor, se houver, é só instrumento, como o servidor SSE local): siga este prompt.
 - **Backend** ou **mobile + backend** (o servidor também é assunto: API, protocolo entre app e servidor, autenticação, 2FA, sincronização): siga [`KIT/PROMPT_BACKEND.md`](PROMPT_BACKEND.md), que reaproveita as seções deste prompt e identifica a linguagem e o framework do backend.
+- **Software fora do Android** (algoritmo, estrutura de dados, sistemas, compilador, biblioteca, CLI: o app não é o assunto): siga [`KIT/PROMPT_SOFTWARE.md`](PROMPT_SOFTWARE.md) (Go, Java, Kotlin ou Rust, com esqueletos prontos).
 
 #### 1.2 Projeto Android existente
 

@@ -1,19 +1,83 @@
 # Scripts do kit
 
-Três scripts, um para cada momento da criação de um lab:
+Seis scripts, um para cada momento da criação e do uso de um lab:
 
 | Script | Quando | O que faz |
 |---|---|---|
+| [`novo_lab.py`](#novo_labpy) | **início** (você roda) | recebe descrição, fontes e destino; faz o inventário das fontes, monta o pedido e abre o Claude Code com ele |
 | [`novo_projeto.sh`](#novo_projetosh) | fases 3 e 4 (Android) | copia `esqueleto/` para um destino e renomeia pacote, app, tema e rótulo |
 | [`novo_backend.sh`](#novo_backendsh) | fases 3 e 4 (backend) | copia `esqueleto_backend/<stack>/` para um destino e renomeia o módulo |
+| [`novo_software.sh`](#novo_softwaresh) | fases 3 e 4 (software) | copia `esqueleto_software/<linguagem>/` (Go, Java, Kotlin, Rust), renomeia pacote/módulo/crate e põe o `juiz.py` em `problemas/` |
+| [`juiz.py`](#juizpy) | fase 3 (assistente) e depois (você) | juiz local de problemas de juízes online: compila, roda os casos com limite de tempo (AC/WA/TLE/RE) e faz teste de estresse contra um oráculo |
 | [`guia.py`](#guiapy) | fase 5 | `gerar`: monta o `GUIA.md` a partir de um modelo e da solução; `reproduzir`: aplica os passos do GUIA sobre o esqueleto e compila/testa a cada passo |
 
 Todos rodam a partir de qualquer diretório: os scripts acham o kit pelo próprio caminho. Os exemplos abaixo usam `KIT=/Users/…/medium-android-interview/create-lab-handson`.
 
-Os dois `.sh` seguem as mesmas regras:
+Os três `.sh` seguem as mesmas regras:
 - **Não sobrescrevem nada.** Se o destino existe e tem arquivos, param sem mudar nada.
 - Se faltar argumento, imprimem o cabeçalho de ajuda.
 - Saem com código `1` em qualquer erro.
+
+---
+
+## `novo_lab.py`
+
+O ponto de entrada para criar um lab a partir de **três caminhos**. Confere as entradas, faz o inventário das fontes, monta o pedido para o [`PROMPT_SOFTWARE.md`](../PROMPT_SOFTWARE.md) e abre o Claude Code no destino. Requer Python 3.9+ (só biblioteca padrão); usa `pdfinfo` (poppler) para contar páginas de PDF, se existir.
+
+```text
+novo_lab.py <descricao> <fontes> <destino> [--linguagem go|java|kotlin|rust] [--tipo auto|software|android|backend]
+            [--ajustes TEXTO]... [--plano] [--imprimir | --copiar] [--claude-arg ARG]...
+```
+
+### Argumentos
+
+| # | Argumento | Regra | Efeito |
+|---|---|---|---|
+| 1 | `descricao` | arquivo existente (`.md`, `.txt`…) | o pedido: o que estudar, construir e explorar ([`modelos/DESCRICAO.md`](../modelos/DESCRICAO.md)). Links dentro dele entram no inventário; caminhos locais que existem (absolutos ou com `~`, ex.: um compêndio de problemas) viram "material de apoio" e ganham `--add-dir` |
+| 2 | `fontes` | pasta ou arquivo existente | pasta: todos os arquivos, recursivamente (sem ocultos, `build/`, `target/`, `.git/`…). Arquivo: ele; se for texto, os links dele |
+| 3 | `destino` | pasta (pode não existir; a pasta-mãe tem de existir); não pode ser um arquivo nem ficar dentro do kit | onde o lab é criado. Se já tiver um build (Gradle, Maven, Go, Cargo, Node, Python) até 2 níveis abaixo, o inventário avisa e o prompt aplica a §1.4 |
+
+### Opções
+
+| Opção | Efeito |
+|---|---|
+| `--linguagem L` | linha `Linguagem: L` no pedido (`go`, `java`, `kotlin`, `rust`). Sem ela, o prompt decide pelas evidências (padrão Kotlin). Se o destino já for um projeto de outra linguagem, o inventário avisa e o prompt pergunta |
+| `--tipo T` | `auto` (padrão) e `software` seguem `PROMPT_SOFTWARE.md`, que classifica e encaminha; `android` segue `PROMPT.md`; `backend`, `PROMPT_BACKEND.md` |
+| `--ajustes TEXTO` | acrescenta um ajuste (repetível; juntos numa linha `Ajustes: a; b`) |
+| `--plano` | acrescenta `me mostre o plano antes`: o assistente para na fase 2 |
+| `--imprimir` | só imprime o pedido (nada é criado, o Claude Code não abre) |
+| `--copiar` | imprime e copia o pedido (`pbcopy`, `wl-copy` ou `xclip`) para colar em outro assistente |
+| `--claude-arg ARG` | argumento extra para o `claude` (repetível; use `=` para valores com hífen: `--claude-arg=--model --claude-arg=opus`) |
+
+Sem `--imprimir`/`--copiar`: cria o destino (`mkdir -p`), imprime o pedido e **substitui o processo** pelo `claude <pedido> --add-dir KIT --add-dir <pasta das fontes> --add-dir <pasta da descrição> [--add-dir <material de apoio>…]` rodando no destino (pastas que já estão dentro do destino não são repetidas). Sem `claude` no PATH, imprime o pedido e sai com `2`.
+
+### O inventário
+
+Classifica cada arquivo das fontes pela extensão: **documentos** (`.pdf` com páginas, `.md`, `.txt`, `.html`, `.docx`, `.ipynb`, `.epub`…), **código solto** (`.kt`, `.java`, `.go`, `.rs`, `.py`, `.c`…), **imagens**, **mídia (sem texto)** e **outros**. Extrai os links (`http(s)://…`) dos arquivos de texto e da descrição, sem repetir. Descreve o destino: novo/vazio, pasta com arquivos, ou projeto (`Gradle Kotlin/JVM`, `Gradle Java`, `Gradle Android`, `Go`, `Cargo`…; com vários projetos no mesmo nível, lista os outros). O inventário **lista, não lê**: o assistente lê tudo na fase 1.
+
+### Saída
+
+| Situação | Saída |
+|---|---|
+| descrição não é arquivo, fontes não existem, destino é arquivo, pasta-mãe do destino não existe, destino dentro do kit | `✘ …` e código `2` |
+| `--imprimir` / `--copiar` | o pedido; `0` |
+| normal | o pedido e o Claude Code aberto no destino |
+
+### Exemplos
+
+```bash
+# Dancing Links num projeto Kotlin/JVM que já existe (as fontes estão dentro dele)
+$KIT/scripts/novo_lab.py ~/estudos/dlx/descricao.md ~/gitlab/DancingLinks/docs/sources ~/gitlab/DancingLinks
+
+# Mesmo tema, projeto novo em Rust, parando no plano
+$KIT/scripts/novo_lab.py descricao.md fontes/ ~/labs/dlx-rust --linguagem rust --plano
+
+# Fontes = um arquivo com links; só ver o pedido
+$KIT/scripts/novo_lab.py descricao.md links.txt ~/labs/kmp --imprimir
+
+# Tema Android pelo mesmo caminho (TEMA = destino)
+$KIT/scripts/novo_lab.py descricao.md fontes/ ~/labs/paging --tipo android
+```
 
 ---
 
@@ -144,6 +208,118 @@ Validar (Go): `(cd <destino> && gofmt -l . && go vet ./... && go test -race ./..
 
 ---
 
+## `novo_software.sh`
+
+Cria um projeto de lab de software a partir de [`../esqueleto_software/<linguagem>/`](../esqueleto_software/): CLI `lab` de experimentos, instrumentos (`Counters`, `Tracer`, `Rng` SplitMix64, `Bench`, `forAll`) e testes de fumaça, iguais nas quatro linguagens ([`software/LINGUAGENS.md`](../software/LINGUAGENS.md)).
+
+```text
+novo_software.sh <destino> <linguagem> <nome> ["Nome exibido"]
+```
+
+### Argumentos
+
+| # | Argumento | Obrigatório | Regra | Efeito |
+|---|---|---|---|---|
+| 1 | `destino` | sim | não existir, ou ser um diretório vazio | onde o projeto é criado |
+| 2 | `linguagem` | sim | pasta de `esqueleto_software/` (`go`, `java`, `kotlin`, `rust`) | qual esqueleto copiar |
+| 3 | `nome` | sim | `^[a-z][a-z0-9]*$` (`dlxlab`) | Go: módulo `handson/<nome>`; Java/Kotlin: pacote `dev.handson.<nome>` (pastas `main` e `test` movidas); Rust: crate `<nome>` (`Cargo.toml`, `Cargo.lock` e `<nome>::` no código) |
+| 4 | `"Nome exibido"` | não | texto livre | título da CLI (troca `Lab Kit`). Java/Kotlin: `rootProject.name` = o nome exibido sem espaços nem símbolos (`"DLX Lab"` → `DLXLab`), se começar com maiúscula; senão o `nome` com inicial maiúscula (`Dlxlab`). Padrão do título: esse mesmo nome |
+
+### Todas as combinações
+
+| Argumentos | `linguagem` | Destino | Resultado | Saída |
+|---|---|---|---|---|
+| menos de 3 | | | imprime a ajuda | `1` |
+| 3+, `nome` inválido | qualquer | qualquer | `nome deve ser minúsculo, sem pontos nem hífens` | `1` |
+| 3+ válidos | sem pasta (ex.: `python`) | qualquer | lista as disponíveis e aponta `software/LINGUAGENS.md` | `1` |
+| 3+ válidos | existente | existe e tem arquivos | `nada foi feito` | `1` |
+| 3+ válidos | `go`, `java`, `kotlin`, `rust` | não existe ou vazio | copia e renomeia; imprime o comando de validação | `0` |
+| 3+ válidos | outra pasta que você criou | não existe ou vazio | só copia | `0` |
+
+Não copia `bin/`, `build/`, `.gradle/`, `.kotlin/`, `.idea/`, `target/`, `.DS_Store`. Copia [`juiz.py`](#juizpy) para `<destino>/problemas/juiz.py` (o lab não depende do kit para usá-lo; o `Makefile` tem `make juiz P=problemas/<pasta>`). Ao final, lista os arquivos onde restou `labkit`.
+
+### Exemplos
+
+```bash
+# Esqueleto do lab (fase 4)
+$KIT/scripts/novo_software.sh ~/labs/dlx/03_projeto_pratico kotlin dlxlab "DLX Lab"
+# Solução (fase 3), no scratchpad
+$KIT/scripts/novo_software.sh <scratch>/dlxlab_solucao kotlin dlxlab "DLX Lab"
+# Comparar linguagens: um projeto por linguagem
+$KIT/scripts/novo_software.sh ~/labs/dlx/03_projeto_pratico/go go dlxlab "DLX Lab"
+$KIT/scripts/novo_software.sh ~/labs/dlx/03_projeto_pratico/rust rust dlxlab "DLX Lab"
+```
+
+Validar: `make lint test && make list` (Go, Rust) ou `./gradlew test && ./gradlew -q run` (Java, Kotlin).
+
+---
+
+## `juiz.py`
+
+Juiz local para soluções no formato de juiz online: um arquivo, lê stdin, escreve stdout. Usado pelo assistente para validar os problemas resolvidos de `04_problemas.md` e por você para testar as suas soluções antes de enviar. Requer Python 3.9+ (só biblioteca padrão) e o compilador da linguagem (`kotlinc`, `javac`, `go`, `rustc`).
+
+```text
+juiz.py testar   PASTA [--fonte ARQ] [--tl SEG] [--tolerancia EPS] [--caso NOME]
+juiz.py estresse PASTA --gerador 'CMD {seed}' --oraculo 'CMD' [--fonte ARQ] [--n N] [--seed S] [--tl SEG] [--tolerancia EPS]
+```
+
+### A pasta do problema
+
+```
+problemas/2-cses-1624-chessboard-and-queens/
+├── Main.kt          a solução (ou Main.java, main.go, main.rs; com mais de uma, escolha com --fonte)
+├── testes/
+│   ├── 01.in        entrada
+│   ├── 01.out       resposta esperada (sem .out, o caso roda e mostra a saída: veredito ??)
+│   └── …
+└── .juiz/           binário compilado (no .gitignore dos esqueletos)
+```
+
+| Fonte | Compilação | Execução |
+|---|---|---|
+| `Main.kt` / `main.kt` | `kotlinc … -include-runtime -d .juiz/sol.jar` (~4 s) | `java -Xss256m -jar` |
+| `Main.java` | `javac -d .juiz` | `java -Xss256m -cp .juiz Main` |
+| `main.go` | `go build -o .juiz/sol` | o binário |
+| `main.rs` | `rustc -O --edition 2021` | o binário |
+
+Recompila só quando a fonte é mais nova que o binário. Erro de compilação: mostra a mensagem e sai com `1`.
+
+### `testar`
+
+Roda cada `testes/*.in` (em ordem alfabética) e compara a saída com o `.out` **por tokens** (espaços e quebras de linha não importam). Uma linha por caso: `✅ AC`, `❌ WA` (o primeiro token diferente), `⏱️ TLE` (passou de `--tl`, padrão 2 s; o processo é morto), `💥 RE` (saída ≠ 0; mostra a linha do `panic`/exceção) ou `❔ ??` (sem `.out`). No fim: `k/n AC · pior tempo`.
+
+| Opção | Efeito |
+|---|---|
+| `--fonte ARQ` | a solução, se a pasta tiver mais de uma (relativo à pasta ou absoluto) |
+| `--tl SEG` | limite por caso (padrão 2). O tempo inclui a partida do processo: na JVM, 0,1–0,3 s a mais que no juiz |
+| `--tolerancia EPS` | números iguais se o erro absoluto **ou** relativo ≤ EPS (problemas com ponto flutuante) |
+| `--caso NOME` | só esse caso (`--caso 03` roda `03.in`) |
+
+### `estresse`
+
+Para cada seed de `--seed` (padrão 1) a `--seed + --n - 1` (padrão 200 casos): roda o `--gerador` com `{seed}` substituído (a saída dele é a entrada), roda o `--oraculo` (força bruta, limite 10× `--tl`) e a solução, e compara. Na primeira diferença (ou TLE/RE da solução), salva `testes/estresse-<seed>.in` e `.out` (a resposta do **oráculo**), mostra a entrada e sai com `1`: o caso vira teste de regressão. Gerador ou oráculo com erro: `✘ …` e saída `2`. Os comandos rodam com `shell` na pasta do problema.
+
+### Saída
+
+| Situação | Código |
+|---|---|
+| todos AC / nenhuma diferença no estresse | `0` |
+| algum WA/TLE/RE/??, diferença no estresse ou erro de compilação | `1` |
+| pasta, fonte ou casos não encontrados; mais de uma fonte; extensão não suportada; compilador ausente; gerador/oráculo com erro | `2` |
+
+### Exemplos
+
+```bash
+# dentro do projeto do lab
+make juiz P=problemas/2-cses-1624-chessboard-and-queens
+python3 problemas/juiz.py testar problemas/2-cses-1624-chessboard-and-queens --tl 1 --caso 03
+# estresse com o gerador e a força bruta da CLI do lab (Go)
+python3 problemas/juiz.py estresse problemas/3-x-sudoku --gerador 'go run ../../cmd/lab gerar -- {seed}' \
+  --oraculo 'go run ../../cmd/lab forca-bruta' --n 500
+```
+
+---
+
 ## `guia.py`
 
 Garante duas regras do [`PROMPT.md`](../PROMPT.md):
@@ -156,7 +332,7 @@ Requer Python 3.9 ou mais novo e usa só a biblioteca padrão.
 python3 guia.py gerar      MODELO SAIDA --solucao DIR [--raiz L=dir]... [--versao TAG=DIR]...
                            [--cobrir GLOB]... [--ignorar TRECHO]...
 python3 guia.py reproduzir MODELO --solucao DIR --esqueleto DIR --cmd 'CMD' [--raiz L=dir]... [--versao TAG=DIR]...
-                           [--junit GLOB] [--passos N,M] [--dir-trabalho DIR] [--manter] [--comparar DIR]
+                           [--junit GLOB | --contar go|cargo] [--passos N,M] [--dir-trabalho DIR] [--manter] [--comparar DIR]
 python3 guia.py -h | gerar -h | reproduzir -h
 ```
 
@@ -246,7 +422,7 @@ Roteiro:
    3. Aplica os `@@edit`.
    4. Roda `--cmd` com `sh` dentro da cópia.
 3. Com `--comparar DIR`, compara a cópia final com `DIR` (normalmente a solução) e imprime `✅ a cópia reproduzida é idêntica a DIR` ou as listas `só na cópia`, `só na referência` e `diferentes`. Ignora `build/`, `.gradle/`, `.idea/`, `.kotlin/`, `local.properties` e `.DS_Store`. É a prova de que o GUIA reconstrói a solução **inteira**, não só que cada passo compila.
-4. Imprime uma linha por passo: `passo N: exit=X`, com contagem de testes quando há `--junit`. Abaixo dela vêm até 6 linhas de erro da saída do comando. Contam como erro as linhas que começam com `e: `, `error`, `FAIL`, `--- FAIL`, `panic:`, `E   `, ou que contêm `: error`.
+4. Imprime uma linha por passo: `passo N: exit=X`, com contagem de testes quando há `--junit` ou `--contar`. Abaixo dela vêm até 6 linhas de erro da saída do comando. Contam como erro as linhas que começam com `e: `, `error`, `FAIL`, `--- FAIL`, `panic:`, `E   `, ou que contêm `: error`.
 
 O `stdout` do comando não é mostrado; o diagnóstico vem pelo `exit` e pelas linhas de erro. Um passo que falha não interrompe os seguintes.
 
@@ -259,7 +435,8 @@ Na cópia do esqueleto, nunca entram `.git/`, `build/`, `.gradle/`, `.idea/`, `.
 | `--esqueleto DIR` | sim | | o projeto inicial (não é modificado: o script trabalha numa cópia) |
 | `--cmd 'CMD'` | sim | | comando de verificação rodado após cada passo, na raiz da cópia (ex.: `./gradlew :app:assembleDebug :app:testDebugUnitTest -q`; `go vet ./... && go test -race ./...`; vários lados com `&&`) |
 | `--raiz L=dir` | se o modelo tiver `@@L …@@` | sim | como no `gerar` |
-| `--junit GLOB` | não | não | glob (relativo à cópia, `**` recursivo) dos XML JUnit. A cada passo, conta `<testcase>` e falhas (`<failure`/`<error `) e **apaga** os XML lidos, para o passo seguinte contar do zero. Sem ele, só há `exit`. Go e cargo não geram JUnit: use o `exit` |
+| `--junit GLOB` | não | não | glob (relativo à cópia, `**` recursivo) dos XML JUnit. A cada passo, conta `<testcase>` e falhas (`<failure`/`<error `) e **apaga** os XML lidos, para o passo seguinte contar do zero. Sem ele (e sem `--contar`), só há `exit` |
+| `--contar go\|cargo` | não | não | conta os testes pela **saída** do `--cmd`, para linguagens sem JUnit. `go`: linhas `--- PASS`/`--- FAIL` (o `--cmd` precisa de `go test -v`; subtestes contam). `cargo`: soma os `test result: … N passed; M failed` de todos os alvos. Se as duas opções vierem, vale `--junit` |
 | `--passos N,M` | não | não | só roda `--cmd` nestes passos. **Os arquivos e edições de todos os passos continuam sendo aplicados**, para o passo N partir do estado certo. Número inexistente: nenhum comando roda e não há aviso |
 | `--dir-trabalho DIR` | não | não | diretório (que deve existir) onde criar a cópia `guia_reproduzir_XXXX`. Padrão: o temp do sistema. Use o scratchpad |
 | `--manter` | não | não | não apaga a cópia no fim (para abrir no Android Studio, rodar o app ou depurar um passo) |
@@ -267,7 +444,7 @@ Na cópia do esqueleto, nunca entram `.git/`, `build/`, `.gradle/`, `.idea/`, `.
 | `--comparar DIR` | não | não | no fim, compara a cópia com `DIR` (ver o roteiro). Diferença conta como problema (saída `1`) |
 
 **Código de saída:**
-- `1` se algum passo terminou com `exit ≠ 0`, se algum teste falhou (com `--junit`), se algum `@@edit` não encontrou a regex, se algum `@@rm` não encontrou o arquivo ou se o `--comparar` achou diferença. A edição não encontrada também gera a linha `⚠️ passo N: edição não encontrou …`.
+- `1` se algum passo terminou com `exit ≠ 0`, se algum teste falhou (com `--junit` ou `--contar`), se algum `@@edit` não encontrou a regex, se algum `@@rm` não encontrou o arquivo ou se o `--comparar` achou diferença. A edição não encontrada também gera a linha `⚠️ passo N: edição não encontrou …`.
 - `0` se tudo passou.
 
 Por isso o `reproduzir` serve de verificação em script: `guia.py reproduzir … && echo GUIA ok`.
@@ -292,6 +469,8 @@ Por isso o `reproduzir` serve de verificação em script: `guia.py reproduzir �
 | ✓ | ✓ | – | ✓ | idem, cópia mantida no temp |
 | ✓ | ✓ | ✓ | – | idem, cópia em `DIR` |
 | ✓ | ✓ | ✓ | ✓ | idem, cópia em `DIR` mantida |
+
+`--contar` se combina com as outras opções exatamente como `--junit` na tabela acima.
 
 Para inspecionar o estado **exato** de um passo intermediário com `--manter`, faça uma cópia do modelo cortada depois de `## Passo N` e reproduza essa cópia.
 
@@ -320,6 +499,19 @@ python3 $KIT/scripts/guia.py reproduzir GUIA.tpl.md --solucao $SOL --esqueleto $
   --raiz B=backend/ --raiz A=android/app/src/main/kotlin/dev/handson/xlab/ --raiz T=android/app/src/test/kotlin/dev/handson/xlab/ \
   --cmd '(cd backend && go vet ./... && go test -race -count=1 ./...) && (cd android && ./gradlew :app:testDebugUnitTest -q)' \
   --junit 'android/app/build/test-results/**/*.xml'
+
+# Lab de software em Go: caminhos a partir da raiz, testes contados pela saída do go test -v
+python3 $KIT/scripts/guia.py reproduzir GUIA.tpl.md --solucao $SOL --esqueleto $ESQ --raiz M= \
+  --cmd 'gofmt -l . | (! grep .) && go vet ./... && go test -v -count=1 ./...' --contar go --comparar $SOL
+
+# Lab de software em Rust: módulo novo registrado em lib.rs por @@edit; testes contados pelo cargo
+python3 $KIT/scripts/guia.py reproduzir GUIA.tpl.md --solucao $SOL --esqueleto $ESQ --raiz M= \
+  --cmd 'cargo fmt --check && cargo clippy -q --all-targets -- -D warnings && cargo test -q' --contar cargo
+
+# Lab de software em Kotlin (JVM, sem Android)
+python3 $KIT/scripts/guia.py reproduzir GUIA.tpl.md --solucao $SOL --esqueleto $ESQ \
+  --raiz M=src/main/kotlin/dev/handson/dlxlab/ --raiz T=src/test/kotlin/dev/handson/dlxlab/ \
+  --cmd './gradlew test -q' --junit 'build/test-results/test/*.xml'
 ```
 
 **`@@edit` típico** (trocar o placeholder da navegação pela Route do passo):

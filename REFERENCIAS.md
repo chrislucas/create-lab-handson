@@ -13,6 +13,10 @@
 | Busca com debounce | — | `flow/busca_com_debounce/android-debounce-typing-search/03_projeto_pratico/` | feature de produto com rede (Retrofit/OkHttp + MockWebServer), Koin |
 | Server-Sent Events | — | `flow/server_sent_events/android-server-sent-event/03_projeto_pratico/` | infraestrutura extra no esqueleto (servidor local em Python) |
 
+**Labs de software** ([`PROMPT_SOFTWARE.md`](PROMPT_SOFTWARE.md)): ainda não há um lab de referência. Use os labs acima para forma, tom e profundidade (o GUIA do Modifiers e o do Backpressure são os mais próximos: regras puras, estratégias comparáveis, contadores). O primeiro lab de software que ficar bom entra nesta tabela.
+
+**Escada de problemas (`04_problemas.md`)**: o formato está em [`modelos/04_problemas.md`](modelos/04_problemas.md) e segue a convenção do compêndio de competição do usuário (níveis 🟢 1 → 🔴 5, problemas de Codeforces/AtCoder/CSES/SPOJ/UVa/beecrowd/LeetCode com dicas, código pronto para o juiz). Se `AMBIENTE_LOCAL.md` apontar o caminho desse compêndio, leia os documentos dele sobre o tema e linke-os na seção "Para continuar".
+
 ## O que ler em cada um
 
 1. `03_projeto_pratico/README.md`: como o lab se apresenta (o que o app faz, pronto × você escreve, perguntas cobertas).
