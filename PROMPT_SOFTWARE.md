@@ -7,7 +7,7 @@ Algoritmos, estruturas de dados, sistemas (concorrência, memória, armazenament
 **Com o script** (recomendado): ele confere os caminhos, faz o inventário das fontes e abre o Claude Code no destino com o pedido pronto.
 
 ```bash
-create-lab-handson/scripts/novo_lab.py <descricao> <fontes> <destino> [--linguagem go|java|kotlin|rust]
+create-lab-handson/scripts/novo_lab.py <descricao> <fontes> <destino> [--linguagem go|java|kotlin|rust|kmp|cmp]
 ```
 
 - `<descricao>`: arquivo com o que você quer estudar e construir (modelo: [`modelos/DESCRICAO.md`](modelos/DESCRICAO.md)).
@@ -23,8 +23,8 @@ Siga <caminho do kit>/PROMPT_SOFTWARE.md.
 Descrição: <arquivo>
 Fontes: <pasta ou arquivo>
 Destino: <pasta>
-Linguagem: <go|java|kotlin|rust>     (opcional)
-Ajustes: …                          (opcional, §7)
+Linguagem: <go|java|kotlin|rust|kmp|cmp>  (opcional)
+Ajustes: …                                (opcional, §7)
 ```
 
 ---
@@ -98,7 +98,9 @@ Pare na **primeira** evidência que decidir e registre qual foi:
 4. Código nas `FONTES`, quando for ponto de partida.
 5. Padrão: **Kotlin** (JVM). Diga no plano que foi o padrão.
 
-Com esqueleto pronto: **Go, Java, Kotlin, Rust** ([`software/LINGUAGENS.md`](software/LINGUAGENS.md)). Outra linguagem: siga o roteiro "outras linguagens" de lá. Se `LINGUAGEM` for diferente da linguagem do `PROJETO`, **pergunte** antes: usar o projeto (e a linguagem dele) ou criar `DESTINO/03_projeto_pratico/` na linguagem pedida.
+**Kotlin Multiplatform.** `kmp` e `cmp` são Kotlin em `commonMain`, rodando e testados em JVM, Android, iOS e Wasm. Escolha `kmp` quando a descrição pedir o algoritmo em várias plataformas, ou o mesmo resultado em todas. Escolha `cmp` quando, além disso, pedir uma interface: ver o algoritmo (tabuleiro, matriz, grafo), um jogo ou um app de estudo. Um pedido de "app" sem dizer "só Android" também é `cmp`. Algoritmo sem plataforma nem tela continua no padrão, Kotlin (JVM).
+
+Com esqueleto pronto: **Go, Java, Kotlin, Rust, KMP, CMP** ([`software/LINGUAGENS.md`](software/LINGUAGENS.md)). Outra linguagem: siga o roteiro "outras linguagens" de lá. Se `LINGUAGEM` for diferente da linguagem do `PROJETO`, **pergunte** antes: usar o projeto (e a linguagem dele) ou criar `DESTINO/03_projeto_pratico/` na linguagem pedida.
 
 Versões: a estável mais recente, conferida na fonte oficial no dia (anote a data). Se `AMBIENTE_LOCAL.md` disser que a máquina tem uma versão recente instalada, prefira-a.
 
@@ -109,7 +111,8 @@ Procure um build no `DESTINO` e nas subpastas até 2 níveis: `settings.gradle(.
 | Resultado | O que fazer |
 |---|---|
 | nenhum | fluxo padrão: esqueleto do kit em `DESTINO/03_projeto_pratico/` |
-| um projeto **Android** | é o tipo Android ([§1.1](#11-tipo-de-lab)) ou um algoritmo que roda no app: pergunte, a menos que a descrição deixe claro |
+| um projeto **Kotlin Multiplatform** (plugin `org.jetbrains.kotlin.multiplatform`; com `org.jetbrains.compose` é CMP), mesmo com `androidApp` | é o `PROJETO`, na linguagem `kmp` ou `cmp`. O algoritmo vai para o `commonMain` de um módulo de Kotlin puro (ex.: `:core`, `:core:engine`), com testes em `commonTest`, que rodam em todos os alvos. As telas ficam no módulo Compose (ex.: `:shared`). A arquitetura documentada do projeto vale (ex.: `.kiro/steering/`, `docs/`, `ARQUITETURA.md`) |
+| um projeto **Android** (sem KMP) | é o tipo Android ([§1.1](#11-tipo-de-lab)) ou um algoritmo que roda no app: pergunte, a menos que a descrição deixe claro |
 | um projeto da linguagem | ele é o `PROJETO`: o lab é construído nele (regras abaixo). Diga no plano |
 | mais de um | liste e pergunte qual usar (ou se prefiro o esqueleto). Espere a resposta |
 
@@ -143,6 +146,7 @@ A essência do [`PROMPT.md` §2](PROMPT.md#2-essência-não-negociável) vale in
 - **Uma variável por vez.** Variantes (ingênua × otimizada, heurística A × B) convivem no mesmo build e se escolhem por argumento do experimento (`--variante mrv`), como os chips dos labs Android.
 - **Aplicações reais.** Os usos que a descrição pede (ex.: sudoku, N-rainhas, pentominós) são **reduções**: codificar o problema no modelo do algoritmo e decodificar a resposta. Cada redução tem seus testes (instâncias conhecidas, número de soluções conhecido).
 - **Versão de competição.** Algoritmos e estruturas de dados ganham, num passo do GUIA, a versão "de juiz": um arquivo só, sem instrumentos, arrays estáticos, I/O rápido, nos limites de um enunciado real. Ela é comparada com a do lab (mesmas respostas nas instâncias de `testdata/`) e é a base da escada de problemas.
+- **Mesmo resultado em toda plataforma** (labs `kmp`/`cmp`). Os testes de `commonTest` rodam em cada alvo (`make test-all`) e conferem valores fixos: contadores, vetores do `Rng`, número de soluções. O que muda entre plataformas é **medido** num experimento, nunca suposto: tempo na JVM (com JIT) × Native × Wasm, e memória. Dependências de plataforma não entram no algoritmo, como ordem de `HashMap`, `Random` sem semente, `Double.toString`, `String.format` e qualquer `java.*`.
 - **Profundidade.** Além do "como": por que funciona (invariante, prova curta), quando **não** usar, alternativas (ex.: SAT/CP solvers), como o algoritmo se comporta no pior caso, memória, paralelismo, e o que mudaria numa biblioteca de verdade.
 
 ### 3. Entregáveis
@@ -207,7 +211,7 @@ Com `PROJETO`: os instrumentos e placeholders entram direto nele, no pacote do l
 
 - **Núcleo puro e determinístico:** sem I/O, sem relógio, sem aleatoriedade escondida; instrumentos entram por parâmetro e desligados não custam nada (ver `software/ARQUITETURA_SOFTWARE.md`).
 - **Sementes fixas** em tudo que é gerado; a semente aparece na mensagem de falha. O `Rng` do kit é o mesmo nas quatro linguagens: casos e instâncias geradas são reproduzíveis entre elas.
-- **Código idiomático da linguagem**, com o formatador e o linter dela passando (Go: `gofmt` + `go vet`; Rust: `rustfmt` + `clippy -D warnings`; Java: `-Xlint:all -Werror`; Kotlin: `allWarningsAsErrors`).
+- **Código idiomático da linguagem**, com o formatador e o linter dela passando (Go: `gofmt` + `go vet`; Rust: `rustfmt` + `clippy -D warnings`; Java: `-Xlint:all -Werror`; Kotlin, KMP e CMP: `allWarningsAsErrors`). Em `kmp`/`cmp`, `make test-all` (todos os alvos) passa antes de fechar o lab; no ciclo de cada passo basta `make test` (JVM).
 - **Correção antes de velocidade:** otimização só entra com o oráculo verde e com o número de antes e de depois.
 - **Problemas reais e conferidos:** link aberto, título e ID batendo, técnica confirmada. Enunciado só com as minhas palavras (nunca copiado); exemplos de entrada e saída podem virar casos de teste. Solução de juiz sem recursos que os juízes ainda não têm (confira a versão da linguagem no juiz: Codeforces e beecrowd costumam estar atrás da estável).
 - **Complexidade declarada e medida** em cada função do núcleo (comentário curto: tempo, memória, pior caso).
@@ -226,7 +230,7 @@ Com `PROJETO`: os instrumentos e placeholders entram direto nele, no pacote do l
 
 | Ajuste | Efeito |
 |---|---|
-| `Ajustes: linguagem <go/java/kotlin/rust/…>` | igual a `Linguagem:` |
+| `Ajustes: linguagem <go/java/kotlin/rust/kmp/cmp/…>` | igual a `Linguagem:` |
 | `Ajustes: comparar <linguagem A> e <linguagem B>` | um projeto por linguagem em `03_projeto_pratico/<linguagem>/`, com `testdata/` comum na raiz; o GUIA faz cada passo nas duas e compara contadores (iguais) e tempos |
 | `Ajustes: foco em <subtema/aplicação>` | menos camadas e aplicações, mais profundidade |
 | `Ajustes: sem benchmark` | só contadores; nada de tempo medido |

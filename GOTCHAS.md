@@ -143,7 +143,7 @@
 - Android 9+ bloqueia HTTP sem TLS: `network_security_config` com `cleartextTrafficPermitted` **só** para `10.0.2.2`/`localhost`, e **só** no source set `debug`.
 - Relógio do emulador × do host podem divergir (snapshot restaurado volta no tempo): em temas com tempo (TOTP, expiração), compare `adb shell date` com `date` antes de culpar o código.
 
-## Labs de software (Go, Java, Kotlin, Rust)
+## Labs de software (Go, Java, Kotlin, Rust, KMP, CMP)
 
 - **Tempo varia, contador não.** O mesmo `instrumentos 1000 --seed 42` mediu de 77 µs a 340 µs no Kotlin entre execuções seguidas (e a ordem entre as linguagens mudou de uma rodada para outra), enquanto `comparisons 252248` foi igual nas quatro. Compare algoritmos por contadores; tempo só com várias rodadas e a mesma máquina, e diferença menor que o espalhamento não é diferença.
 - `go run ./cmd/lab x` sai com `1` (e imprime `exit status 3`) quando o programa sai com outro código: para conferir o código de saída real, `go build -o bin/lab ./cmd/lab && ./bin/lab x`. JVM: `make install` → `build/install/lab/bin/lab`.
@@ -157,4 +157,11 @@
 - Juiz local no macOS: o sistema de arquivos não distingue caixa, então `os.path.isfile("main.kt")` acha `Main.kt` e a pasta parece ter duas soluções. Compare com `os.listdir` (o `juiz.py` já faz isso).
 - `kotlinc` leva ~4 s para compilar um `Main.kt` de 10 linhas (o `juiz.py` só recompila quando a fonte muda). O tempo do juiz local inclui a partida da JVM (0,05–0,3 s por caso): compare versões com ele, mas não o trate como o tempo do juiz online.
 - Soluções de juiz em Go dentro de `problemas/<pasta>/main.go` fazem parte do módulo do lab: entram em `go vet ./...`, `gofmt -l .` e `go test ./...` (como pacote sem testes). Mantenha-as formatadas; Rust (`main.rs`) e JVM ficam fora do build do lab.
-
+- KMP: `commonMain` não tem `String.format`, `System.nanoTime` nem `PrintStream`. O esqueleto usa `formatNanos` (aritmética inteira, o mesmo texto em todo alvo), `TimeSource.Monotonic` e `Out`/`BufferOut`. Código copiado do esqueleto Kotlin (JVM) precisa dessa troca antes de compilar em iOS e Wasm.
+- KMP: o `:core` de Kotlin puro testa Wasm com `wasmJs { nodejs() }`, e o Gradle baixa o Node: não precisa de navegador. O `:shared` do CMP usa `browser()`, e o `wasmJsBrowserTest` precisa de um Chrome instalado. O `:shared` também precisa de `binaries.executable()`, senão a task `checkComposeUiTestConfigurationForWasmJs` falha (CMP-4906).
+- CMP 1.13 + `allWarningsAsErrors`: `ListItem(headlineContent = …)` está *deprecated* (a nova assinatura recebe o título como *lambda* final) e `androidx.compose.ui.test.runComposeUiTest` também (use `androidx.compose.ui.test.v2.runComposeUiTest`). Os dois viram erro de compilação. O esqueleto desenha a linha da lista com `Row`, que não depende dessa API.
+- CMP: um teste de UI em `jvmTest` que cria um `ViewModel` falha com `Dispatchers.Main was accessed when the platform dispatcher was absent`, porque o `viewModelScope` usa `Main`. Ponha `kotlinx-coroutines-swing` nas dependências do `jvmTest` (como no `desktopApp`). Nos testes de ViewModel em `commonTest`, use `Dispatchers.setMain`.
+- CMP: o *scheme* do `iosApp` fica em `xcuserdata/` (ignorado pelo git, e o `novo_software.sh` não copia). Sem abrir o Xcode, compile com `xcodebuild -project iosApp/iosApp.xcodeproj -target iosApp -sdk iphonesimulator -arch arm64 CODE_SIGNING_ALLOWED=NO SYMROOT=$PWD/build/xcode build` e instale com `xcrun simctl install/launch` (*bundle id* `dev.handson.<algolab>.<AlgoLab>`).
+- CMP: o `kotlin-js-store/wasm/yarn.lock` vai no esqueleto, o que torna reproduzíveis as dependências npm dos testes Web. Depois de subir Kotlin ou Compose, rode `./gradlew kotlinWasmUpgradeYarnLock` se o build reclamar do *lock*.
+- KMP/CMP: o `guia.py` não copia o `local.properties`. Exporte `ANDROID_HOME` antes do `reproduzir`, senão os alvos Android não acham o SDK.
+- KMP/CMP: rodar tudo num comando só (`allTests` + testes Android + `wasmJsBrowserDistribution` + `assembleDebug`) derrubou o daemon do Gradle uma vez ("daemon disappeared", sem erro no log). Em partes passou, e depois o `make test-all` também. Se acontecer, rode `./gradlew --stop` e separe por alvo.

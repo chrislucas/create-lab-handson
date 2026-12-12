@@ -31,7 +31,7 @@ import sys
 KIT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROMPTS = {'auto': 'PROMPT_SOFTWARE.md', 'software': 'PROMPT_SOFTWARE.md',
            'android': 'PROMPT.md', 'backend': 'PROMPT_BACKEND.md'}
-LINGUAGENS = ('go', 'java', 'kotlin', 'rust')
+LINGUAGENS = ('go', 'java', 'kotlin', 'rust', 'kmp', 'cmp')
 
 DOCUMENTO = {'.pdf', '.txt', '.md', '.markdown', '.rst', '.adoc', '.html', '.htm', '.docx', '.doc', '.odt',
              '.rtf', '.epub', '.tex', '.ipynb', '.pptx', '.xlsx', '.csv', '.json', '.yaml', '.yml'}
@@ -165,7 +165,13 @@ def projeto_em(destino):
             if f.endswith(('.gradle', '.gradle.kts', '.toml')) or f == 'pom.xml':
                 texto += open(os.path.join(d, f), encoding='utf-8', errors='replace').read()
     linguagem = {'Go': 'go', 'Cargo': 'rust'}.get(tipo)
-    if tipo in ('Gradle', 'Maven'):
+    multiplataforma = any(k in texto for k in ('kotlin.multiplatform', 'kotlinMultiplatform', 'kotlin("multiplatform")'))
+    if tipo == 'Gradle' and multiplataforma:
+        # KMP vem antes do Android: um projeto KMP costuma ter um androidApp, mas o lab vive no código comum.
+        compose = 'org.jetbrains.compose' in texto or 'composeMultiplatform' in texto
+        tipo, linguagem = ('Gradle Kotlin Multiplatform com Compose', 'cmp') if compose else \
+            ('Gradle Kotlin Multiplatform', 'kmp')
+    elif tipo in ('Gradle', 'Maven'):
         if 'com.android.application' in texto or 'android.application' in texto:
             tipo, linguagem = f'{tipo} Android', 'kotlin'
         elif exts.get('.kt', 0) >= exts.get('.java', 0) and ('kotlin' in texto.lower() or exts.get('.kt')):

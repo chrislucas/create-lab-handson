@@ -39,7 +39,7 @@ Um lab de software é uma **biblioteca pequena e pura** (o assunto) cercada de *
 | **aplicações** | reduções de problemas reais ao núcleo (codificar → resolver → decodificar) | o usuário | o núcleo não conhece a aplicação; a aplicação valida a resposta decodificada |
 | **experiments** | as entradas da CLI | esqueleto (placeholders) → usuário | só orquestram: ler argumentos, montar a instância, chamar, imprimir |
 | **instrument** | contadores, *trace*, gerador, *benchmark*, teste de propriedade | kit (pronto) | desligados não custam nada; nunca mudam o resultado |
-| **lab** | contrato do experimento, registro, CLI, placeholder | kit (pronto) | igual nas quatro linguagens (mesmas opções, mesmos códigos de saída) |
+| **lab** | contrato do experimento, registro, CLI, placeholder | kit (pronto) | igual em todas as linguagens (mesmas opções, mesmos códigos de saída) |
 
 ## 2. Instrumentos prontos
 
@@ -47,7 +47,7 @@ Um lab de software é uma **biblioteca pequena e pura** (o assunto) cercada de *
 |---|---|---|
 | `Counters` | contar operações (comparações, nós visitados, *updates* de links) | nomes como constantes do núcleo; **compare algoritmos por contadores**, que são determinísticos e iguais em todas as linguagens |
 | `Tracer` | ver o algoritmo andar em entradas pequenas, indentado pela profundidade | mensagem montada só se ligado (closure/lambda; em Go, teste `tr != nil` no laço quente); limite de eventos |
-| `Rng` (SplitMix64) | gerar instâncias, embaralhar, sortear | **mesma semente → mesma sequência nas quatro linguagens** (vetores de teste iguais); não use o `Random` da plataforma nos testes |
+| `Rng` (SplitMix64) | gerar instâncias, embaralhar, sortear | **mesma semente → mesma sequência em todas as linguagens e em todos os alvos KMP** (vetores de teste iguais); não use o `Random` da plataforma nos testes |
 | `Bench` / `measure` | comparar versões na CLI (aquecimento, N execuções, mediana) | é para comparação na mesma máquina; números sérios com a ferramenta da linguagem (`go test -bench` + `benchstat`, JMH, criterion) |
 | `forAll` | propriedade em N casos gerados com semente | a falha diz índice, semente e caso; o caso mínimo vira teste de regressão |
 | `Pending(N)` / `pending(N)` | placeholder que aponta o passo do GUIA | a CLI sai com código 3 e diz o passo |
@@ -105,6 +105,8 @@ Regras: sementes fixas; `n` da propriedade escolhido para a suíte rodar em segu
 `problemas/` fica fora do código do lab: cada solução é um arquivo único no formato do juiz (`Main.kt`, `Main.java`, `main.go`, `main.rs`), que não importa nada do lab.
 
 O nome das pastas do núcleo e das aplicações sai do tema (`dlx`, `sudoku`), não de camadas genéricas (`domain`, `service`). Projetos grandes podem separar o núcleo num módulo próprio (biblioteca) e a CLI noutro.
+
+**KMP e CMP** já nascem assim: o `<código>` acima é o `core/src/commonMain/kotlin/dev/handson/<algolab>/` (Kotlin puro, um alvo por plataforma) e a CLI é o módulo `:cli` (JVM). O CMP soma a camada **ui** no `:shared`: `LabViewModel` (estado + eventos), `LabContent` e as visualizações dos passos. Ela só **lê** estados do núcleo e chama os experimentos, e nunca tem regra do algoritmo. As cascas `androidApp/`, `desktopApp/`, `webApp/` e `iosApp/` só chamam `App()`. Detalhes em [`LINGUAGENS.md` §5.1–5.2](LINGUAGENS.md#51-kotlin-multiplatform-kmp).
 
 ## 7. Versão de competição e juiz local
 

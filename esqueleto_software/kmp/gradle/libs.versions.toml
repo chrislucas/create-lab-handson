@@ -1,0 +1,15 @@
+# Versões conferidas em dez/2026. Atualize junto com KIT/software/LINGUAGENS.md.
+[versions]
+kotlin = "2.5.0"
+agp = "9.5.3"
+android-compileSdk = "37"
+android-compileSdkMinor = "1" # Compose 1.13 e as bibliotecas androidx atuais exigem a API 37.1
+android-minSdk = "24"
+
+[libraries]
+kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
+
+[plugins]
+kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+android-kmp-library = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }

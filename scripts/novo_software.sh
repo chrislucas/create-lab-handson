@@ -10,8 +10,12 @@
 #   → pacote dev.handson.dlxlab, projeto Gradle "DLXLab", CLI com o título "DLX Lab"
 #   create-lab-handson/scripts/novo_software.sh /tmp/x go dlxlab        → módulo Go handson/dlxlab
 #   create-lab-handson/scripts/novo_software.sh /tmp/x rust dlxlab      → crate dlxlab
+#   create-lab-handson/scripts/novo_software.sh /tmp/x cmp dlxlab "DLX Lab"
+#   → Kotlin Multiplatform com Compose: pacote dev.handson.dlxlab, app iOS DLXLab, apps Android/Desktop/Web
 #
-# Linguagens com esqueleto pronto: as pastas de esqueleto_software/ (hoje: go, java, kotlin, rust).
+# Linguagens com esqueleto pronto: as pastas de esqueleto_software/ (hoje: go, java, kotlin, rust, kmp, cmp).
+# kmp = Kotlin Multiplatform sem UI (o lab roda e é testado em JVM, Android, iOS e Wasm); cmp = kmp + telas Compose
+# Multiplatform. Nos dois, o local.properties aponta o Android SDK ($ANDROID_HOME, $ANDROID_SDK_ROOT ou o padrão).
 # Para as outras, o script lista o que existe e aponta software/LINGUAGENS.md.
 #
 # Também copia scripts/juiz.py para <destino>/problemas/ (make juiz P=problemas/<pasta>).
@@ -43,7 +47,7 @@ fi
 
 mkdir -p "$DEST"
 rsync -a --exclude bin --exclude build --exclude .gradle --exclude .kotlin --exclude .idea --exclude target \
-  --exclude .DS_Store "$SRC/" "$DEST/"
+  --exclude .DS_Store --exclude xcuserdata --exclude local.properties "$SRC/" "$DEST/"
 
 # Substitui em todos os arquivos de texto do projeto (o wrapper do Gradle é binário e fica de fora).
 replace() {
@@ -68,6 +72,29 @@ case "$LANG_ID" in
       -e "s/Lab Kit/$DISPLAY/g"
     echo "✅ lab $LANG_ID criado em $DEST (pacote dev.handson.$NAME, projeto $PASCAL)"
     echo "   valide: (cd \"$DEST\" && ./gradlew test && ./gradlew -q run)"
+    ;;
+  kmp|cmp)
+    # Pacote em todos os módulos (core, cli, shared, apps): .../kotlin/dev/handson/labkit → .../dev/handson/<nome>.
+    find "$DEST" -type d -path '*/dev/handson/labkit' -prune -print0 |
+      while IFS= read -r -d '' d; do mv "$d" "$(dirname "$d")/$NAME"; done
+    # LabKit: projeto Gradle, app iOS (PRODUCT_NAME, bundle id, .app), pacote do Desktop.
+    replace -e "s/dev\.handson\.labkit/dev.handson.$NAME/g" -e "s/LabKit/$PASCAL/g" -e "s/Lab Kit/$DISPLAY/g"
+    SDK=""
+    for c in "${ANDROID_HOME:-}" "${ANDROID_SDK_ROOT:-}" "$HOME/Library/Android/sdk" "$HOME/Android/Sdk"; do
+      if [[ -n "$c" && -d "$c/platforms" ]]; then SDK="$c"; break; fi
+    done
+    if [[ -n "$SDK" ]]; then
+      echo "sdk.dir=$SDK" > "$DEST/local.properties"
+    else
+      echo "⚠️  SDK não encontrado: exporte ANDROID_HOME ou crie $DEST/local.properties com sdk.dir=…"
+    fi
+    echo "✅ lab $LANG_ID criado em $DEST (pacote dev.handson.$NAME, projeto $PASCAL)"
+    if [[ "$LANG_ID" == cmp ]]; then
+      echo "   valide: (cd \"$DEST\" && make test && make list && make desktop)"
+    else
+      echo "   valide: (cd \"$DEST\" && make test && make list)"
+    fi
+    echo "   todos os alvos (JVM, Android, iOS, Wasm): make test-all"
     ;;
   rust)
     replace -e "s/^name = \"labkit\"/name = \"$NAME\"/" -e "s/labkit::/$NAME::/g" \

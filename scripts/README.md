@@ -7,7 +7,7 @@ Seis scripts, um para cada momento da criação e do uso de um lab:
 | [`novo_lab.py`](#novo_labpy) | **início** (você roda) | recebe descrição, fontes e destino; faz o inventário das fontes, monta o pedido e abre o Claude Code com ele |
 | [`novo_projeto.sh`](#novo_projetosh) | fases 3 e 4 (Android) | copia `esqueleto/` para um destino e renomeia pacote, app, tema e rótulo |
 | [`novo_backend.sh`](#novo_backendsh) | fases 3 e 4 (backend) | copia `esqueleto_backend/<stack>/` para um destino e renomeia o módulo |
-| [`novo_software.sh`](#novo_softwaresh) | fases 3 e 4 (software) | copia `esqueleto_software/<linguagem>/` (Go, Java, Kotlin, Rust), renomeia pacote/módulo/crate e põe o `juiz.py` em `problemas/` |
+| [`novo_software.sh`](#novo_softwaresh) | fases 3 e 4 (software) | copia `esqueleto_software/<linguagem>/` (Go, Java, Kotlin, Rust, KMP, CMP), renomeia pacote/módulo/crate/app e põe o `juiz.py` em `problemas/` |
 | [`juiz.py`](#juizpy) | fase 3 (assistente) e depois (você) | juiz local de problemas de juízes online: compila, roda os casos com limite de tempo (AC/WA/TLE/RE) e faz teste de estresse contra um oráculo |
 | [`guia.py`](#guiapy) | fase 5 | `gerar`: monta o `GUIA.md` a partir de um modelo e da solução; `reproduzir`: aplica os passos do GUIA sobre o esqueleto e compila/testa a cada passo |
 
@@ -25,7 +25,7 @@ Os três `.sh` seguem as mesmas regras:
 O ponto de entrada para criar um lab a partir de **três caminhos**. Confere as entradas, faz o inventário das fontes, monta o pedido para o [`PROMPT_SOFTWARE.md`](../PROMPT_SOFTWARE.md) e abre o Claude Code no destino. Requer Python 3.9+ (só biblioteca padrão); usa `pdfinfo` (poppler) para contar páginas de PDF, se existir.
 
 ```text
-novo_lab.py <descricao> <fontes> <destino> [--linguagem go|java|kotlin|rust] [--tipo auto|software|android|backend]
+novo_lab.py <descricao> <fontes> <destino> [--linguagem go|java|kotlin|rust|kmp|cmp] [--tipo auto|software|android|backend]
             [--ajustes TEXTO]... [--plano] [--imprimir | --copiar] [--claude-arg ARG]...
 ```
 
@@ -210,7 +210,7 @@ Validar (Go): `(cd <destino> && gofmt -l . && go vet ./... && go test -race ./..
 
 ## `novo_software.sh`
 
-Cria um projeto de lab de software a partir de [`../esqueleto_software/<linguagem>/`](../esqueleto_software/): CLI `lab` de experimentos, instrumentos (`Counters`, `Tracer`, `Rng` SplitMix64, `Bench`, `forAll`) e testes de fumaça, iguais nas quatro linguagens ([`software/LINGUAGENS.md`](../software/LINGUAGENS.md)).
+Cria um projeto de lab de software a partir de [`../esqueleto_software/<linguagem>/`](../esqueleto_software/): CLI `lab` de experimentos, instrumentos (`Counters`, `Tracer`, `Rng` SplitMix64, `Bench`, `forAll`) e testes de fumaça, iguais em todas as linguagens ([`software/LINGUAGENS.md`](../software/LINGUAGENS.md)). `kmp` e `cmp` são Kotlin Multiplatform: o mesmo lab em `commonMain`, e no `cmp` também a tela Compose e os apps de cada plataforma.
 
 ```text
 novo_software.sh <destino> <linguagem> <nome> ["Nome exibido"]
@@ -221,9 +221,9 @@ novo_software.sh <destino> <linguagem> <nome> ["Nome exibido"]
 | # | Argumento | Obrigatório | Regra | Efeito |
 |---|---|---|---|---|
 | 1 | `destino` | sim | não existir, ou ser um diretório vazio | onde o projeto é criado |
-| 2 | `linguagem` | sim | pasta de `esqueleto_software/` (`go`, `java`, `kotlin`, `rust`) | qual esqueleto copiar |
-| 3 | `nome` | sim | `^[a-z][a-z0-9]*$` (`dlxlab`) | Go: módulo `handson/<nome>`; Java/Kotlin: pacote `dev.handson.<nome>` (pastas `main` e `test` movidas); Rust: crate `<nome>` (`Cargo.toml`, `Cargo.lock` e `<nome>::` no código) |
-| 4 | `"Nome exibido"` | não | texto livre | título da CLI (troca `Lab Kit`). Java/Kotlin: `rootProject.name` = o nome exibido sem espaços nem símbolos (`"DLX Lab"` → `DLXLab`), se começar com maiúscula; senão o `nome` com inicial maiúscula (`Dlxlab`). Padrão do título: esse mesmo nome |
+| 2 | `linguagem` | sim | pasta de `esqueleto_software/` (`go`, `java`, `kotlin`, `rust`, `kmp`, `cmp`) | qual esqueleto copiar |
+| 3 | `nome` | sim | `^[a-z][a-z0-9]*$` (`dlxlab`) | Go: módulo `handson/<nome>`; Java/Kotlin: pacote `dev.handson.<nome>` (pastas `main` e `test` movidas); Rust: crate `<nome>` (`Cargo.toml`, `Cargo.lock` e `<nome>::` no código); KMP/CMP: pacote `dev.handson.<nome>` em todos os módulos (pastas `.../dev/handson/labkit` movidas), *namespaces* e `applicationId` Android, `mainClass` |
+| 4 | `"Nome exibido"` | não | texto livre | título da CLI (troca `Lab Kit`). Também o `app_name` Android e o `<title>` da Web (CMP). Java/Kotlin/KMP/CMP: `rootProject.name` = o nome exibido sem espaços nem símbolos (`"DLX Lab"` → `DLXLab`), se começar com maiúscula; senão o `nome` com inicial maiúscula (`Dlxlab`). Padrão do título: esse mesmo nome. CMP: esse nome também vira o app iOS (`PRODUCT_NAME`, *bundle id* `dev.handson.<nome>.<Nome>`) e o pacote do Desktop |
 
 ### Todas as combinações
 
@@ -234,9 +234,10 @@ novo_software.sh <destino> <linguagem> <nome> ["Nome exibido"]
 | 3+ válidos | sem pasta (ex.: `python`) | qualquer | lista as disponíveis e aponta `software/LINGUAGENS.md` | `1` |
 | 3+ válidos | existente | existe e tem arquivos | `nada foi feito` | `1` |
 | 3+ válidos | `go`, `java`, `kotlin`, `rust` | não existe ou vazio | copia e renomeia; imprime o comando de validação | `0` |
+| 3+ válidos | `kmp`, `cmp` | não existe ou vazio | copia, renomeia e escreve `local.properties` com o SDK (`$ANDROID_HOME`, `$ANDROID_SDK_ROOT`, `~/Library/Android/sdk` ou `~/Android/Sdk`, o primeiro com `platforms/`); sem SDK, avisa | `0` |
 | 3+ válidos | outra pasta que você criou | não existe ou vazio | só copia | `0` |
 
-Não copia `bin/`, `build/`, `.gradle/`, `.kotlin/`, `.idea/`, `target/`, `.DS_Store`. Copia [`juiz.py`](#juizpy) para `<destino>/problemas/juiz.py` (o lab não depende do kit para usá-lo; o `Makefile` tem `make juiz P=problemas/<pasta>`). Ao final, lista os arquivos onde restou `labkit`.
+Não copia `bin/`, `build/`, `.gradle/`, `.kotlin/`, `.idea/`, `target/`, `xcuserdata/`, `local.properties`, `.DS_Store`. Copia [`juiz.py`](#juizpy) para `<destino>/problemas/juiz.py` (o lab não depende do kit para usá-lo; o `Makefile` tem `make juiz P=problemas/<pasta>`). Ao final, lista os arquivos onde restou `labkit`.
 
 ### Exemplos
 
@@ -248,9 +249,11 @@ $KIT/scripts/novo_software.sh <scratch>/dlxlab_solucao kotlin dlxlab "DLX Lab"
 # Comparar linguagens: um projeto por linguagem
 $KIT/scripts/novo_software.sh ~/labs/dlx/03_projeto_pratico/go go dlxlab "DLX Lab"
 $KIT/scripts/novo_software.sh ~/labs/dlx/03_projeto_pratico/rust rust dlxlab "DLX Lab"
+# Multiplataforma: o DLX com uma tela que mostra a matriz (Android, iOS, Desktop, Web)
+$KIT/scripts/novo_software.sh ~/labs/dlx/03_projeto_pratico cmp dlxlab "DLX Lab"
 ```
 
-Validar: `make lint test && make list` (Go, Rust) ou `./gradlew test && ./gradlew -q run` (Java, Kotlin).
+Validar: `make lint test && make list` (Go, Rust), `./gradlew test && ./gradlew -q run` (Java, Kotlin) ou `make test && make list` e, antes de fechar, `make test-all` (KMP, CMP; o CMP também tem `make desktop`, `web`, `android` e `ios`).
 
 ---
 
