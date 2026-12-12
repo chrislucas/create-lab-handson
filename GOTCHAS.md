@@ -100,6 +100,14 @@
 - Scripts que montam muitos argumentos repetidos (`--versao p0=… --versao p1=…`): escreva um script `bash` com array (`V+=(--versao "p$i=…")` e `"${V[@]}"`), em vez de lutar com a divisão de palavras do zsh.
 - Heredoc com crases ou `$`: use `<<'EOF'` (com aspas), senão o shell executa o que está entre crases.
 
+- Mutação feita com `python -c "…"` no bash: `"\\n"` dentro de aspas duplas chega errado ao Python e o código mutado não compila. Escreva cada mutação num arquivo `.py` (`<<'EOF'`) e rode-o.
+- `guia.py`: o texto novo do `@@edit` é um *replacement* do `re.sub`: aceita `\n`, `\t`, `\\` e octal (`\174` = `|`), mas **não** `\x7c`. Como `" | "` separa os campos do marcador, codifique o `|` do código (`str | None`, `a || b`) como `\174`. Para arquivos que evoluem com diffs pequenos, gerar os `@@edit` de um `diff` entre snapshots (e mostrar o `diff` no GUIA) evita repetir o arquivo inteiro e o `--comparar` prova o resultado.
+- `guia.py reproduzir --comparar` acusa `__pycache__`, `.ruff_cache`, `.pytest_cache` como "só na cópia": rode com `PYTHONDONTWRITEBYTECODE=1`, `ruff --no-cache` e `pytest -p no:cacheprovider` (e limpe a solução antes).
+- `guia.py --junit` conta `<testcase`: `pytest --junitxml=build/test-results/py.xml`; para Go, converta `go test -json` num XML mínimo (um `<testcase>` por teste de topo, `<failure/>` nos que falharam) com `set -o pipefail`.
+- `guia.py` antes de 12/2026 juntava linhas em branco repetidas **também dentro dos blocos de código**: o Python do GUIA perdia as duas linhas entre definições e deixava de bater com o `ruff format`. Corrigido (a compactação só vale fora dos blocos). Passo inserido depois de publicado: `## Passo 12b` é aceito (sufixo de letra; `--passos 12b`), sem renumerar âncoras e links.
+- Dependência nova no meio do GUIA (`go get`, `uv add`): o `reproduzir` não roda a ferramenta. Mostre o comando e o trecho do `go.mod`/`pyproject` ao leitor, e aplique `go.mod`/`go.sum` (ou `uv.lock`) com `@@edit` **ocultos**, gerados do diff entre as snapshots.
+- Solução apagada e o GUIA precisa de mais um passo: o GUIA publicado + o esqueleto reconstroem as snapshots (blocos inteiros por caminho e os `diff` "(o que muda)" aplicados em ordem). Rode `ruff format` nas snapshots Python se o GUIA antigo perdeu linhas em branco, confira `gerar` contra o GUIA publicado (ignorando linhas em branco) e só então altere.
+
 ## Backend (qualquer stack)
 
 - Vetores binários compartilhados (`contrato/fixtures/*.json` com hex) lidos pelos testes de **todos** os lados são o teste de contrato da cripto. Gere-os uma vez com um lado e confira com os outros dois.
@@ -107,6 +115,26 @@
 - Go 1.22+: o `ServeMux` aceita método e curinga (`"POST /v1/x/{id}"`, `r.PathValue("id")`); não precisa de roteador externo para um lab.
 - `go run` sobe um binário filho: matar o `go run` nem sempre mata o servidor. Para parar: `pkill -f '<caminho>/exe/server'` ou rode `go build -o bin/server ./cmd/server && ./bin/server`.
 - Estado global (mapa + mutex no pacote, como nas fontes do TOTP) compartilha dados entre testes. Crie o servidor por construtor (`Routes(deps)`) e um store novo por teste.
+
+- OpenAPI em YAML: `summary:` ou `description:` sem aspas contendo `: ` (ex.: `"filtros (lang:, type:)"`) quebra o *scanner* (`mapping values are not allowed here`). Ponha aspas e valide o arquivo nos testes (`yaml.safe_load`).
+- Ferramentas que leem `git diff --name-status`: o git detecta renomeação por padrão (`R100 a b`, três campos) e, sem `-z`, cita caminhos com acento e quebra os com espaço em `strings.Fields`. Use `-z --no-renames` (renomeação vira `D` + `A`).
+- Testes que rodam `git` de verdade: isole a configuração do desenvolvedor (`GIT_CONFIG_GLOBAL` temporário ou `/dev/null`, `GIT_CONFIG_NOSYSTEM=1`, `GIT_AUTHOR_*`/`GIT_COMMITTER_*`), senão hooks, assinatura de commit e `init.defaultBranch` locais mudam o resultado. Teste que instala hooks **globais** precisa disso obrigatoriamente.
+- Repositório git não é "pasta com `.git` diretório": em worktrees e submódulos `.git` é um arquivo. Use `git rev-parse --show-toplevel` (e `--git-common-dir` para achar os hooks).
+
+- **TUI em Go (Bubble Tea):** a v2 mudou o caminho do módulo para `charm.land/bubbletea/v2` (e `charm.land/lipgloss/v2`). As fontes e os tutoriais usam a v1 (`github.com/charmbracelet/bubbletea`, `tea.KeyMsg`, `View() string`); na v2 é `tea.KeyPressMsg` (`k.String()` → `"ctrl+c"`, `"esc"`, `"enter"`), `View() tea.View` com o campo `AltScreen`, e `tea.PasteMsg`. O `teatest` v2 só tem pseudo-versões em `x/exp`: teste chamando `Update` direto (um laço roda cada `Cmd` e entrega a mensagem).
+- TUI que faz HTTP: um contexto **por pergunta** passado à requisição, envio ao canal com `select` em `ctx.Done()` e um `id` em cada mensagem. Teste o cancelamento **no servidor** (`httptest` que espera `r.Context().Done()`), não só o estado da tela. Para capturar telas reais: Python `pty` + `pyte` (`uv run --no-project --with pyte python drive.py`) renderiza o que o terminal mostraria.
+- `kb ask … | less` não pode abrir a tela: só use a TUI quando entrada **e** saída são terminal (`golang.org/x/term.IsTerminal`), e mantenha o modo texto para pipes, scripts e testes.
+
+## Backend Python (FastAPI, SQLite)
+
+- Starlette 1.x: o `TestClient` importa `httpx2` primeiro (só cai para `httpx` se faltar). Ponha `httpx2` nas dependências de desenvolvimento e use o mesmo pacote nos adaptadores HTTP, para não carregar duas bibliotecas.
+- `tree-sitter-language-pack` 2.x não tem mais `get_parser` (o que tutoriais e fontes usam). Use as gramáticas oficiais avulsas (`tree-sitter-kotlin`, `-go`, `-rust`, `-python`) com `tree_sitter.Parser(tree_sitter.Language(mod.language()))`.
+- `sqlite3.connect(..., autocommit=False)` (Python 3.12+) **não** é o modo legado: mantém uma transação sempre aberta, e até `PRAGMA journal_mode=WAL` falha com `cannot change into wal mode from within a transaction`. Deixe o padrão (`LEGACY_TRANSACTION_CONTROL`) e escreva `BEGIN`/`COMMIT` explícitos.
+- SQLite em WAL com várias threads: uma conexão **por thread** (a transação é da conexão; compartilhada = leitura suja). Transação que lê e depois escreve com `BEGIN` (deferred) falha com `database is locked` (`SQLITE_BUSY_SNAPSHOT`) **sem** esperar o `busy_timeout`: escritores usam `BEGIN IMMEDIATE`.
+- Uma requisição que faz vários `SELECT` em *autocommit* (ex.: KNN, FTS e carga de metadados) vê commits diferentes do escritor: `KeyError`/500 esporádico só sob carga. Envolva a leitura num snapshot (`BEGIN` … `COMMIT`).
+- FastAPI/Starlette: o *handler* de `Exception` roda no `ServerErrorMiddleware`, **fora** dos middlewares do usuário; um `ContextVar` com o `request_id` já foi resetado ali. Grave o id também em `scope["state"]` e leia de `request.state` no handler.
+- `ruff format` com `target-version` py314+ reescreve `except (A, B):` como `except A, B:` (PEP 758), que não roda em Python mais antigo. Mantenha `requires-python` e o `target-version` do ruff coerentes.
+- `StreamingResponse` com gerador síncrono: a geração só avança quando o cliente lê, e para quando ele desconecta. Não materialize a resposta (`list(...)`) antes de devolver.
 
 ## Mobile + backend
 

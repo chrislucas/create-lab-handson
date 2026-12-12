@@ -172,7 +172,7 @@ python3 guia.py -h | gerar -h | reproduzir -h
 | `@@M caminho/Arquivo.kt @TAG@@` | idem, lendo o arquivo da **versão** `TAG` (`--versao TAG=DIR`) em vez da solução final | idem, copiando de `DIR` |
 | `<!-- @@rm arquivo @@ -->` | **some** do GUIA | apaga o `arquivo` (caminho a partir da raiz do projeto) da cópia; arquivo inexistente gera `⚠️ passo N: @@rm não encontrou …` |
 | `<!-- @@edit arquivo \| regex \| substituição @@ -->` | **some** do GUIA (é comentário HTML) | aplica `re.sub(regex, substituição, flags=re.M)` no `arquivo` (caminho a partir da raiz do projeto); a substituição aceita `\1` |
-| `## Passo N` (título, no início da linha; o resto do título é livre: `## Passo 4 [backend]: …`) | texto normal | divide o modelo em passos; `N` é o que `--passos` usa. O que vem antes do primeiro passo é ignorado |
+| `## Passo N` (título, no início da linha; o resto do título é livre: `## Passo 4 [backend]: …`) | texto normal | divide o modelo em passos; `N` é o que `--passos` usa e pode ter sufixo de letra (`## Passo 12b`, `--passos 12b`) para inserir um passo sem renumerar os outros. O que vem antes do primeiro passo é ignorado |
 
 - **Caminho real de um marcador:** é o valor de `--raiz LETRA` seguido do caminho escrito no marcador. Exemplo: `--raiz M=app/src/main/kotlin/dev/handson/x/` com `@@M feature/a/A.kt@@` lê `SOL/app/src/main/kotlin/dev/handson/x/feature/a/A.kt`.
 - **Linguagem do bloco de código:** vem da extensão:
@@ -216,7 +216,7 @@ python3 guia.py -h | gerar -h | reproduzir -h
 O `gerar` sempre:
 - Troca os marcadores.
 - Apaga os `@@edit` e os `@@rm`.
-- Junta linhas em branco repetidas.
+- Junta linhas em branco repetidas (sobra dos comentários removidos), só **fora** dos blocos de código: dentro deles fica o espaçamento do arquivo.
 - Imprime `SAIDA: N linhas, K arquivos inseridos`.
 - Avisa `⚠️ inseridos mais de uma vez` se o mesmo arquivo **na mesma versão** aparece em dois passos. Pela regra do kit, um arquivo nasce em um passo e as mudanças posteriores são `@@edit` ou uma nova versão (`@TAG`).
 - A cobertura considera o caminho, qualquer que seja a versão.

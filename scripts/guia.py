@@ -19,7 +19,7 @@ Marcadores no modelo (GUIA.tpl.md, que fica no scratchpad junto da solução):
   <!-- @@rm caminho @@ -->    o passo APAGA este arquivo (ex.: a versão provisória que o passo substitui).
                                Também é comentário HTML; o texto do passo deve dizer ao leitor o que apagar.
 
-Passos: o modelo é dividido nos títulos "## Passo N".
+Passos: o modelo é dividido nos títulos "## Passo N" (N pode ter sufixo de letra: "## Passo 12b"; --passos 12b).
 
 Uso:
   guia.py gerar  GUIA.tpl.md SAIDA.md --solucao SOL --raiz M=app/src/main/kotlin/dev/handson/x/ \\
@@ -77,6 +77,13 @@ def origem(a, tag):
     return versoes[tag]
 
 
+def compactar(texto):
+    """Junta linhas em branco repetidas (sobra dos comentários @@edit/@@rm removidos) só FORA dos blocos
+    de código: dentro deles o espaçamento é o do arquivo (Python separa definições com duas linhas)."""
+    partes = re.split(r'(^```[^\n]*\n.*?^```$)', texto, flags=re.M | re.S)
+    return ''.join(p if i % 2 else re.sub(r'\n{3,}', '\n\n', p) for i, p in enumerate(partes))
+
+
 def gerar(a):
     r = roots(a.raiz)
     tpl = open(a.modelo, encoding='utf-8').read()
@@ -96,7 +103,7 @@ def gerar(a):
     out = MARK.sub(expand, tpl)
     out = EDIT.sub('', out)
     out = RM.sub('', out)
-    out = re.sub(r'\n{3,}', '\n\n', out)
+    out = compactar(out)
     open(a.saida, 'w', encoding='utf-8').write(out)
     print(f'{a.saida}: {out.count(chr(10))} linhas, {len(used)} arquivos inseridos')
     dup = sorted({u for u, t in usados if usados.count((u, t)) > 1})
@@ -116,7 +123,7 @@ def gerar(a):
 def reproduzir(a):
     r = roots(a.raiz)
     tpl = open(a.modelo, encoding='utf-8').read()
-    parts = re.split(r'(?m)^## Passo (\d+)', tpl)
+    parts = re.split(r'(?m)^## Passo (\d+[a-z]?)', tpl)
     work = tempfile.mkdtemp(prefix='guia_reproduzir_', dir=a.dir_trabalho)
     shutil.copytree(a.esqueleto, work, dirs_exist_ok=True, ignore=shutil.ignore_patterns(*IGNORADOS))
     only = {p.strip() for p in a.passos.split(',')} if a.passos else None
