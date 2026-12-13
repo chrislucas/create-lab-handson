@@ -107,9 +107,11 @@ fun runCli(args: List<String>, out: PrintStream, err: PrintStream, registry: Reg
 private fun list(out: PrintStream, registry: Registry) {
   out.println("$TITLE: experimentos\n")
   val width = registry.all.maxOfOrNull { it.name.length } ?: 0
+  val status = registry.all.associateWith { if (it.step > 0) "passo ${it.step}" else "pronto" }
+  // Largura calculada: "passo 10" tem 8 caracteres e desalinharia uma coluna fixa de 7.
+  val statusWidth = status.values.maxOfOrNull { it.length } ?: 0
   for (e in registry.all) {
-    val status = if (e.step > 0) "passo ${e.step}" else "pronto"
-    out.println(String.format(Locale.ROOT, "  %-${width}s  %-7s  %s", e.name, status, e.description))
+    out.println(String.format(Locale.ROOT, "  %-${width}s  %-${statusWidth}s  %s", e.name, status.getValue(e), e.description))
   }
   out.print("\n" + USAGE)
 }

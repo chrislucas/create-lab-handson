@@ -106,8 +106,10 @@ fun runCli(args: List<String>, out: Out, err: Out, registry: Registry): Int {
 private fun list(out: Out, registry: Registry) {
   out.println("$TITLE: experimentos\n")
   val width = registry.all.maxOfOrNull { it.name.length } ?: 0
+  // Largura calculada: "passo 10" tem 8 caracteres e desalinharia uma coluna fixa de 7.
+  val statusWidth = registry.all.maxOfOrNull { it.status.length } ?: 0
   for (e in registry.all) {
-    out.println("  ${e.name.padEnd(width)}  ${e.status.padEnd(7)}  ${e.description}")
+    out.println("  ${e.name.padEnd(width)}  ${e.status.padEnd(statusWidth)}  ${e.description}")
   }
   out.print("\n" + USAGE)
 }

@@ -193,13 +193,28 @@ fn list(w: &mut dyn Write, registry: &Registry) {
         .map(|e| e.name.chars().count())
         .max()
         .unwrap_or(0);
-    for e in registry.all() {
-        let status = if e.step > 0 {
-            format!("passo {}", e.step)
+    let status = |step: u32| {
+        if step > 0 {
+            format!("passo {step}")
         } else {
             "pronto".to_string()
-        };
-        let _ = writeln!(w, "  {:<width$}  {:<7}  {}", e.name, status, e.description);
+        }
+    };
+    // Largura calculada: "passo 10" tem 8 caracteres e desalinharia uma coluna fixa de 7.
+    let status_width = registry
+        .all()
+        .iter()
+        .map(|e| status(e.step).chars().count())
+        .max()
+        .unwrap_or(0);
+    for e in registry.all() {
+        let _ = writeln!(
+            w,
+            "  {:<width$}  {:<status_width$}  {}",
+            e.name,
+            status(e.step),
+            e.description
+        );
     }
     let _ = write!(w, "\n{USAGE}");
 }

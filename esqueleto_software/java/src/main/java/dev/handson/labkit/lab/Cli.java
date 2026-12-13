@@ -113,10 +113,15 @@ public final class Cli {
   private static void list(PrintStream out, Registry registry) {
     out.println(TITLE + ": experimentos\n");
     int width = registry.all().stream().mapToInt(e -> e.name().length()).max().orElse(0);
+    // Largura calculada: "passo 10" tem 8 caracteres e desalinharia uma coluna fixa de 7.
+    int statusWidth = registry.all().stream().mapToInt(e -> status(e).length()).max().orElse(0);
     for (var e : registry.all()) {
-      String status = e.step() > 0 ? "passo " + e.step() : "pronto";
-      out.printf("  %-" + width + "s  %-7s  %s%n", e.name(), status, e.description());
+      out.printf("  %-" + width + "s  %-" + statusWidth + "s  %s%n", e.name(), status(e), e.description());
     }
     out.print("\n" + USAGE);
+  }
+
+  private static String status(Experiment e) {
+    return e.step() > 0 ? "passo " + e.step() : "pronto";
   }
 }
