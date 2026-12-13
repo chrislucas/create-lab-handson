@@ -1,22 +1,40 @@
 #!/usr/bin/env bash
 # Cria um projeto backend a partir de create-lab-handson/esqueleto_backend/<stack>, já com o nome do lab.
-#
-# Uso:
-#   create-lab-handson/scripts/novo_backend.sh <destino> <stack> <nome>
-#
-# Exemplo:
-#   create-lab-handson/scripts/novo_backend.sh <tema>/03_projeto_pratico/backend go totplab
-#   → módulo Go "handson/totplab", título da API "totplab"
-#
-# Stacks com esqueleto pronto: as pastas de esqueleto_backend/ (hoje: go).
-# Para as outras, o script lista o que existe e aponta backend/STACKS.md (crie o esqueleto
-# pelo roteiro da stack e, se ficar bom, acrescente-o em esqueleto_backend/ para os próximos labs).
-#
-# O destino não pode existir com arquivos (evita sobrescrever trabalho).
+# Ajuda completa: novo_backend.sh -h (e scripts/README.md, seção novo_backend.sh).
 set -euo pipefail
 
+ajuda() {
+  cat <<'EOF'
+novo_backend.sh: cria um projeto backend a partir de create-lab-handson/esqueleto_backend/<stack>.
+
+Uso:
+  novo_backend.sh <destino> <stack> <nome>
+  novo_backend.sh -h | --help
+
+Argumentos (só posicionais; não há outras opções):
+  destino   pasta a criar; não pode existir com arquivos (o script nunca sobrescreve)
+  stack     uma pasta de esqueleto_backend/ (hoje: go). Outra: lista as disponíveis e aponta backend/STACKS.md
+  nome      minúsculo, sem ponto nem hífen (totplab) → Go: módulo handson/totplab, título "totplab API"
+
+Exemplos:
+  novo_backend.sh <tema>/03_projeto_pratico go totplab              lab só de backend
+  novo_backend.sh <tema>/03_projeto_pratico/backend go xlab         lado servidor de um lab mobile+backend
+
+Saída: 0 criado · 1 argumento faltando ou inválido, opção desconhecida, stack sem esqueleto,
+destino com arquivos. -h/--help: 0.
+Valide (Go): (cd <destino> && gofmt -l . && go vet ./... && go test -race ./...)
+EOF
+}
+
+# -h/--help em qualquer posição mostra a ajuda; outra opção com "-" é erro (os argumentos são só posicionais).
+for arg in "$@"; do
+  case "$arg" in
+    -h|--help) ajuda; exit 0 ;;
+    -*) echo "opção desconhecida: $arg (este script só aceita -h/--help; veja $(basename "$0") -h)" >&2; exit 1 ;;
+  esac
+done
 if [[ $# -lt 3 ]]; then
-  sed -n '2,15p' "$0"; exit 1
+  ajuda; exit 1
 fi
 
 DEST="$1"; STACK="$2"; NAME="$3"

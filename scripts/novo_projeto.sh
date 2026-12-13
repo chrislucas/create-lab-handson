@@ -1,21 +1,45 @@
 #!/usr/bin/env bash
 # Cria um projeto Android a partir de create-lab-handson/esqueleto, já com pacote e nome do lab.
-#
-# Uso:
-#   create-lab-handson/scripts/novo_projeto.sh <destino> <pacote> <NomeDoApp> ["Nome exibido"]
-#
-# Exemplo:
-#   create-lab-handson/scripts/novo_projeto.sh <tema>/03_projeto_pratico meulab MeuLab "Meu Lab"
-#   → pacote dev.handson.meulab, Application MeuLabApp, tema Theme.MeuLab, rótulo "Meu Lab"
-#
-# SDK: usa $ANDROID_HOME, $ANDROID_SDK_ROOT ou o caminho padrão do Android Studio (se tiver platforms/).
-#
-# O destino não pode existir com arquivos (evita sobrescrever trabalho). Use um diretório
-# temporário como destino para a cópia de VALIDAÇÃO (solução completa) e a pasta do tema para o esqueleto.
+# Ajuda completa: novo_projeto.sh -h (e scripts/README.md, seção novo_projeto.sh).
 set -euo pipefail
 
+ajuda() {
+  cat <<'EOF'
+novo_projeto.sh: cria um projeto Android a partir de create-lab-handson/esqueleto, com pacote e nome do lab.
+
+Uso:
+  novo_projeto.sh <destino> <pacote> <NomeDoApp> ["Nome exibido"]
+  novo_projeto.sh -h | --help
+
+Argumentos (só posicionais; não há outras opções):
+  destino        pasta a criar; não pode existir com arquivos (o script nunca sobrescreve)
+  pacote         minúsculo, sem ponto nem hífen (meulab) → pacote dev.handson.meulab
+  NomeDoApp      PascalCase (MeuLab) → MeuLabApp, Theme.MeuLab, rootProject.name "MeuLab"
+  Nome exibido   opcional; rótulo do app e textos "Lab Kit" (padrão: o NomeDoApp)
+
+Ambiente:
+  O local.properties recebe sdk.dir com o primeiro destes que tiver platforms/:
+  $ANDROID_HOME, $ANDROID_SDK_ROOT, ~/Library/Android/sdk, ~/Android/Sdk. Sem nenhum: avisa e não o cria.
+
+Exemplos:
+  novo_projeto.sh <tema>/03_projeto_pratico meulab MeuLab "Meu Lab"
+  ANDROID_HOME=/opt/android-sdk novo_projeto.sh /tmp/teste meulab MeuLab
+
+Saída: 0 criado (mesmo sem SDK, com aviso) · 1 argumento faltando ou inválido, opção desconhecida,
+destino com arquivos. -h/--help: 0.
+Valide: (cd <destino> && ./gradlew :app:assembleDebug :app:testDebugUnitTest)
+EOF
+}
+
+# -h/--help em qualquer posição mostra a ajuda; outra opção com "-" é erro (os argumentos são só posicionais).
+for arg in "$@"; do
+  case "$arg" in
+    -h|--help) ajuda; exit 0 ;;
+    -*) echo "opção desconhecida: $arg (este script só aceita -h/--help; veja $(basename "$0") -h)" >&2; exit 1 ;;
+  esac
+done
 if [[ $# -lt 3 ]]; then
-  sed -n '2,12p' "$0"; exit 1
+  ajuda; exit 1
 fi
 
 DEST="$1"

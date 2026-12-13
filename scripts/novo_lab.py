@@ -226,22 +226,48 @@ def montar_pedido(a, descricao, fontes, destino):
     return '\n'.join(linhas) + '\n', proj
 
 
+
+class _Ajuda(argparse.RawDescriptionHelpFormatter):
+    """Ajuda em português: o argparse escreve "usage", "positional arguments" e "options" em inglês."""
+
+    def add_usage(self, usage, actions, groups, prefix=None):
+        super().add_usage(usage, actions, groups, 'uso: ' if prefix is None else prefix)
+
+
+def _pt(p):
+    """Títulos em português e -h/--help com descrição em português (o parser é criado com add_help=False)."""
+    p._positionals.title = 'argumentos'
+    p._optionals.title = 'opções'
+    p.add_argument('-h', '--help', action='help', help='mostra esta ajuda e sai')
+    return p
+
+
+def _parser(**kw):
+    return _pt(argparse.ArgumentParser(formatter_class=_Ajuda, add_help=False, **kw))
+
+
+def _sub(sub, nome, ajuda, descricao=None):
+    return _pt(sub.add_parser(nome, help=ajuda, description=descricao or ajuda, formatter_class=_Ajuda, add_help=False))
+
+
 def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = _parser(description=__doc__)
     ap.add_argument('descricao', help='arquivo com a descrição do projeto de estudo')
     ap.add_argument('fontes', help='pasta com as fontes, ou um arquivo (documento ou lista de links)')
     ap.add_argument('destino', help='onde criar o laboratório (pode já ser um projeto)')
-    ap.add_argument('--linguagem', choices=LINGUAGENS, help='linguagem do projeto; sem ela, o prompt decide')
+    ap.add_argument('--linguagem', choices=LINGUAGENS, help='linguagem do projeto (kmp/cmp = Kotlin Multiplatform sem/com Compose); sem ela, o prompt decide '
+                         'pelas evidências (padrão kotlin)')
     ap.add_argument('--tipo', choices=list(PROMPTS), default='auto',
-                    help='auto (padrão: PROMPT_SOFTWARE classifica), software, android ou backend')
+                    help='qual prompt seguir: auto (padrão) e software = PROMPT_SOFTWARE.md, que classifica e encaminha; '
+                         'android = PROMPT.md; backend = PROMPT_BACKEND.md')
     ap.add_argument('--ajustes', action='append', metavar='TEXTO',
                     help='um ajuste do prompt (repita a opção para vários)')
-    ap.add_argument('--plano', action='store_true', help='para no plano e espera sua aprovação')
+    ap.add_argument('--plano', action='store_true', help='acrescenta o ajuste "me mostre o plano antes": o assistente para no plano e espera')
     modo = ap.add_mutually_exclusive_group()
-    modo.add_argument('--imprimir', action='store_true', help='só imprime o pedido (não abre o Claude Code)')
-    modo.add_argument('--copiar', action='store_true', help='copia o pedido para a área de transferência')
+    modo.add_argument('--imprimir', action='store_true', help='só imprime o pedido: não cria o destino nem abre o Claude Code')
+    modo.add_argument('--copiar', action='store_true', help='imprime e copia o pedido (pbcopy/wl-copy/xclip); não abre o Claude Code')
     ap.add_argument('--claude-arg', action='append', default=[], metavar='ARG',
-                    help='argumento extra para o claude (ex.: --claude-arg=--model --claude-arg=opus)')
+                    help='argumento extra para o claude, repetível (use =: --claude-arg=--model --claude-arg=opus)')
     a = ap.parse_args()
 
     descricao = os.path.abspath(os.path.expanduser(a.descricao))

@@ -196,22 +196,48 @@ def estresse(a):
     print(f'✅ {a.n} casos aleatórios iguais ao oráculo (seeds {a.seed}…{a.seed + a.n - 1})')
 
 
+
+class _Ajuda(argparse.RawDescriptionHelpFormatter):
+    """Ajuda em português: o argparse escreve "usage", "positional arguments" e "options" em inglês."""
+
+    def add_usage(self, usage, actions, groups, prefix=None):
+        super().add_usage(usage, actions, groups, 'uso: ' if prefix is None else prefix)
+
+
+def _pt(p):
+    """Títulos em português e -h/--help com descrição em português (o parser é criado com add_help=False)."""
+    p._positionals.title = 'argumentos'
+    p._optionals.title = 'opções'
+    p.add_argument('-h', '--help', action='help', help='mostra esta ajuda e sai')
+    return p
+
+
+def _parser(**kw):
+    return _pt(argparse.ArgumentParser(formatter_class=_Ajuda, add_help=False, **kw))
+
+
+def _sub(sub, nome, ajuda, descricao=None):
+    return _pt(sub.add_parser(nome, help=ajuda, description=descricao or ajuda, formatter_class=_Ajuda, add_help=False))
+
+
 def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    sub = ap.add_subparsers(dest='acao', required=True)
+    ap = _parser(description=__doc__)
+    sub = ap.add_subparsers(dest='acao', required=True, title='comandos', metavar='COMANDO')
+    ajudas = {'testar': 'compila a solução e roda os casos de PASTA/testes (AC/WA/TLE/RE)',
+              'estresse': 'compara a solução com um oráculo em N entradas geradas; salva o 1º caso diferente'}
     for nome in ('testar', 'estresse'):
-        p = sub.add_parser(nome)
-        p.add_argument('pasta')
-        p.add_argument('--fonte', help='arquivo da solução, se a pasta tiver mais de um')
-        p.add_argument('--tl', type=float, default=2.0, help='limite de tempo por caso, em segundos (padrão 2)')
-        p.add_argument('--tolerancia', type=float, help='erro absoluto/relativo aceito em números (ex.: 1e-6)')
+        p = _sub(sub, nome, ajudas[nome])
+        p.add_argument('pasta', help='pasta do problema: a solução (Main.kt, Main.java, main.go ou main.rs) e testes/')
+        p.add_argument('--fonte', metavar='ARQ', help='arquivo da solução, se a pasta tiver mais de um')
+        p.add_argument('--tl', type=float, default=2.0, metavar='SEG', help='limite de tempo por caso, em segundos (padrão 2)')
+        p.add_argument('--tolerancia', type=float, metavar='EPS', help='erro absoluto/relativo aceito em números (ex.: 1e-6)')
         if nome == 'testar':
-            p.add_argument('--caso', help='roda só este caso (nome sem .in)')
+            p.add_argument('--caso', metavar='NOME', help='roda só este caso (nome sem .in)')
         else:
-            p.add_argument('--gerador', required=True, help="comando que imprime uma entrada; '{seed}' é substituído")
-            p.add_argument('--oraculo', required=True, help='comando da solução de força bruta (lê stdin)')
+            p.add_argument('--gerador', required=True, metavar='CMD', help="comando que imprime uma entrada; '{seed}' é substituído")
+            p.add_argument('--oraculo', required=True, metavar='CMD', help='comando da solução de força bruta (lê stdin)')
             p.add_argument('--n', type=int, default=200, help='quantos casos (padrão 200)')
-            p.add_argument('--seed', type=int, default=1, help='primeira seed (padrão 1)')
+            p.add_argument('--seed', type=int, default=1, metavar='S', help='primeira seed (padrão 1)')
     a = ap.parse_args()
     if not os.path.isdir(a.pasta):
         erro(f'pasta não encontrada: {a.pasta}')

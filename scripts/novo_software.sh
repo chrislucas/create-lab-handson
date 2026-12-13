@@ -1,29 +1,55 @@
 #!/usr/bin/env bash
-# Cria um projeto de laboratório de software (algoritmos, estruturas de dados, sistemas…) a partir de
-# create-lab-handson/esqueleto_software/<linguagem>, já com o nome do lab.
-#
-# Uso:
-#   create-lab-handson/scripts/novo_software.sh <destino> <linguagem> <nome> ["Nome exibido"]
-#
-# Exemplos:
-#   create-lab-handson/scripts/novo_software.sh <destino>/03_projeto_pratico kotlin dlxlab "DLX Lab"
-#   → pacote dev.handson.dlxlab, projeto Gradle "DLXLab", CLI com o título "DLX Lab"
-#   create-lab-handson/scripts/novo_software.sh /tmp/x go dlxlab        → módulo Go handson/dlxlab
-#   create-lab-handson/scripts/novo_software.sh /tmp/x rust dlxlab      → crate dlxlab
-#   create-lab-handson/scripts/novo_software.sh /tmp/x cmp dlxlab "DLX Lab"
-#   → Kotlin Multiplatform com Compose: pacote dev.handson.dlxlab, app iOS DLXLab, apps Android/Desktop/Web
-#
-# Linguagens com esqueleto pronto: as pastas de esqueleto_software/ (hoje: go, java, kotlin, rust, kmp, cmp).
-# kmp = Kotlin Multiplatform sem UI (o lab roda e é testado em JVM, Android, iOS e Wasm); cmp = kmp + telas Compose
-# Multiplatform. Nos dois, o local.properties aponta o Android SDK ($ANDROID_HOME, $ANDROID_SDK_ROOT ou o padrão).
-# Para as outras, o script lista o que existe e aponta software/LINGUAGENS.md.
-#
-# Também copia scripts/juiz.py para <destino>/problemas/ (make juiz P=problemas/<pasta>).
-# O destino não pode existir com arquivos (evita sobrescrever trabalho).
+# Cria um projeto de laboratório de software a partir de create-lab-handson/esqueleto_software/<linguagem>.
+# Ajuda completa: novo_software.sh -h (e scripts/README.md, seção novo_software.sh).
 set -euo pipefail
 
+ajuda() {
+  cat <<'EOF'
+novo_software.sh: cria um lab de software (algoritmos, estruturas de dados, sistemas…) a partir de
+create-lab-handson/esqueleto_software/<linguagem>, já com o nome do lab e o juiz local em problemas/.
+
+Uso:
+  novo_software.sh <destino> <linguagem> <nome> ["Nome exibido"]
+  novo_software.sh -h | --help
+
+Argumentos (só posicionais; não há outras opções):
+  destino        pasta a criar; não pode existir com arquivos (o script nunca sobrescreve)
+  linguagem      uma pasta de esqueleto_software/:
+                   go      módulo Go handson/<nome>
+                   java    pacote dev.handson.<nome>, Gradle
+                   kotlin  pacote dev.handson.<nome>, Gradle (JVM)
+                   rust    crate <nome>, binário lab
+                   kmp     Kotlin Multiplatform: o lab em commonMain, testado em JVM, Android, iOS e Wasm
+                   cmp     kmp + tela Compose Multiplatform e apps Android, Desktop, Web e iOS
+                 outra: lista as disponíveis e aponta software/LINGUAGENS.md
+  nome           minúsculo, sem ponto nem hífen (dlxlab)
+  Nome exibido   opcional; título da CLI e dos apps ("DLX Lab"). Projeto Gradle e app iOS: ele sem espaços
+                 nem símbolos (DLXLab) se começar com maiúscula; senão o nome com inicial maiúscula (Dlxlab)
+
+Ambiente (kmp e cmp):
+  O local.properties recebe sdk.dir com o primeiro destes que tiver platforms/:
+  $ANDROID_HOME, $ANDROID_SDK_ROOT, ~/Library/Android/sdk, ~/Android/Sdk. Sem nenhum: avisa.
+
+Exemplos:
+  novo_software.sh <tema>/03_projeto_pratico kotlin dlxlab "DLX Lab"
+  novo_software.sh /tmp/x go dlxlab
+  novo_software.sh /tmp/x cmp dlxlab "DLX Lab"     → app iOS DLXLab, bundle id dev.handson.dlxlab.DLXLab
+
+Saída: 0 criado · 1 argumento faltando ou inválido, opção desconhecida, linguagem sem esqueleto,
+destino com arquivos. -h/--help: 0.
+Valide: make lint test (Go, Rust) · ./gradlew test (Java, Kotlin) · make test e make test-all (KMP, CMP)
+EOF
+}
+
+# -h/--help em qualquer posição mostra a ajuda; outra opção com "-" é erro (os argumentos são só posicionais).
+for arg in "$@"; do
+  case "$arg" in
+    -h|--help) ajuda; exit 0 ;;
+    -*) echo "opção desconhecida: $arg (este script só aceita -h/--help; veja $(basename "$0") -h)" >&2; exit 1 ;;
+  esac
+done
 if [[ $# -lt 3 ]]; then
-  sed -n '2,20p' "$0"; exit 1
+  ajuda; exit 1
 fi
 
 DEST="$1"; LANG_ID="$2"; NAME="$3"

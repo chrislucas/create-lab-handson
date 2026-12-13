@@ -219,27 +219,56 @@ def comparar(work, ref):
     return 1
 
 
+
+class _Ajuda(argparse.RawDescriptionHelpFormatter):
+    """Ajuda em português: o argparse escreve "usage", "positional arguments" e "options" em inglês."""
+
+    def add_usage(self, usage, actions, groups, prefix=None):
+        super().add_usage(usage, actions, groups, 'uso: ' if prefix is None else prefix)
+
+
+def _pt(p):
+    """Títulos em português e -h/--help com descrição em português (o parser é criado com add_help=False)."""
+    p._positionals.title = 'argumentos'
+    p._optionals.title = 'opções'
+    p.add_argument('-h', '--help', action='help', help='mostra esta ajuda e sai')
+    return p
+
+
+def _parser(**kw):
+    return _pt(argparse.ArgumentParser(formatter_class=_Ajuda, add_help=False, **kw))
+
+
+def _sub(sub, nome, ajuda, descricao=None):
+    return _pt(sub.add_parser(nome, help=ajuda, description=descricao or ajuda, formatter_class=_Ajuda, add_help=False))
+
+
 def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    sub = ap.add_subparsers(dest='acao', required=True)
-    g = sub.add_parser('gerar')
-    g.add_argument('modelo'); g.add_argument('saida')
-    g.add_argument('--solucao', required=True); g.add_argument('--raiz', action='append')
-    g.add_argument('--cobrir', action='append', help='glob (relativo à solução) de arquivos que devem aparecer no GUIA')
-    g.add_argument('--ignorar', action='append', help='trecho de caminho a ignorar na cobertura (ex.: /home/)')
-    g.add_argument('--versao', action='append', help='TAG=DIR: versão da solução lida pelos marcadores "@@M arq @TAG@@"')
-    p = sub.add_parser('reproduzir')
-    p.add_argument('modelo')
-    p.add_argument('--solucao', required=True); p.add_argument('--esqueleto', required=True)
-    p.add_argument('--raiz', action='append'); p.add_argument('--cmd', required=True)
-    p.add_argument('--junit', help="glob dos XML de resultado (ex.: 'app/build/test-results/**/*.xml')")
+    ap = _parser(description=__doc__)
+    sub = ap.add_subparsers(dest='acao', required=True, title='comandos', metavar='COMANDO')
+    g = _sub(sub, 'gerar', 'monta o GUIA.md trocando os marcadores pelos arquivos da solução')
+    g.add_argument('modelo', help='o modelo GUIA.tpl.md, com os marcadores')
+    g.add_argument('saida', help='o GUIA.md gerado (sobrescrito se existir)')
+    g.add_argument('--solucao', required=True, metavar='DIR', help='raiz do projeto com a solução completa')
+    g.add_argument('--raiz', action='append', metavar='L=DIR',
+                   help='prefixo (relativo à solução) dos marcadores @@L …@@; repetível, um por letra; L= é a raiz')
+    g.add_argument('--cobrir', action='append', metavar='GLOB', help='glob (relativo à solução) de arquivos que devem aparecer no GUIA')
+    g.add_argument('--ignorar', action='append', metavar='TRECHO', help='trecho de caminho a ignorar na cobertura (ex.: /home/)')
+    g.add_argument('--versao', action='append', metavar='TAG=DIR', help='TAG=DIR: versão da solução lida pelos marcadores "@@M arq @TAG@@"')
+    p = _sub(sub, 'reproduzir', 'aplica os passos do modelo sobre uma cópia do esqueleto e roda --cmd a cada passo')
+    p.add_argument('modelo', help='o modelo GUIA.tpl.md, com os marcadores')
+    p.add_argument('--solucao', required=True, metavar='DIR', help='de onde vêm os arquivos dos marcadores')
+    p.add_argument('--esqueleto', required=True, metavar='DIR', help='projeto inicial (não é modificado: o script usa uma cópia)')
+    p.add_argument('--raiz', action='append', metavar='L=DIR', help='como no gerar; repetível')
+    p.add_argument('--cmd', required=True, help='comando de verificação rodado (com sh) na raiz da cópia ao fim de cada passo')
+    p.add_argument('--junit', metavar='GLOB', help="glob dos XML de resultado (ex.: 'app/build/test-results/**/*.xml')")
     p.add_argument('--contar', choices=['go', 'cargo'],
                    help='conta os testes pela saída do --cmd (go: use go test -v; cargo: cargo test)')
-    p.add_argument('--passos', help='só roda o comando nestes passos (os arquivos de todos são aplicados)')
-    p.add_argument('--dir-trabalho', default=None, help='onde criar a cópia (padrão: temp do sistema; use o scratchpad)')
+    p.add_argument('--passos', metavar='N,M', help='só roda o comando nestes passos (os arquivos de todos são aplicados)')
+    p.add_argument('--dir-trabalho', default=None, metavar='DIR', help='onde criar a cópia (padrão: temp do sistema; use o scratchpad)')
     p.add_argument('--manter', action='store_true', help='não apaga a cópia no fim')
-    p.add_argument('--versao', action='append', help='TAG=DIR: versão da solução lida pelos marcadores "@@M arq @TAG@@"')
-    p.add_argument('--comparar', help='DIR: no fim, compara a cópia reproduzida com DIR (ex.: a solução)')
+    p.add_argument('--versao', action='append', metavar='TAG=DIR', help='TAG=DIR: versão da solução lida pelos marcadores "@@M arq @TAG@@"')
+    p.add_argument('--comparar', metavar='DIR', help='no fim, compara a cópia reproduzida com DIR (ex.: a solução)')
     a = ap.parse_args()
     gerar(a) if a.acao == 'gerar' else reproduzir(a)
 

@@ -13,9 +13,19 @@ Seis scripts, um para cada momento da criação e do uso de um lab:
 
 Todos rodam a partir de qualquer diretório: os scripts acham o kit pelo próprio caminho. Os exemplos abaixo usam `KIT=/Users/…/medium-android-interview/create-lab-handson`.
 
+**Ajuda:** todo script tem um menu `-h`/`--help` com uso, argumentos, opções, exemplos e códigos de saída. Sai com `0` e não faz mais nada.
+
+| Comando | Mostra |
+|---|---|
+| `novo_lab.py -h` | os 3 caminhos e as 7 opções |
+| `novo_projeto.sh -h` · `novo_backend.sh -h` · `novo_software.sh -h` | argumentos, regras de nome, linguagens/stacks disponíveis, SDK, exemplos |
+| `juiz.py -h` · `juiz.py testar -h` · `juiz.py estresse -h` | os dois comandos, a pasta do problema, vereditos e as opções de cada um |
+| `guia.py -h` · `guia.py gerar -h` · `guia.py reproduzir -h` | os marcadores do modelo e as opções de cada comando |
+
 Os três `.sh` seguem as mesmas regras:
 - **Não sobrescrevem nada.** Se o destino existe e tem arquivos, param sem mudar nada.
-- Se faltar argumento, imprimem o cabeçalho de ajuda.
+- Os argumentos são só posicionais. A única opção é `-h`/`--help`, aceita em qualquer posição. Qualquer outro argumento que comece com `-` é `opção desconhecida` (saída `1`), em vez de virar um caminho.
+- Se faltar argumento, imprimem a ajuda e saem com `1`.
 - Saem com código `1` em qualquer erro.
 
 ---
@@ -41,7 +51,7 @@ novo_lab.py <descricao> <fontes> <destino> [--linguagem go|java|kotlin|rust|kmp|
 
 | Opção | Efeito |
 |---|---|
-| `--linguagem L` | linha `Linguagem: L` no pedido (`go`, `java`, `kotlin`, `rust`). Sem ela, o prompt decide pelas evidências (padrão Kotlin). Se o destino já for um projeto de outra linguagem, o inventário avisa e o prompt pergunta |
+| `--linguagem L` | linha `Linguagem: L` no pedido (`go`, `java`, `kotlin`, `rust`, `kmp`, `cmp`; os dois últimos são Kotlin Multiplatform sem e com Compose). Sem ela, o prompt decide pelas evidências (padrão Kotlin). Se o destino já for um projeto de outra linguagem, o inventário avisa e o prompt pergunta |
 | `--tipo T` | `auto` (padrão) e `software` seguem `PROMPT_SOFTWARE.md`, que classifica e encaminha; `android` segue `PROMPT.md`; `backend`, `PROMPT_BACKEND.md` |
 | `--ajustes TEXTO` | acrescenta um ajuste (repetível; juntos numa linha `Ajustes: a; b`) |
 | `--plano` | acrescenta `me mostre o plano antes`: o assistente para na fase 2 |
@@ -50,6 +60,32 @@ novo_lab.py <descricao> <fontes> <destino> [--linguagem go|java|kotlin|rust|kmp|
 | `--claude-arg ARG` | argumento extra para o `claude` (repetível; use `=` para valores com hífen: `--claude-arg=--model --claude-arg=opus`) |
 
 Sem `--imprimir`/`--copiar`: cria o destino (`mkdir -p`), imprime o pedido e **substitui o processo** pelo `claude <pedido> --add-dir KIT --add-dir <pasta das fontes> --add-dir <pasta da descrição> [--add-dir <material de apoio>…]` rodando no destino (pastas que já estão dentro do destino não são repetidas). Sem `claude` no PATH, imprime o pedido e sai com `2`.
+
+### Todas as combinações
+
+As opções são independentes, com duas exceções: `--imprimir` e `--copiar` não podem vir juntas, e `--linguagem` só pesa com `--tipo auto`/`software`.
+
+| Opção | Valores | Combina com | Efeito no pedido / na execução |
+|---|---|---|---|
+| (nenhuma) | | | pedido para `PROMPT_SOFTWARE.md`, sem `Linguagem:` nem `Ajustes:`; abre o Claude Code no destino |
+| `--linguagem` | `go` `java` `kotlin` `rust` `kmp` `cmp` | todas | `Linguagem: L`. Com `--tipo android` ou `backend` a linha vai, mas o prompt de lá escolhe a stack pelas regras dele |
+| `--tipo` | `auto` (padrão) `software` `android` `backend` | todas | troca o prompt da 1ª linha: `auto`/`software` → `PROMPT_SOFTWARE.md`, `android` → `PROMPT.md`, `backend` → `PROMPT_BACKEND.md` |
+| `--ajustes TEXTO` | repetível | todas | `Ajustes: a; b` (na ordem dada) |
+| `--plano` | | todas | soma `me mostre o plano antes` ao fim dos `Ajustes:` (cria a linha se não houver `--ajustes`) |
+| `--imprimir` | | todas, **menos** `--copiar` | imprime o pedido; não cria o destino; ignora `--claude-arg`; saída `0` |
+| `--copiar` | | todas, **menos** `--imprimir` | imprime e copia; não cria o destino; ignora `--claude-arg`; sem `pbcopy`/`wl-copy`/`xclip`: `✘` e saída `2` |
+| `--claude-arg ARG` | repetível | todas | passados ao `claude` depois dos `--add-dir`; só valem sem `--imprimir`/`--copiar` |
+| `--imprimir --copiar` | | | erro do argparse (`not allowed with`), saída `2` |
+| `-h`/`--help` | | ignora o resto | mostra a ajuda, saída `0` |
+
+| Modo | `claude` no PATH? | Resultado | Saída |
+|---|---|---|---|
+| normal | sim | cria o destino, imprime o pedido e vira o processo `claude` no destino | a do `claude` |
+| normal | não | imprime o pedido e `✘ claude não está no PATH` | `2` |
+| `--imprimir` | indiferente | só o pedido | `0` |
+| `--copiar` | indiferente | pedido + `📋 pedido copiado` | `0` (ou `2` sem copiador) |
+
+Argumento posicional faltando, opção desconhecida ou valor fora das escolhas (`--linguagem python`): erro do argparse com o uso, saída `2`. As validações dos caminhos (tabela [Saída](#saída)) vêm depois e também saem com `2`.
 
 ### O inventário
 
@@ -98,7 +134,7 @@ novo_projeto.sh <destino> <pacote> <NomeDoApp> ["Nome exibido"]
 | 3 | `NomeDoApp` | sim | `^[A-Z][A-Za-z0-9]*$`: PascalCase (`MeuLab`) | `MeuLabApp` (classe `Application`), `Theme.MeuLab`, `rootProject.name = "MeuLab"` |
 | 4 | `"Nome exibido"` | não | texto livre (use aspas se tiver espaço) | rótulo do app (`app_name`) e textos "Lab Kit". **Padrão: o próprio `NomeDoApp`** |
 
-Não há flags (`-x`/`--x`): só argumentos posicionais.
+Não há flags além de `-h`/`--help`: só argumentos posicionais.
 
 ### Variáveis de ambiente
 
@@ -115,6 +151,8 @@ Se nenhum servir, o projeto é criado mesmo assim. O script avisa `⚠️ SDK n�
 
 | Argumentos | Destino | SDK encontrado? | Resultado | Saída |
 |---|---|---|---|---|
+| `-h` ou `--help` em qualquer posição | | | imprime a ajuda, nada é criado | `0` |
+| outro argumento começando com `-` | | | `opção desconhecida` | `1` |
 | menos de 3 | qualquer | qualquer | imprime a ajuda, nada é criado | `1` |
 | 3 ou 4, `pacote` inválido | qualquer | qualquer | `pacote deve ser minúsculo, sem pontos` | `1` |
 | 3 ou 4, `NomeDoApp` inválido | qualquer | qualquer | `NomeDoApp deve ser PascalCase` | `1` |
@@ -125,7 +163,7 @@ Se nenhum servir, o projeto é criado mesmo assim. O script avisa `⚠️ SDK n�
 | 4 válidos | não existe **ou** vazio | não | idem, com o rótulo do 4º argumento | `0` |
 | mais de 4 | | | os excedentes são ignorados | como a linha de 4 |
 
-As validações acontecem nesta ordem: quantidade → `pacote` → `NomeDoApp` → destino. A mensagem que aparece é a do primeiro erro.
+As validações acontecem nesta ordem: `-h`/opção desconhecida → quantidade → `pacote` → `NomeDoApp` → destino. A mensagem que aparece é a do primeiro erro.
 
 No fim, se ainda restar `labkit`/`LabKit` em `app/` ou `settings.gradle.kts`, o script lista os arquivos. Isso só acontece se você acrescentar arquivos ao `esqueleto/` com extensões que ele não trata: ele renomeia só `.kt`, `.kts`, `.xml` e `.toml`.
 
@@ -172,12 +210,14 @@ novo_backend.sh <destino> <stack> <nome>
 | 2 | `stack` | sim | nome de uma pasta de `esqueleto_backend/` (hoje: `go`) | qual esqueleto copiar |
 | 3 | `nome` | sim | `^[a-z][a-z0-9]*$` (`totplab`) | Go: módulo `handson/<nome>` em `go.mod` e nos imports; título "`<nome>` API" |
 
-Não há flags nem variáveis de ambiente.
+Não há flags além de `-h`/`--help`, nem variáveis de ambiente.
 
 ### Todas as combinações
 
 | Argumentos | `stack` | Destino | Resultado | Saída |
 |---|---|---|---|---|
+| `-h` ou `--help` em qualquer posição | | | imprime a ajuda | `0` |
+| outro argumento começando com `-` | | | `opção desconhecida` | `1` |
 | menos de 3 | | | imprime a ajuda | `1` |
 | 3, `nome` inválido | qualquer | qualquer | `nome deve ser minúsculo, sem pontos nem hífens` | `1` |
 | 3 válidos | sem pasta em `esqueleto_backend/` (ex.: `ktor`) | qualquer | lista as stacks disponíveis e aponta [`backend/STACKS.md`](../backend/STACKS.md) | `1` |
@@ -186,7 +226,7 @@ Não há flags nem variáveis de ambiente.
 | 3 válidos | outra pasta que você criou em `esqueleto_backend/` | não existe ou vazio | só copia; diz para renomear conforme `STACKS.md` | `0` |
 | mais de 3 | | | os excedentes são ignorados | como a linha de 3 |
 
-Ordem das validações: quantidade → `nome` → `stack` → destino.
+Ordem das validações: `-h`/opção desconhecida → quantidade → `nome` → `stack` → destino.
 
 Ao final, se restar `labkit` (sem diferenciar maiúsculas) em algum arquivo, ele é listado.
 
@@ -229,6 +269,8 @@ novo_software.sh <destino> <linguagem> <nome> ["Nome exibido"]
 
 | Argumentos | `linguagem` | Destino | Resultado | Saída |
 |---|---|---|---|---|
+| `-h` ou `--help` em qualquer posição | | | imprime a ajuda | `0` |
+| outro argumento começando com `-` | | | `opção desconhecida` | `1` |
 | menos de 3 | | | imprime a ajuda | `1` |
 | 3+, `nome` inválido | qualquer | qualquer | `nome deve ser minúsculo, sem pontos nem hífens` | `1` |
 | 3+ válidos | sem pasta (ex.: `python`) | qualquer | lista as disponíveis e aponta `software/LINGUAGENS.md` | `1` |
@@ -236,6 +278,9 @@ novo_software.sh <destino> <linguagem> <nome> ["Nome exibido"]
 | 3+ válidos | `go`, `java`, `kotlin`, `rust` | não existe ou vazio | copia e renomeia; imprime o comando de validação | `0` |
 | 3+ válidos | `kmp`, `cmp` | não existe ou vazio | copia, renomeia e escreve `local.properties` com o SDK (`$ANDROID_HOME`, `$ANDROID_SDK_ROOT`, `~/Library/Android/sdk` ou `~/Android/Sdk`, o primeiro com `platforms/`); sem SDK, avisa | `0` |
 | 3+ válidos | outra pasta que você criou | não existe ou vazio | só copia | `0` |
+| mais de 4 | | | os excedentes são ignorados | como a linha de 4 |
+
+Ordem das validações: `-h`/opção desconhecida → quantidade → `nome` → `linguagem` → destino. Só os argumentos 1 a 4 contam; o 4º (`"Nome exibido"`) muda o título e o nome do projeto, e não muda o resultado da tabela.
 
 Não copia `bin/`, `build/`, `.gradle/`, `.kotlin/`, `.idea/`, `target/`, `xcuserdata/`, `local.properties`, `.DS_Store`. Copia [`juiz.py`](#juizpy) para `<destino>/problemas/juiz.py` (o lab não depende do kit para usá-lo; o `Makefile` tem `make juiz P=problemas/<pasta>`). Ao final, lista os arquivos onde restou `labkit`.
 
@@ -300,7 +345,33 @@ Roda cada `testes/*.in` (em ordem alfabética) e compara a saída com o `.out` *
 
 ### `estresse`
 
+| Opção | Obrigatória | Padrão | Efeito |
+|---|---|---|---|
+| `--gerador 'CMD'` | sim | | comando que imprime uma entrada; `{seed}` é trocado pela seed do caso |
+| `--oraculo 'CMD'` | sim | | solução de força bruta: lê a entrada no stdin e dá a resposta tida como certa |
+| `--n N` | não | `200` | quantos casos |
+| `--seed S` | não | `1` | primeira seed (os casos usam `S`, `S+1`, …, `S+N-1`) |
+| `--fonte ARQ` | não | a única da pasta | como no `testar` |
+| `--tl SEG` | não | `2` | limite da solução por caso; o oráculo tem `10 × SEG` |
+| `--tolerancia EPS` | não | comparação exata de tokens | como no `testar` |
+
 Para cada seed de `--seed` (padrão 1) a `--seed + --n - 1` (padrão 200 casos): roda o `--gerador` com `{seed}` substituído (a saída dele é a entrada), roda o `--oraculo` (força bruta, limite 10× `--tl`) e a solução, e compara. Na primeira diferença (ou TLE/RE da solução), salva `testes/estresse-<seed>.in` e `.out` (a resposta do **oráculo**), mostra a entrada e sai com `1`: o caso vira teste de regressão. Gerador ou oráculo com erro: `✘ …` e saída `2`. Os comandos rodam com `shell` na pasta do problema.
+
+### Todas as combinações
+
+| Comando | Opções | Resultado |
+|---|---|---|
+| `testar PASTA` | | compila se preciso e roda todos os casos, limite 2 s, comparação exata de tokens |
+| `testar PASTA` | `--caso NOME` | só `NOME.in` (inexistente: `✘`, saída `2`) |
+| `testar PASTA` | `--tl SEG` | outro limite por caso |
+| `testar PASTA` | `--tolerancia EPS` | números com erro absoluto ou relativo ≤ EPS contam como iguais; texto continua exato |
+| `testar PASTA` | `--fonte ARQ` | obrigatória quando a pasta tem mais de uma solução (sem ela: `✘ mais de uma fonte`, saída `2`) |
+| `testar PASTA` | qualquer combinação das quatro | os efeitos se somam (ex.: `--caso 03 --tl 1 --tolerancia 1e-6`) |
+| `estresse PASTA` | sem `--gerador` ou sem `--oraculo` | erro do argparse, saída `2` |
+| `estresse PASTA` | `--gerador` + `--oraculo` (+ `--n`, `--seed`, `--fonte`, `--tl`, `--tolerancia`, em qualquer combinação) | os efeitos se somam; para no 1º caso diferente |
+| `estresse PASTA` | `--caso` | não existe no `estresse` (erro do argparse, saída `2`) |
+| qualquer | `-h`/`--help` | ajuda do comando (`juiz.py testar -h`) ou geral (`juiz.py -h`), saída `0` |
+| (sem comando) | | erro do argparse com o uso, saída `2` |
 
 ### Saída
 
@@ -336,8 +407,10 @@ python3 guia.py gerar      MODELO SAIDA --solucao DIR [--raiz L=dir]... [--versa
                            [--cobrir GLOB]... [--ignorar TRECHO]...
 python3 guia.py reproduzir MODELO --solucao DIR --esqueleto DIR --cmd 'CMD' [--raiz L=dir]... [--versao TAG=DIR]...
                            [--junit GLOB | --contar go|cargo] [--passos N,M] [--dir-trabalho DIR] [--manter] [--comparar DIR]
-python3 guia.py -h | gerar -h | reproduzir -h
+python3 guia.py -h | gerar -h | reproduzir -h          (ajuda; saída 0)
 ```
+
+Sem comando, com opção desconhecida ou sem uma opção obrigatória (`--solucao`, `--esqueleto`, `--cmd`): erro do argparse com o uso, saída `2`.
 
 ### O modelo (`GUIA.tpl.md`)
 
