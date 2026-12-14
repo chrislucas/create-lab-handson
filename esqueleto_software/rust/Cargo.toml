@@ -1,0 +1,23 @@
+[package]
+name = "labkit"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+publish = false
+
+# Sem dependências no esqueleto: o assunto do lab é escrito à mão. Bibliotecas de comparação
+# (proptest, criterion, …) entram no passo que as usa.
+[dependencies]
+
+[[bin]]
+name = "lab"
+path = "src/main.rs"
+
+[profile.release]
+debug = true # símbolos para perf/flamegraph sem mudar a otimização
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }

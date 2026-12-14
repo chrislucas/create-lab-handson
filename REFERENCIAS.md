@@ -13,6 +13,23 @@
 | Busca com debounce | — | `flow/busca_com_debounce/android-debounce-typing-search/03_projeto_pratico/` | feature de produto com rede (Retrofit/OkHttp + MockWebServer), Koin |
 | Server-Sent Events | — | `flow/server_sent_events/android-server-sent-event/03_projeto_pratico/` | infraestrutura extra no esqueleto (servidor local em Python) |
 
+**Labs de software** ([`PROMPT_SOFTWARE.md`](PROMPT_SOFTWARE.md)): a referência é o **DLX Lab** (Dancing Links). Ele fica **fora** deste repositório de estudos, num projeto Gradle que já existia e virou o lab (PROMPT_SOFTWARE §1.4): `/Users/christoffer/Documents/gitlab/others/DancingLinks/DancingLinks`. Leia lá:
+- `docs/dlx/`: teoria, perguntas e problemas;
+- `labs/dlx/`: GUIA, README e ARQUITETURA.
+
+O que ele exemplifica melhor:
+- **Números reproduzidos do artigo da fonte** e travados em testes de contadores (a tabela das N rainhas, os updates de Scott e do 6×10).
+- A §8 da teoria registra onde o artigo diverge (o nível 0 do exemplo; o caso X em 33) e onde a regra da fonte é mais forte que o necessário (a ordem do `uncover`).
+- **Oráculos:** força bruta + `forAll` com 1000 casos em cada algoritmo. Duas implementações conferidas pelo **mesmo número de nós**.
+- **💥 validados por mutação**, inclusive os que **não** quebram nada, mostrados como lição.
+- **Projeto existente como lab:** `utils` = biblioteca, `app` = CLI. `PROJETO/docs/<tema>/` e `PROJETO/labs/<tema>/`, com a lista de arquivos alterados no README.
+- **Escada de 25 problemas, 5 resolvidos.** O `04_problemas.md` foi gerado com `@@P …@@` pelo `guia.py`. Cada solução tem juiz local + estresse ≥ 200 contra um oráculo em Python independente.
+- **GUIA de 13 passos (~2.900 linhas).** O `reproduzir` dá 10 → 44 testes e a cópia reconstruída é idêntica à solução.
+
+Para forma e tom de UI, os labs Android acima continuam valendo.
+
+**Escada de problemas (`04_problemas.md`)**: o formato está em [`modelos/04_problemas.md`](modelos/04_problemas.md) e segue a convenção do compêndio de competição do usuário (níveis 🟢 1 → 🔴 5, problemas de Codeforces/AtCoder/CSES/SPOJ/UVa/beecrowd/LeetCode com dicas, código pronto para o juiz). Se `AMBIENTE_LOCAL.md` apontar o caminho desse compêndio, leia os documentos dele sobre o tema e linke-os na seção "Para continuar".
+
 ## O que ler em cada um
 
 1. `03_projeto_pratico/README.md`: como o lab se apresenta (o que o app faz, pronto × você escreve, perguntas cobertas).
