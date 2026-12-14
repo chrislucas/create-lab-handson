@@ -32,6 +32,13 @@ Segunda referência de software, **dentro** deste repositório: o **Compute Lab*
 - **Co-simulação em passo travado** (CPU de portas × VM, 1000 programas aleatórios) como o teste que acha o que os exemplos da fonte não acham.
 - **Raiz vazia no `guia.py`** (`--raiz R=`) para inserir `testdata/` e `problemas/` no GUIA; GUIA de 15 passos, `reproduzir` 8 → 63 testes com lint, cópia idêntica à solução.
 
+Terceira referência de software, para **duas linguagens lado a lado**: o **Algs Lab** (`algoritmos/princeton_algorithm_book/`, o *Algorithms* 4ª ed. inteiro, Java + Kotlin, esqueleto do kit). Ele exemplifica melhor:
+- **Dois projetos com `testdata/` e `problemas/` comuns na raiz**, mesmo pacote e mesmos nomes de classe e de teste; o GUIA põe o Java no corpo e o Kotlin em `<details>`, e os contadores têm de sair iguais (o `Rng` do kit e a mesma ordem de consumo garantem isso).
+- **Contadores no lugar de cronômetro em todos os testes de desempenho** (razões dobradas, compares fixos das figuras do livro, N²/2 nos piores casos), e os traces das figuras conferidos linha a linha.
+- **Variantes certa × errada no mesmo experimento** (`HashMode.ABS`, `Variant.SETTLED`, `Order.REVERSE_POST_OF_G`, `Residual.FORWARD_ONLY`): o 💥 já aparece na saída da CLI, e o teste prova qual é a certa.
+- **O lab como oráculo do juiz local** (`--raw` na CLI): `juiz.py estresse` com `lab juiz --raw -- gerar {seed}` e `lab juiz --raw -- -`.
+- **Tamanho e divisão:** 21 passos e 103 testes por linguagem, `reproduzir` 18 → 206. São ~19.000 linhas (o livro inteiro, duas vezes), divididas em `GUIA.md` (índice, progresso, passo 0, checklist final; ~150 linhas) e seis partes em `guia/`, uma por capítulo, de 2.000 a 4.400 linhas cada. É o teto para "livro inteiro × duas linguagens", não a meta de um tema normal.
+
 Para forma e tom de UI, os labs Android acima continuam valendo.
 
 **Escada de problemas (`04_problemas.md`)**: o formato está em [`modelos/04_problemas.md`](modelos/04_problemas.md) e segue a convenção do compêndio de competição do usuário (níveis 🟢 1 → 🔴 5, problemas de Codeforces/AtCoder/CSES/SPOJ/UVa/beecrowd/LeetCode com dicas, código pronto para o juiz). Se `AMBIENTE_LOCAL.md` apontar o caminho desse compêndio, leia os documentos dele sobre o tema e linke-os na seção "Para continuar".
