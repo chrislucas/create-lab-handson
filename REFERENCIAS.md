@@ -26,6 +26,12 @@ O que ele exemplifica melhor:
 - **Escada de 25 problemas, 5 resolvidos.** O `04_problemas.md` foi gerado com `@@P …@@` pelo `guia.py`. Cada solução tem juiz local + estresse ≥ 200 contra um oráculo em Python independente.
 - **GUIA de 13 passos (~2.900 linhas).** O `reproduzir` dá 10 → 44 testes e a cópia reconstruída é idêntica à solução.
 
+Segunda referência de software, **dentro** deste repositório: o **Compute Lab** (`algoritmos/cs_interdiciplinary/`, caps. 5–7 do Sedgewick & Wayne, Java, esqueleto do kit). Ele exemplifica melhor:
+- **Tema largo em camadas** (autômatos → Turing → SAT → VM → portas), um pacote por camada, com experimentos em arquivo próprio por passo: o registro nunca muda e cada passo troca o placeholder inteiro.
+- **Livro com muitos erros:** a §8 da teoria tem 31 linhas, cada uma com evidência (teste do lab ou o digest da fonte), e vários 💥 são o código impresso no livro.
+- **Co-simulação em passo travado** (CPU de portas × VM, 1000 programas aleatórios) como o teste que acha o que os exemplos da fonte não acham.
+- **Raiz vazia no `guia.py`** (`--raiz R=`) para inserir `testdata/` e `problemas/` no GUIA; GUIA de 15 passos, `reproduzir` 8 → 63 testes com lint, cópia idêntica à solução.
+
 Para forma e tom de UI, os labs Android acima continuam valendo.
 
 **Escada de problemas (`04_problemas.md`)**: o formato está em [`modelos/04_problemas.md`](modelos/04_problemas.md) e segue a convenção do compêndio de competição do usuário (níveis 🟢 1 → 🔴 5, problemas de Codeforces/AtCoder/CSES/SPOJ/UVa/beecrowd/LeetCode com dicas, código pronto para o juiz). Se `AMBIENTE_LOCAL.md` apontar o caminho desse compêndio, leia os documentos dele sobre o tema e linke-os na seção "Para continuar".

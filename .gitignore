@@ -7,3 +7,4 @@ build/
 .kotlin/
 target/
 local.properties
+__pycache__/
