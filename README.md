@@ -67,6 +67,7 @@ O PROMPT não depende de um tema específico nem de caminhos absolutos. O que é
 | [`scripts/novo_lab.py`](scripts/novo_lab.py) | **ponto de entrada** de um lab a partir de descrição + fontes + destino: inventário (documentos, links, código, projeto no destino) e o Claude Code aberto com o pedido |
 | [`scripts/novo_software.sh`](scripts/novo_software.sh) | copia um esqueleto de software (`go`, `java`, `kotlin`, `rust`) renomeando pacote/módulo/crate e põe o juiz local em `problemas/` |
 | [`scripts/juiz.py`](scripts/juiz.py) | juiz local de problemas de juízes online (Kotlin, Java, Go, Rust): casos com limite de tempo, vereditos AC/WA/TLE/RE e estresse contra oráculo |
+| [`scripts/limpar.py`](scripts/limpar.py) | **depois** de criar ou estudar um lab: analisa o que pode ser limpo (builds, scratchpads, caches, imagens Android, daemons do Gradle/Kotlin, VMs) e limpa só o que você escolher |
 | [`scripts/guia.py`](scripts/guia.py) | gera o `GUIA.md` a partir da solução (`@@M arquivo@@`) e reproduz os passos sobre o esqueleto, compilando e testando cada um |
 | [`historico/`](historico/) | versões anteriores do prompt e da arquitetura (a da raiz e a do Background Lab), só para consulta |
 
@@ -85,6 +86,18 @@ pasta do tema (PDFs)                      create-lab-handson/
   5. Documentos ─────▶ GUIA.md (scripts/guia.py: código da solução, passos reproduzidos), README.md, ARQUITETURA.md
   6. Fechamento ─────▶ README da raiz, GOTCHAS.md, relatório
 ```
+
+## Depois do lab: liberar disco e memória
+
+Criar ou estudar um lab deixa daemons do Gradle e do Kotlin vivos (2 a 4 GB cada), builds, caches e, às vezes, a solução no scratchpad do Claude Code. No macOS, a memória pesa no disco: a swap fica no mesmo volume e cresce até enchê-lo.
+
+```bash
+python3 create-lab-handson/scripts/limpar.py --listar                    # só ver
+python3 create-lab-handson/scripts/limpar.py --apenas processos,builds   # ao terminar um lab
+python3 create-lab-handson/scripts/limpar.py                             # disco acabando: tudo
+```
+
+O script mostra cada item com tamanho e risco (**seguro** = só recompila ou baixa de novo; **atenção** = leia a nota). Você escolhe os números e confirma. O que está em uso aparece à parte, com o motivo, e não é tocado. Manual: [`scripts/README.md`](scripts/README.md#limparpy).
 
 ## Manutenção
 

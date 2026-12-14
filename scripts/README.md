@@ -1,6 +1,6 @@
 # Scripts do kit
 
-Seis scripts, um para cada momento da criação e do uso de um lab:
+Sete scripts, um para cada momento da criação e do uso de um lab:
 
 | Script | Quando | O que faz |
 |---|---|---|
@@ -9,6 +9,7 @@ Seis scripts, um para cada momento da criação e do uso de um lab:
 | [`novo_backend.sh`](#novo_backendsh) | fases 3 e 4 (backend) | copia `esqueleto_backend/<stack>/` para um destino e renomeia o módulo |
 | [`novo_software.sh`](#novo_softwaresh) | fases 3 e 4 (software) | copia `esqueleto_software/<linguagem>/` (Go, Java, Kotlin, Rust, KMP, CMP), renomeia pacote/módulo/crate/app e põe o `juiz.py` em `problemas/` |
 | [`juiz.py`](#juizpy) | fase 3 (assistente) e depois (você) | juiz local de problemas de juízes online: compila, roda os casos com limite de tempo (AC/WA/TLE/RE) e faz teste de estresse contra um oráculo |
+| [`limpar.py`](#limparpy) | **depois** de criar ou estudar um lab (você roda) | analisa o que pode ser limpo (disco e memória), mostra tamanho e risco de cada item e limpa só o que você escolher |
 | [`guia.py`](#guiapy) | fase 5 | `gerar`: monta o `GUIA.md` a partir de um modelo e da solução; `reproduzir`: aplica os passos do GUIA sobre o esqueleto e compila/testa a cada passo |
 
 Todos rodam a partir de qualquer diretório: os scripts acham o kit pelo próprio caminho. Os exemplos abaixo usam `KIT=/Users/…/medium-android-interview/create-lab-handson`.
@@ -21,6 +22,7 @@ Todos rodam a partir de qualquer diretório: os scripts acham o kit pelo própri
 | `novo_projeto.sh -h` · `novo_backend.sh -h` · `novo_software.sh -h` | argumentos, regras de nome, linguagens/stacks disponíveis, SDK, exemplos |
 | `juiz.py -h` · `juiz.py testar -h` · `juiz.py estresse -h` | os dois comandos, a pasta do problema, vereditos e as opções de cada um |
 | `guia.py -h` · `guia.py gerar -h` · `guia.py reproduzir -h` | os marcadores do modelo e as opções de cada comando |
+| `limpar.py -h` | as opções, as categorias e exemplos |
 
 Os três `.sh` seguem as mesmas regras:
 - **Não sobrescrevem nada.** Se o destino existe e tem arquivos, param sem mudar nada.
@@ -610,3 +612,107 @@ python3 guia.py reproduzir GUIA.tpl.md --solucao $S/sol --esqueleto $S/snap/p0 \
 ```
 
 No modelo: `@@M core/di/AppContainer.kt @p3@@`, `@@R app/src/main/AndroidManifest.xml @p7@@` (raiz `R=` vazia = raiz do projeto) e `<!-- @@rm app/src/main/java/com/x/core/Provisorio.kt @@ -->`.
+
+---
+
+## `limpar.py`
+
+Criar e estudar labs deixa rastro:
+- builds de vários projetos e a solução no scratchpad do Claude Code;
+- caches do Gradle, do Kotlin/Native e do Go;
+- daemons do Gradle e do Kotlin que ficam vivos depois do build;
+- emuladores e VMs.
+
+No macOS, a memória pesa no disco: a **swap** fica no mesmo volume. Quando os processos pedem mais memória do que a RAM tem, os arquivos de swap crescem até encher o disco (um lab inteiro reproduzido pelo `guia.py` sobe vários daemons de 2 a 4 GB cada).
+
+O `limpar.py` analisa tudo isso e mostra uma lista numerada com o tamanho e o risco de cada item. Você escolhe os números e confirma. **Nada é apagado nem encerrado sem confirmação**, e cada ação confere de novo a condição antes de agir (ex.: o daemon continua parado).
+
+Requer Python 3.9 ou mais novo e usa só a biblioteca padrão. Feito para macOS. Em Linux, as partes de disco funcionam; swap, `top` e os caches de `~/Library` ficam de fora.
+
+```text
+python3 limpar.py [--listar] [--apenas CATS] [--repo DIR]... [--manter-konan N]
+python3 limpar.py -h          (ajuda; saída 0)
+```
+
+### Quando rodar
+
+| Momento | Comando |
+|---|---|
+| Ao terminar de **criar** um lab (o Claude Code já apagou a solução, mas os daemons ficam vivos) | `limpar.py --apenas processos,builds` |
+| Ao terminar de **estudar** um lab (você rodou o app e os testes) | `limpar.py --apenas processos,builds` |
+| O disco está acabando, ou o Mac está lento e trocando memória | `limpar.py` (tudo) |
+| Só para ver, sem risco nenhum | `limpar.py --listar` |
+
+### Opções
+
+| Opção | Efeito |
+|---|---|
+| (nenhuma) | analisa tudo, mostra a lista e pergunta |
+| `--listar` | só analisa e mostra; não pergunta nem muda nada. Também é o comportamento quando a entrada não é um terminal |
+| `--apenas CATS` | só as categorias dadas, separadas por vírgula (tabela abaixo) |
+| `--repo DIR` | onde procurar builds de labs, versões do Gradle e NDKs referenciados, e `sdk.dir` dos `local.properties`. Repetível. Padrão: a pasta acima do kit (o repositório de estudos) |
+| `--manter-konan N` | quantas versões do Kotlin/Native manter, as mais novas. Padrão: 2 |
+
+Categoria desconhecida, `--repo` que não é pasta ou `--manter-konan` menor que 1: erro do argparse, saída `2`.
+
+### O que é analisado
+
+| Categoria | Itens | Risco | Nunca oferece |
+|---|---|---|---|
+| `builds` | `build/`, `.gradle/`, `.kotlin/` e `target/` dos projetos em `--repo` (um item com a lista por projeto) | seguro | projeto com build rodando agora |
+| `claude` | scratchpads de sessões do Claude Code sem alteração há mais de 24 h (`/private/tmp/claude-<uid>/s/*`) | atenção | os alterados nas últimas 24 h (sessão talvez ativa) |
+| `gradle` | `build-cache-1`; cache + distribuição de cada versão antiga do Gradle; `transforms` da versão mais nova; logs de daemons encerrados | seguro / atenção se algum projeto usa a versão | `modules-2` (dependências baixadas); versão com daemon rodando |
+| `kotlin` | `~/.konan/kotlin-native-prebuilt-*` além das N mais novas | seguro | versão com arquivo aberto por algum processo |
+| `go` | `go clean -cache` (seguro); `go clean -modcache` (atenção: baixa de novo) | | |
+| `caches` | trivy, Playwright, pip, Homebrew, npm, atualizações baixadas de apps (`*.ShipIt`), caches JetBrains, DerivedData do Xcode, logs do Android Studio/JetBrains, caches e configurações de versões antigas do Android Studio | seguro / atenção | cache de app que está aberto (JetBrains, Xcode) |
+| `android` | snapshots Quick Boot de AVDs; imagens de sistema que nenhum AVD usa (em todos os SDKs achados); NDKs antigos que nenhum projeto em `--repo` cita | seguro / atenção | snapshots de emulador ligado; imagem usada por um AVD; o NDK mais novo |
+| `ios` | simuladores de runtimes já removidos (`xcrun simctl delete unavailable`) | seguro | |
+| `docker` | cache de build (seguro); imagens sem container (atenção) | | **volumes** (dados de bancos) |
+| `processos` | daemons do Gradle **parados** (com o último projeto de cada um); daemons do compilador Kotlin; VMs do colima sem containers | seguro / atenção se há build rodando | daemon Gradle compilando; VM com containers; emuladores (só informa) |
+
+Além da lista, o script mostra duas seções:
+- **"Não dá para limpar agora"**: o que está em uso e por quê. Ex.: "Transforms do Gradle 9.9.3 (12 GB): há daemons dessa versão rodando". Encerre-os na seção Memória e rode de novo.
+- **"Só informação"**: emuladores ligados e apps que usam mais de 1 GB, para você fechar se não estiver usando.
+
+### Como escolher
+
+```text
+O que limpar? Números ("1 3 5-7"), "s" = todos os "seguro", Enter = sair: 1 4 19-22
+Vai limpar:
+    1     3,8 GB  Snapshots (Quick Boot) do AVD Pixel_Tablet_Google_Api
+    …
+Confirma? [s/N] s
+```
+
+- `s` escolhe todos os itens de risco **seguro**. Os de **atenção** só entram pelo número.
+- Número inexistente ou texto inválido: o script avisa e pergunta de novo.
+- Na confirmação, qualquer coisa diferente de `s`/`sim` cancela sem mudar nada.
+
+No fim, o script mostra o espaço livre e a swap em uso, antes e depois. A swap volta ao disco aos poucos, conforme a pressão de memória cai.
+
+### Garantias
+
+- **Pastas permitidas.** Só apaga dentro da sua pasta pessoal, das pastas `--repo` e da pasta temporária do Claude Code, e nunca a própria raiz. Um link simbólico é apagado como link: o alvo fica.
+- **Daemons do Gradle.** O status vem de `gradle --status` da própria versão. Logo antes de encerrar, o script confere de novo se o daemon continua parado; se começou um build, não encerra.
+- **Daemons do Kotlin.** Só são "seguro" se nenhum daemon Gradle está compilando, e o script confere de novo antes de encerrar.
+- **Como encerra.** Processos recebem SIGTERM (encerramento normal), nunca SIGKILL. O próximo build sobe outro daemon em segundos.
+
+### Saída
+
+`0` tudo certo, nada escolhido ou cancelado · `1` alguma ação falhou (as outras seguem; a falha aparece na linha do item) · `2` argumento inválido.
+
+### Exemplos
+
+```bash
+# Só olhar
+python3 $KIT/scripts/limpar.py --listar
+
+# Depois de um lab: daemons, VMs e builds dos projetos
+python3 $KIT/scripts/limpar.py --apenas processos,builds
+
+# Disco cheio: tudo, com os projetos de trabalho também
+python3 $KIT/scripts/limpar.py --repo ~/Documents/medium-android-interview --repo ~/projetos
+
+# Guardar só a versão mais nova do Kotlin/Native
+python3 $KIT/scripts/limpar.py --apenas kotlin --manter-konan 1
+```

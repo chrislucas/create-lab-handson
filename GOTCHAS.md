@@ -12,6 +12,9 @@
 - **Gradle 9 falha `testDebugUnitTest` se existem fontes de teste sem nenhum `@Test`** → o esqueleto tem `AppContainerTest`; mantenha pelo menos um teste.
 - **Projeto existente com Kotlin antigo (ex.: template com 2.2.x) não compila com as bibliotecas atuais**: `Module was compiled with an incompatible version of Kotlin. The binary version of its metadata is 2.4.0, expected version is 2.2.0` (kotlinx-serialization 1.13 e Navigation 3 trazem `kotlin-stdlib` 2.4). Suba `kotlin` no catálogo (2.5.0) e registre a mudança na ARQUITETURA do lab.
 - Pelo terminal, sem `local.properties` nem `ANDROID_HOME`, o build falha com "SDK location not found". O Studio cria o arquivo; `scripts/novo_projeto.sh` também, se achar o SDK (`ANDROID_HOME` ou caminho padrão).
+- **Arquivo de estabilidade do Compose não entra na chave do `compileDebugKotlin` (Kotlin 2.5 / AGP 9.5)**: mudar o conteúdo de `stabilityConfigurationFiles`, ou tirar a linha, deixa a tarefa UP-TO-DATE; com as saídas apagadas, ela volta FROM-CACHE com bytecode da configuração antiga (o teste passa errado). Caminho com erro de digitação dá só `w: Stability configuration file not found`. → declare o arquivo como entrada: `tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach { inputs.files(composeCompiler.stabilityConfigurationFiles).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("composeStabilityConfigurationFiles") }`.
+- **Relatórios do compilador do Compose (`reportsDestination`) são sobrescritos pela compilação de teste**: depois de `testDebugUnitTest`, `app-classes.txt`/`app-composables.txt` listam só classes de teste (o `module.json` fica separado por variante). Para ler os do app: `--rerun-tasks :app:compileReleaseKotlin` (ou Debug) sozinho.
+- **Kotlin 2.5 não tem mais `featureFlags` StrongSkipping/IntrinsicRemember** (só `OptimizeNonSkippingGroups` e `PausableComposition`): strong skipping não se desliga.
 
 ## Coroutines e Flow
 
@@ -24,6 +27,10 @@
 ## Compose / Material 3
 
 - `Slider(value = …)` do M3 está deprecated na BOM 2026.12 → nos labs, use chips (`ChoiceRow`) para escolher valores.
+- **Ler `$stable` por reflexão** (`Class.getField("\$stable").getInt(null)`): 0 = estável, 8 = instável/incerto. Desde o Kotlin 2.4, raiz `sealed`/`open`/`abstract` = 8 (o padrão `sealed class UiState` é instável como parâmetro); `ImmutableList<T>` herda a estabilidade de `T`; `LocalDate` e tipos de módulos sem o plugin = 8.
+- **Lambda escrito num composable que captura uma classe declarada em OUTRO arquivo é memoizado com `changedInstance` (===)**, mesmo com `$stable = 0`; classe do mesmo arquivo, `String` e primitivos usam `changed`. Efeito: `{ onReact(message.id) }` numa lista com instâncias novas recria o lambda e recompõe a linha. → capture só o id (`val id = message.id`).
+- **`key(...)` dentro de `if` num laço** (`for (x in xs) if (cond) key(x) { … } else …`) recria todos os nós a cada mudança: a chave precisa envolver o corpo inteiro da iteração.
+- **No bytecode do Kotlin 2.5, o teste de skip é `Composer.shouldExecute(ZI)`**, não `getSkipping()`; a primeira chamada de um composable com parâmetro não nulo é `Intrinsics.checkNotNullParameter` (filtre por `Composer` ao ler com ASM).
 
 ## Koin
 
@@ -49,6 +56,10 @@
 - `performScrollTo()` não acha item de lista/grade preguiçosa ainda não composto → `onNode(hasScrollToKeyAction()).performScrollToKey(key)`.
 - Finders usam a árvore **mesclada** (`useUnmergedTree = false`): um `Text` igual a um chip de filtro dá "found 2 nodes"; um nó escondido por `clearAndSetSemantics` ainda existe com `useUnmergedTree = true`.
 - `positionChange()` já devolve `Offset.Zero` para mudanças consumidas: remover a checagem `isConsumed` não quebra o teste. Para mostrar o bug, leia o delta cru (`position - previousPosition`).
+
+- **Snapshots numa JVM pura (sem Robolectric)**: escritas no snapshot global só geram notificações com `Snapshot.sendApplyNotifications()`; um `Recomposer` próprio (`BroadcastFrameClock` + `Dispatchers.Unconfined`) só recompõe depois dela e de `sendFrame`.
+- **`mainClock.autoAdvance = false` + escrita de estado no corpo do teste**: a recomposição não acontece com `advanceTimeBy` → escreva dentro de `rule.runOnUiThread { x = …; Snapshot.sendApplyNotifications() }`. Sem isso, o teste de `rememberUpdatedState` "prova" um bug que o app não tem.
+- **Testar callback velho em efeito**: o lambda precisa capturar um VALOR (`val v = version; { log(v) }`). Lendo um `var by mutableStateOf` dentro do lambda, ele lê o estado atual e nunca fica velho.
 
 ## Emulador e `adb`
 
