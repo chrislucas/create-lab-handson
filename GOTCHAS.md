@@ -32,6 +32,11 @@
 - **Lambda escrito num composable que captura uma classe declarada em OUTRO arquivo é memoizado com `changedInstance` (===)**, mesmo com `$stable = 0`; classe do mesmo arquivo, `String` e primitivos usam `changed`. Efeito: `{ onReact(message.id) }` numa lista com instâncias novas recria o lambda e recompõe a linha. → capture só o id (`val id = message.id`).
 - **`key(...)` dentro de `if` num laço** (`for (x in xs) if (cond) key(x) { … } else …`) recria todos os nós a cada mudança: a chave precisa envolver o corpo inteiro da iteração.
 - **No bytecode do Kotlin 2.5, o teste de skip é `Composer.shouldExecute(ZI)`**, não `getSkipping()`; a primeira chamada de um composable com parâmetro não nulo é `Intrinsics.checkNotNullParameter` (filtre por `Composer` ao ler com ASM).
+- **A política de um `compositionLocalOf` gruda no slot do provedor**: se o MESMO `CompositionLocalProvider` (mesmo lugar no código) passa a fornecer outro local dinâmico, `updatedStateOf` reaproveita o `DynamicValueHolder` anterior, com o `MutableState` (e a política) do primeiro local. Palco que alterna locais: `key(local) { CompositionLocalProvider(…) }`.
+- **Palco de "cópia igual"**: o estado de onde sai o valor fornecido também tem política. Com `mutableStateOf(x)` (estrutural), `x = x.copy()` é descartado antes de o provedor vê-lo → `mutableStateOf(x, referentialEqualityPolicy())`.
+- **`updateTransition` recompõe o chamador 3 vezes por troca**: inicial, na troca e no **2º quadro** (quando a `Transition` começa a correr); nenhuma no fim. Medido quadro a quadro com `advanceTimeByFrame()` (compose 1.13.1).
+- **`Text(color = Color)` recompõe a cada mudança de cor mas não remede** (cor não muda tamanho). Para provar, conte layouts com um `LayoutModifierNode` de elemento comparável (ver Robolectric abaixo).
+- Classes `enum` não têm campo `$stable` (`NoSuchFieldException` na reflexão): são estáveis por definição.
 
 ## Koin
 
@@ -69,6 +74,10 @@
 - **Exceção na composição sai do `setContent`/`waitForIdle`**: `assertThrows<ClassCastException> { rule.setContent { … } }` (ou em volta do `waitForIdle()` depois de abrir um `Dialog` por estado) prova um crash de composição na JVM, sem aparelho.
 - **`createComposeRule` acha nós em outras janelas**: um `Dialog` do Compose e até uma `ComposeView` dentro de um `ComponentDialog` (diálogo do sistema de Views) entram nas raízes do teste. Dá para provar na JVM até onde os `CompositionLocal` chegam.
 - **Scroll determinístico**: `rule.runOnIdle { scrollState.dispatchRawDelta(10f) }` num laço, com um `ScrollState` criado pelo teste, rola sem gesto e sem relógio. Serve para orçamentos de recomposição "por frame".
+- **Contador de layout que mente ou trava**: `Modifier.layout { }` criado numa função comum é uma instância nova a cada recomposição de quem chama (o nó é atualizado e a medida invalidada: o contador "inventa" um layout); `state.intValue++` dentro do `measure` LÊ e escreve o mesmo `State` → loop de remedida e o teste **trava** no `setContent`. Faça um `ModifierNodeElement` `data class` com `LayoutModifierNode` e incremente com `Snapshot.withoutReadObservation { … }`.
+- **Teste que trava sem saída**: `jps -l` lista os `GradleWorkerMain`; `jstack <pid> | grep <seu.pacote>` mostra a linha parada. Rode suítes novas com um vigia (`( sleep 300; pkill -f GradleWorkerMain -n ) &`) em vez de esperar o timeout da ferramenta.
+- **Pixel em vértice de forma genérica sai antisserrilhado** (losango: `0.12, 0.42, 0.76` em vez de `0.08, 0.40, 0.75`). Amostre ~1,5 px para dentro das arestas, não no vértice.
+- **Konsist 0.18.1 num teste JVM do módulo `app`**: `Konsist.scopeFromProduction()` acha a raiz sozinho; use `assertTrue(strict = true)` (lista vazia falha: escopo errado não passa em silêncio). A falha lista `Class X file:///…/X.kt:linha`. Rode cada regra também contra um pacote de anti-padrões e exija que ela pegue o caso.
 
 ## Emulador e `adb`
 
@@ -95,6 +104,7 @@
 - **`uiautomator dump` falha em silêncio com a tela em atividade** (animação, contador subindo) e deixa o XML **anterior** no lugar: o script lê números velhos. Apague o arquivo antes (`adb shell rm -f /sdcard/ui.xml`), repita o dump até ele existir, e só então leia.
 - **Aparelho físico apaga a tela** (`dumpsys power` → `Dozing`; screenshot preto, toques ignorados): `adb shell input keyevent KEYCODE_WAKEUP` no começo de cada script (sem bloqueio de tela, basta isso). Use o aparelho só com permissão do usuário e restaure o que mudar.
 - **Movimento reduzido:** `adb shell settings put global animator_duration_scale 0` faz toda animação do Compose terminar no primeiro frame. O valor padrão é `null` (não `1`): anote o `get` antes e restaure com `settings delete global animator_duration_scale`.
+- **`./gradlew installDebug` instala em TODOS os aparelhos conectados** quando `ANDROID_SERIAL` não está no ambiente do comando. Cada chamada da ferramenta de shell é um processo novo: exporte `ANDROID_SERIAL` **no mesmo comando** do `installDebug` (senão o app vai parar no aparelho físico que você não deveria usar).
 
 ## Rust / JNI no app
 
@@ -126,6 +136,7 @@
 
 - Mutação feita com `python -c "…"` no bash: `"\\n"` dentro de aspas duplas chega errado ao Python e o código mutado não compila. Escreva cada mutação num arquivo `.py` (`<<'EOF'`) e rode-o.
 - `guia.py`: o texto novo do `@@edit` é um *replacement* do `re.sub`: aceita `\n`, `\t`, `\\` e octal (`\174` = `|`), mas **não** `\x7c`. Como `" | "` separa os campos do marcador, codifique o `|` do código (`str | None`, `a || b`) como `\174`. Para arquivos que evoluem com diffs pequenos, gerar os `@@edit` de um `diff` entre snapshots (e mostrar o `diff` no GUIA) evita repetir o arquivo inteiro e o `--comparar` prova o resultado.
+- `guia.py` **`@@edit` e espaços**: a regex é `<!-- @@edit (.+?) \| (.+?) \| (.*?) @@ -->`, então o separador `" | "` come **um** espaço do texto novo (`|      entry<Y>` vira 5 espaços de recuo) e um texto novo **vazio** precisa de dois espaços (`|  @@ -->`); com um só o marcador não casa, a edição não acontece e o comentário sai cru no GUIA. Capture o recuo (`| ^(\s*)entry<X> … | \1entry<Y> …`). A cópia de trabalho é apagada no fim: para ver a diferença, aplique os `@@edit` com essa regex e `re.subn(…, flags=re.M)` num script.
 - `guia.py reproduzir --dir-trabalho DIR`: `DIR` precisa existir (`FileNotFoundError` do `mkdtemp`); `mkdir -p` antes. O `--comparar` também acusa os documentos do lab (`GUIA.md`, …) já escritos no esqueleto como "só na cópia": é esperado, o que importa é o código. E `.gitkeep` do esqueleto também conta: ponha os mesmos na solução.
 - `guia.py reproduzir --comparar` acusa `__pycache__`, `.ruff_cache`, `.pytest_cache` como "só na cópia": rode com `PYTHONDONTWRITEBYTECODE=1`, `ruff --no-cache` e `pytest -p no:cacheprovider` (e limpe a solução antes).
 - `guia.py --junit` conta `<testcase`: `pytest --junitxml=build/test-results/py.xml`. Go e Rust: `--contar go` (com `go test -v` no `--cmd`) ou `--contar cargo`, que leem a saída do comando (antes de 12/2026 era preciso converter `go test -json` num XML).
