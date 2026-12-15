@@ -37,7 +37,7 @@ Terceira referência de software, para **duas linguagens lado a lado**: o **Algs
 - **Contadores no lugar de cronômetro em todos os testes de desempenho** (razões dobradas, compares fixos das figuras do livro, N²/2 nos piores casos), e os traces das figuras conferidos linha a linha.
 - **Variantes certa × errada no mesmo experimento** (`HashMode.ABS`, `Variant.SETTLED`, `Order.REVERSE_POST_OF_G`, `Residual.FORWARD_ONLY`): o 💥 já aparece na saída da CLI, e o teste prova qual é a certa.
 - **O lab como oráculo do juiz local** (`--raw` na CLI): `juiz.py estresse` com `lab juiz --raw -- gerar {seed}` e `lab juiz --raw -- -`.
-- **Tamanho e divisão:** 21 passos e 103 testes por linguagem, `reproduzir` 18 → 206. São ~19.000 linhas (o livro inteiro, duas vezes), divididas em `GUIA.md` (índice, progresso, passo 0, checklist final; ~150 linhas) e seis partes em `guia/`, uma por capítulo, de 2.000 a 4.400 linhas cada. É o teto para "livro inteiro × duas linguagens", não a meta de um tema normal.
+- **Tamanho e divisão:** 22 passos e 108 testes por linguagem, `reproduzir` 21 → 216. São ~20.000 linhas (o livro inteiro, duas vezes), divididas em `GUIA.md` (índice, progresso, passo 0, checklist final; ~150 linhas) e seis partes em `guia/`, uma por capítulo, de 2.700 a 4.400 linhas cada. É o teto para "livro inteiro × duas linguagens", não a meta de um tema normal.
 
 Para forma e tom de UI, os labs Android acima continuam valendo.
 
