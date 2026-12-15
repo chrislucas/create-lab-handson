@@ -66,6 +66,9 @@
 - **A animação começa 1–2 frames depois da escrita de estado** (com `mainClock.autoAdvance = false`). "Metade de 600 ms" mede ~54–66 de 120. Dê folga de ~8 dp nas asserções de meio de animação e use `tween(…, easing = LinearEasing)`: o padrão dos blocos de transição é `spring`, sem duração fixa.
 - **Transições não são estáveis como valor**: `expandVertically() != expandVertically()` e `slideInHorizontally() != slideInHorizontally()` (guardam uma lambda criada a cada chamada). Só fade, scale e veil se comparam por valor. Não use uma transição como chave de `remember`/`LaunchedEffect`, nem em `assertEquals`.
 - **`@Config(qualifiers = "mdpi")`/`"xxhdpi"`** no método de teste muda a densidade do Robolectric. É assim que se prova que um valor em px depende da tela.
+- **Exceção na composição sai do `setContent`/`waitForIdle`**: `assertThrows<ClassCastException> { rule.setContent { … } }` (ou em volta do `waitForIdle()` depois de abrir um `Dialog` por estado) prova um crash de composição na JVM, sem aparelho.
+- **`createComposeRule` acha nós em outras janelas**: um `Dialog` do Compose e até uma `ComposeView` dentro de um `ComponentDialog` (diálogo do sistema de Views) entram nas raízes do teste. Dá para provar na JVM até onde os `CompositionLocal` chegam.
+- **Scroll determinístico**: `rule.runOnIdle { scrollState.dispatchRawDelta(10f) }` num laço, com um `ScrollState` criado pelo teste, rola sem gesto e sem relógio. Serve para orçamentos de recomposição "por frame".
 
 ## Emulador e `adb`
 
@@ -89,6 +92,8 @@
 - **Emulador fechado no meio de um comando:** `adb -s <serial> …` fica em `- waiting for device -` para sempre e trava a cadeia de comandos. Em sessões longas, confira `adb devices` antes de cada bloco ou use `timeout`. Se o emulador foi fechado por alguém, não o religue sem perguntar.
 - **Emulador compartilhado:** se outro trabalho (ex.: macrobenchmark) usa o mesmo emulador, ele toma o primeiro plano e o seu app "fecha". Use outro emulador e `ANDROID_SERIAL`.
 - **`uiautomator dump` só lista os nós visíveis**: o texto de um `LogPanel` abaixo da dobra de uma `Column` rolável não aparece. Role antes com `adb shell input swipe <x> <y1> <x> <y2> 300` e faça o dump de novo.
+- **`uiautomator dump` falha em silêncio com a tela em atividade** (animação, contador subindo) e deixa o XML **anterior** no lugar: o script lê números velhos. Apague o arquivo antes (`adb shell rm -f /sdcard/ui.xml`), repita o dump até ele existir, e só então leia.
+- **Aparelho físico apaga a tela** (`dumpsys power` → `Dozing`; screenshot preto, toques ignorados): `adb shell input keyevent KEYCODE_WAKEUP` no começo de cada script (sem bloqueio de tela, basta isso). Use o aparelho só com permissão do usuário e restaure o que mudar.
 - **Movimento reduzido:** `adb shell settings put global animator_duration_scale 0` faz toda animação do Compose terminar no primeiro frame. O valor padrão é `null` (não `1`): anote o `get` antes e restaure com `settings delete global animator_duration_scale`.
 
 ## Rust / JNI no app
