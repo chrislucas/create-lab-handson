@@ -15,6 +15,7 @@
 - **Arquivo de estabilidade do Compose não entra na chave do `compileDebugKotlin` (Kotlin 2.5 / AGP 9.5)**: mudar o conteúdo de `stabilityConfigurationFiles`, ou tirar a linha, deixa a tarefa UP-TO-DATE; com as saídas apagadas, ela volta FROM-CACHE com bytecode da configuração antiga (o teste passa errado). Caminho com erro de digitação dá só `w: Stability configuration file not found`. → declare o arquivo como entrada: `tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach { inputs.files(composeCompiler.stabilityConfigurationFiles).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("composeStabilityConfigurationFiles") }`.
 - **Relatórios do compilador do Compose (`reportsDestination`) são sobrescritos pela compilação de teste**: depois de `testDebugUnitTest`, `app-classes.txt`/`app-composables.txt` listam só classes de teste (o `module.json` fica separado por variante). Para ler os do app: `--rerun-tasks :app:compileReleaseKotlin` (ou Debug) sozinho.
 - **Kotlin 2.5 não tem mais `featureFlags` StrongSkipping/IntrinsicRemember** (só `OptimizeNonSkippingGroups` e `PausableComposition`): strong skipping não se desliga.
+- **Nome de teste entre crases não aceita `;`** (nem `.`, `/`, `:`, `<`, `>`, `[`, `]` na JVM): `Name contains illegal characters`. Use ` - ` para separar as partes do nome.
 
 ## Coroutines e Flow
 
@@ -60,6 +61,11 @@
 - **Snapshots numa JVM pura (sem Robolectric)**: escritas no snapshot global só geram notificações com `Snapshot.sendApplyNotifications()`; um `Recomposer` próprio (`BroadcastFrameClock` + `Dispatchers.Unconfined`) só recompõe depois dela e de `sendFrame`.
 - **`mainClock.autoAdvance = false` + escrita de estado no corpo do teste**: a recomposição não acontece com `advanceTimeBy` → escreva dentro de `rule.runOnUiThread { x = …; Snapshot.sendApplyNotifications() }`. Sem isso, o teste de `rememberUpdatedState` "prova" um bug que o app não tem.
 - **Testar callback velho em efeito**: o lambda precisa capturar um VALOR (`val v = version; { log(v) }`). Lendo um `var by mutableStateOf` dentro do lambda, ele lê o estado atual e nunca fica velho.
+- **Geometria de animação: `getBoundsInRoot()` é o retângulo VISÍVEL.** Ele vem recortado pelo clip dos ancestrais (o `clip = true` do `expandIn`/`expandVertically`, o `SizeTransform(clip = true)` do `AnimatedContent`) e transformado pela escala. Um conteúdo cortado parece "colado" no topo do clip, e um deslocado para fora do clip vira um retângulo vazio. Para a posição real, use `fetchSemanticsNode().positionInRoot` (sem recorte, com escala). `fetchSemanticsNode().size` ignora a escala e o clip: para a altura visível de um `AnimatedVisibility` entrando, use `getBoundsInRoot()`.
+- **Medir um deslocamento sob `scaleIn()`**: na primeira frame da transição, a escala é 0, e `positionInRoot.x` é o **centro** do nó mais o deslocamento inicial. Compare com o centro em repouso. Somar `size/2` à posição em frames seguintes erra, porque `size` não considera a escala.
+- **A animação começa 1–2 frames depois da escrita de estado** (com `mainClock.autoAdvance = false`). "Metade de 600 ms" mede ~54–66 de 120. Dê folga de ~8 dp nas asserções de meio de animação e use `tween(…, easing = LinearEasing)`: o padrão dos blocos de transição é `spring`, sem duração fixa.
+- **Transições não são estáveis como valor**: `expandVertically() != expandVertically()` e `slideInHorizontally() != slideInHorizontally()` (guardam uma lambda criada a cada chamada). Só fade, scale e veil se comparam por valor. Não use uma transição como chave de `remember`/`LaunchedEffect`, nem em `assertEquals`.
+- **`@Config(qualifiers = "mdpi")`/`"xxhdpi"`** no método de teste muda a densidade do Robolectric. É assim que se prova que um valor em px depende da tela.
 
 ## Emulador e `adb`
 
@@ -82,6 +88,8 @@
 - **AVD em modo avião** (ícone ✈ na barra de status) → OkHttp falha com `Failed to connect to /10.0.2.2:8080`. `adb shell settings get global airplane_mode_on`; `adb shell cmd connectivity airplane-mode disable|enable`. Restaure o estado original no fim.
 - **Emulador fechado no meio de um comando:** `adb -s <serial> …` fica em `- waiting for device -` para sempre e trava a cadeia de comandos. Em sessões longas, confira `adb devices` antes de cada bloco ou use `timeout`. Se o emulador foi fechado por alguém, não o religue sem perguntar.
 - **Emulador compartilhado:** se outro trabalho (ex.: macrobenchmark) usa o mesmo emulador, ele toma o primeiro plano e o seu app "fecha". Use outro emulador e `ANDROID_SERIAL`.
+- **`uiautomator dump` só lista os nós visíveis**: o texto de um `LogPanel` abaixo da dobra de uma `Column` rolável não aparece. Role antes com `adb shell input swipe <x> <y1> <x> <y2> 300` e faça o dump de novo.
+- **Movimento reduzido:** `adb shell settings put global animator_duration_scale 0` faz toda animação do Compose terminar no primeiro frame. O valor padrão é `null` (não `1`): anote o `get` antes e restaure com `settings delete global animator_duration_scale`.
 
 ## Rust / JNI no app
 
@@ -113,6 +121,7 @@
 
 - Mutação feita com `python -c "…"` no bash: `"\\n"` dentro de aspas duplas chega errado ao Python e o código mutado não compila. Escreva cada mutação num arquivo `.py` (`<<'EOF'`) e rode-o.
 - `guia.py`: o texto novo do `@@edit` é um *replacement* do `re.sub`: aceita `\n`, `\t`, `\\` e octal (`\174` = `|`), mas **não** `\x7c`. Como `" | "` separa os campos do marcador, codifique o `|` do código (`str | None`, `a || b`) como `\174`. Para arquivos que evoluem com diffs pequenos, gerar os `@@edit` de um `diff` entre snapshots (e mostrar o `diff` no GUIA) evita repetir o arquivo inteiro e o `--comparar` prova o resultado.
+- `guia.py reproduzir --dir-trabalho DIR`: `DIR` precisa existir (`FileNotFoundError` do `mkdtemp`); `mkdir -p` antes. O `--comparar` também acusa os documentos do lab (`GUIA.md`, …) já escritos no esqueleto como "só na cópia": é esperado, o que importa é o código. E `.gitkeep` do esqueleto também conta: ponha os mesmos na solução.
 - `guia.py reproduzir --comparar` acusa `__pycache__`, `.ruff_cache`, `.pytest_cache` como "só na cópia": rode com `PYTHONDONTWRITEBYTECODE=1`, `ruff --no-cache` e `pytest -p no:cacheprovider` (e limpe a solução antes).
 - `guia.py --junit` conta `<testcase`: `pytest --junitxml=build/test-results/py.xml`. Go e Rust: `--contar go` (com `go test -v` no `--cmd`) ou `--contar cargo`, que leem a saída do comando (antes de 12/2026 era preciso converter `go test -json` num XML).
 - `guia.py` antes de 12/2026 juntava linhas em branco repetidas **também dentro dos blocos de código**: o Python do GUIA perdia as duas linhas entre definições e deixava de bater com o `ruff format`. Corrigido (a compactação só vale fora dos blocos). Passo inserido depois de publicado: `## Passo 12b` é aceito (sufixo de letra; `--passos 12b`), sem renumerar âncoras e links.
