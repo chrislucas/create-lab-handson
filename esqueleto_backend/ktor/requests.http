@@ -1,0 +1,15 @@
+### Saúde
+GET http://127.0.0.1:8080/healthz
+
+### Placeholder do esqueleto: 501 problem+json com o passo do GUIA
+POST http://127.0.0.1:8080/v1/exemplo
+Content-Type: application/json
+X-Request-Id: lab-123
+
+{}
+
+### Relógio manual (suba com CLOCK=manual DEBUG=1)
+POST http://127.0.0.1:8080/debug/clock/advance
+Content-Type: application/json
+
+{"ms": 15000}

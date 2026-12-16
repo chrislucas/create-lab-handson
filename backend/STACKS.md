@@ -70,7 +70,7 @@ Placeholder: `mux.HandleFunc("POST /v1/totp/verify", httpx.NotImplemented(4)) //
 
 | Item | Escolha |
 |---|---|
-| Validado no kit | — (crie pelo roteiro e, se ficar bom, salve em `esqueleto_backend/ktor/`) |
+| Validado no kit | [`esqueleto_backend/ktor/`](../esqueleto_backend/ktor/README.md) (Ktor 3.6.2, Kotlin 2.5, JUnit 6; validado no lab `arquitetura/system-design/geohashing`): copie e renomeie o pacote como o README dele mostra |
 | Criar | projeto Gradle (Kotlin JVM, toolchain 17 ou 21) com o plugin `io.ktor.plugin`; mesmo estilo de version catalog do esqueleto Android |
 | Servidor | Ktor server (engine Netty ou CIO), `ContentNegotiation` + `kotlinx.serialization`, `StatusPages` para mapear erros para RFC 9457, `CallId` + `CallLogging` |
 | Testes | `testApplication { }` (ktor-server-test-host), JUnit 5 ou kotest, `kotlinx-coroutines-test` |
