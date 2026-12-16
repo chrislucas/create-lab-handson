@@ -154,3 +154,37 @@ Variações sem código completo (dica + critério de pronto), ligadas às pergu
 - [ ] Medi <comparação> (passo <y>): <resultado esperado>.
 - [ ] <n> testes verdes.
 - [ ] Consigo contar a história do projeto (problema → medição → causa → correção → validação → números) em 3 minutos.
+- [ ] Parei o que o lab ligou e liberei o disco que ele ocupou ([abaixo](#ao-terminar-parar-e-liberar-recursos)).
+
+## Ao terminar: parar e liberar recursos
+
+<!-- Obrigatória em todo lab. Só os comandos do que ESTE lab usa, testados, com o que cada um apaga e
+     o que mantém. Três níveis: pausar (volto depois), liberar o disco do lab, apagar tudo.
+     Diga quanto ocupa (medido: volume do banco, imagens, build/, AVD) e o que o próximo início refaz. -->
+
+O lab deixa ligado: <processos/VMs: servidor, daemons do Gradle, emulador, VM do colima (N CPUs, N GiB)>. Ocupa disco em: <build/, .gradle/, volume do banco (~N MB depois dos experimentos), imagens Docker, cache de build>.
+
+**1. Pausar** (volto depois, com tudo como está):
+
+```bash
+<make down | ./gradlew --stop | adb -s emulator-5554 emu kill>
+<docker context use default && colima stop -p <perfil>>   # se o lab usou colima
+```
+
+**2. Liberar o disco do lab** (mantém ferramentas e imagens base):
+
+```bash
+<make disco>                     # quanto ocupa
+<make limpar>                    # o que apaga e o que mantém
+<rm -rf build .gradle | rm -rf resultados>   # só o que é deste lab
+```
+
+**3. Apagar tudo** (o lab acabou):
+
+```bash
+<make limpar && docker context use default && colima delete -p <perfil>>   # o próximo colima start recria do zero
+```
+
+Confira no fim: <`docker context show` ≠ perfil do lab; `colima list`; `jps` sem GradleDaemon; `adb devices` vazio>.
+
+> Caches compartilhados com outros projetos (Gradle, Kotlin/Native, Go, imagens Android) e builds de outros labs: `python3 <kit>/scripts/limpar.py --listar` mostra tudo com tamanho e risco, e limpa só o que você escolher.

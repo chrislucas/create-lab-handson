@@ -34,6 +34,16 @@ Curto: é a porta de entrada. O progresso (checkboxes) vive no GUIA.md; aqui só
 4. Problemas de juiz: escreva a solução em `problemas/<pasta>/` e rode `make juiz P=problemas/<pasta>` (veja [`../04_problemas.md`](../04_problemas.md)).
 5. Siga o [`GUIA.md`](GUIA.md) a partir do passo 0 e marque o progresso lá.
 
+## Ao terminar: parar e liberar recursos
+
+| Quero | Comando |
+|---|---|
+| pausar (volto depois) | <processos que o lab deixa vivos: daemons do Gradle, servidor, Docker/colima> |
+| liberar o disco do lab | <`make limpar`, ou `rm -rf build target .gradle` (~N MB)> |
+| ver o resto da máquina | `python3 <kit>/scripts/limpar.py --listar` |
+
+Detalhes: [GUIA, "Ao terminar"](GUIA.md#ao-terminar-parar-e-liberar-recursos).
+
 ## Mapa dos documentos
 
 | Arquivo | Para quê |

@@ -97,7 +97,17 @@ python3 create-lab-handson/scripts/limpar.py --apenas processos,builds   # ao te
 python3 create-lab-handson/scripts/limpar.py                             # disco acabando: tudo
 ```
 
-O script mostra cada item com tamanho e risco (**seguro** = só recompila ou baixa de novo; **atenção** = leia a nota). Você escolhe os números e confirma. O que está em uso aparece à parte, com o motivo, e não é tocado. Manual: [`scripts/README.md`](scripts/README.md#limparpy).
+Cada lab também termina com a seção **"Ao terminar: parar e liberar recursos"** no GUIA (resumida no README do projeto): os comandos para parar o que **aquele** lab liga e apagar o que ele ocupa. Com Docker, o padrão é:
+
+```bash
+make down                          # para os contêineres; volumes e imagens ficam
+make limpar                        # + apaga volumes de teste, imagens construídas e cache de build
+docker system df                   # quanto o Docker ainda ocupa
+docker context use default         # o colima start troca o contexto de todos os projetos
+colima stop -p <perfil>            # devolve CPU e memória; colima delete -p <perfil> apaga a VM inteira
+```
+
+O `limpar.py` cobre o que é compartilhado entre labs. O script mostra cada item com tamanho e risco (**seguro** = só recompila ou baixa de novo; **atenção** = leia a nota). Você escolhe os números e confirma. O que está em uso aparece à parte, com o motivo, e não é tocado. Manual: [`scripts/README.md`](scripts/README.md#limparpy).
 
 ## Manutenção
 

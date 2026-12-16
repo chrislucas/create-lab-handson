@@ -34,6 +34,16 @@ O progresso (checkboxes) vive no GUIA.md; aqui só o link.
 3. <outros: instrumentação, benchmark, servidor local>.
 4. Siga o [`GUIA.md`](GUIA.md) a partir do passo 0 e marque o progresso lá.
 
+## Ao terminar: parar e liberar recursos
+
+| Quero | Comando |
+|---|---|
+| pausar (volto depois) | <`./gradlew --stop`; `adb -s emulator-5554 emu kill`; servidor/Docker, se o lab usar> |
+| liberar o disco do lab | <`rm -rf build app/build .gradle .kotlin` (~N MB); volume/imagens, se houver> |
+| ver o resto da máquina | `python3 <kit>/scripts/limpar.py --listar` |
+
+Detalhes: [GUIA, "Ao terminar"](GUIA.md#ao-terminar-parar-e-liberar-recursos).
+
 ## Mapa dos documentos
 
 | Arquivo | Para quê |
