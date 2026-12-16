@@ -62,7 +62,7 @@ Em `TEMA/03_projeto_pratico/`:
 | `docker-compose.yml` **só** se o assunto exigir infraestrutura (banco, fila, cache) | idem |
 | `GUIA.md`, `README.md`, `ARQUITETURA.md` | `GUIA.md`, `README.md`, `ARQUITETURA.md` (cobrindo os dois lados) |
 
-Um `Makefile` (ou `scripts/dev.sh`) com os alvos `run`, `test`, `lint` é bem-vindo: o README e o GUIA usam esses nomes.
+Um `Makefile` (ou `scripts/dev.sh`) com os alvos `run`, `test`, `lint` é bem-vindo: o README e o GUIA usam esses nomes. Com `docker-compose.yml`, ele também tem `down` (para os contêineres, mantém volumes e imagens), `limpar` (`docker compose down --volumes --rmi local --remove-orphans` + `docker builder prune -f`: apaga os dados de teste e as imagens que o lab construiu, mantém as imagens base) e `disco` (`docker system df`), usados na seção "Ao terminar" do GUIA. Com colima, essa seção inclui `docker context use default` e `colima stop`/`delete -p <perfil>`, e o README diz que o projeto precisa estar dentro da `$HOME`.
 
 ### 4. Fases: o que muda em relação ao `PROMPT.md` §4
 
