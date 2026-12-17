@@ -16,6 +16,7 @@
 - **Relatórios do compilador do Compose (`reportsDestination`) são sobrescritos pela compilação de teste**: depois de `testDebugUnitTest`, `app-classes.txt`/`app-composables.txt` listam só classes de teste (o `module.json` fica separado por variante). Para ler os do app: `--rerun-tasks :app:compileReleaseKotlin` (ou Debug) sozinho.
 - **Kotlin 2.5 não tem mais `featureFlags` StrongSkipping/IntrinsicRemember** (só `OptimizeNonSkippingGroups` e `PausableComposition`): strong skipping não se desliga.
 - **Nome de teste entre crases não aceita `;`** (nem `.`, `/`, `:`, `<`, `>`, `[`, `]` na JVM): `Name contains illegal characters`. Use ` - ` para separar as partes do nome.
+- **Room 3 (`androidx.room3`) com KSP:** o `build.gradle.kts` da raiz criado pelo `novo_projeto.sh` não declara o KSP; acrescente `alias(libs.plugins.ksp) apply false` ao lado dos outros plugins. Nos testes da JVM, o `BundledSQLiteDriver` precisa de `testImplementation("androidx.sqlite:sqlite-bundled-jvm")`, que traz o SQLite nativo do computador. Com isso o Room roda de verdade no `testDebugUnitTest`, com o mesmo SQLite do aparelho, FTS5 incluído (lab `system_design/whatsapp`).
 
 ## Coroutines e Flow
 
@@ -24,6 +25,8 @@
 - **Turbine + `stateIn(scope, …, inicial)`**: o primeiro `awaitItem()` é o valor **inicial**, antes do `combine`/`map` emitir. Consuma-o explicitamente.
 - **`limitedParallelism(1)` serializa, mas não fixa a thread**: só troca de thread sob disputa do pool. Teste que prova isso precisa de carga artificial no `Dispatchers.IO`.
 - Testes com threads reais: um ambiente ocioso esconde condições de corrida. Crie disputa e rode o teste várias vezes antes de publicar.
+- **`InvalidationTracker.createFlow(...)` (Room 3) registra o observador de forma assíncrona:** um teste que grava logo depois de começar a coletar perde a invalidação e espera para sempre (*timeout*). Use `createFlow("tabela", emitInitialState = true)` e espere o primeiro item (ex.: um `CompletableDeferred`) antes de escrever.
+- **ViewModel criado num inicializador de campo do teste** nasce antes de a `MainDispatcherRule` trocar o `Dispatchers.Main`: o `viewModelScope` fica com o Main de verdade. Crie o ViewModel dentro do teste (ou num `@Before`).
 
 ## Compose / Material 3
 
@@ -37,6 +40,8 @@
 - **`updateTransition` recompõe o chamador 3 vezes por troca**: inicial, na troca e no **2º quadro** (quando a `Transition` começa a correr); nenhuma no fim. Medido quadro a quadro com `advanceTimeByFrame()` (compose 1.13.1).
 - **`Text(color = Color)` recompõe a cada mudança de cor mas não remede** (cor não muda tamanho). Para provar, conte layouts com um `LayoutModifierNode` de elemento comparável (ver Robolectric abaixo).
 - Classes `enum` não têm campo `$stable` (`NoSuchFieldException` na reflexão): são estáveis por definição.
+- **Lista de chat com `LazyColumn(reverseLayout = true)`:** `Arrangement.spacedBy(4.dp)` **sem alinhamento** cola as poucas bolhas no **topo** da tela; use `spacedBy(4.dp, Alignment.Bottom)`. E a lista mantém a posição pela `key` do primeiro item visível: a mensagem nova entra no índice 0, **abaixo** da tela (com o teclado aberto, ela some). Role de propósito com um `LaunchedEffect(idDaMaisNova)`: sempre, se a mensagem é minha; se é de outro, só quando o usuário estava no fim. Uma página grande que chega de uma vez tira o índice visível do fim, por isso o botão "↓" (lab `system_design/whatsapp`, 🔬 no emulador).
+- **`PagingSource` por cursor (keyset): `getRefreshKey` ingênuo.** Recarregar "da âncora para trás" deixa as mais novas fora da janela, e a lista pula para a mais antiga a cada mensagem nova. Devolver `null` volta ao topo, e quem lia o histórico perde a posição. Recarregue a partir de **meia página antes** da âncora; perto do fim, das mais novas.
 
 ## Koin
 
@@ -105,6 +110,10 @@
 - **Aparelho físico apaga a tela** (`dumpsys power` → `Dozing`; screenshot preto, toques ignorados): `adb shell input keyevent KEYCODE_WAKEUP` no começo de cada script (sem bloqueio de tela, basta isso). Use o aparelho só com permissão do usuário e restaure o que mudar.
 - **Movimento reduzido:** `adb shell settings put global animator_duration_scale 0` faz toda animação do Compose terminar no primeiro frame. O valor padrão é `null` (não `1`): anote o `get` antes e restaure com `settings delete global animator_duration_scale`.
 - **`./gradlew installDebug` instala em TODOS os aparelhos conectados** quando `ANDROID_SERIAL` não está no ambiente do comando. Cada chamada da ferramenta de shell é um processo novo: exporte `ANDROID_SERIAL` **no mesmo comando** do `installDebug` (senão o app vai parar no aparelho físico que você não deveria usar).
+- **Servidor em memória reiniciado:** o cursor de sync do app continua lá na frente (ex.: 40), e as caixas novas começam em 1, então o app nunca mais vê nada. Depois de reiniciar o servidor do lab: `adb shell pm clear <pkg>`.
+- **Esquema do banco do app sem copiar o arquivo:** `adb shell run-as <pkg> sqlite3 databases/x.db "\"PRAGMA user_version; SELECT type, name FROM sqlite_master;\""`. As aspas escapadas fazem o `adb shell` passar a consulta como um argumento só. O `sqlite3` é o do sistema (3.44.3 no API 36, sem FTS5): lê o esquema de uma tabela FTS5, mas não a consulta.
+- Notificações do app pelo terminal: `adb shell dumpsys notification --noredact | grep android.text=` (o texto vem como `android.text=String (…)`). Permissão do Android 13+ sem tocar na tela: `adb shell pm grant <pkg> android.permission.POST_NOTIFICATIONS`.
+- `lsof -ti tcp:8080` com o emulador ligado lista também o `netsimd` do emulador, que está conectado ao servidor. Para saber quem **escuta** na porta: `lsof -ti tcp:8080 -sTCP:LISTEN`.
 
 ## Rust / JNI no app
 
@@ -143,6 +152,7 @@
 - `guia.py` antes de 12/2026 juntava linhas em branco repetidas **também dentro dos blocos de código**: o Python do GUIA perdia as duas linhas entre definições e deixava de bater com o `ruff format`. Corrigido (a compactação só vale fora dos blocos). Passo inserido depois de publicado: `## Passo 12b` é aceito (sufixo de letra; `--passos 12b`), sem renumerar âncoras e links.
 - Dependência nova no meio do GUIA (`go get`, `uv add`): o `reproduzir` não roda a ferramenta. Mostre o comando e o trecho do `go.mod`/`pyproject` ao leitor, e aplique `go.mod`/`go.sum` (ou `uv.lock`) com `@@edit` **ocultos**, gerados do diff entre as snapshots.
 - Solução apagada e o GUIA precisa de mais um passo: o GUIA publicado + o esqueleto reconstroem as snapshots (blocos inteiros por caminho e os `diff` "(o que muda)" aplicados em ordem). Rode `ruff format` nas snapshots Python se o GUIA antigo perdeu linhas em branco, confira `gerar` contra o GUIA publicado (ignorando linhas em branco) e só então altere.
+- `guia.py`: o rótulo de raiz é **uma letra só** (`@@BT …@@` não é marcador). Num lab com dois lados, uma raiz só (`--raiz R=`) com caminhos completos (`@@R backend/src/… @p3@@`) resolve, e o rótulo do bloco já sai com o caminho a partir de `03_projeto_pratico/`, como o `PROMPT_BACKEND` pede.
 
 ## Backend (qualquer stack)
 
@@ -183,6 +193,9 @@
 - Relógio do emulador × do host podem divergir (snapshot restaurado volta no tempo): em temas com tempo (TOTP, expiração), compare `adb shell date` com `date` antes de culpar o código.
 - Núcleo Kotlin/JVM compartilhado pelo servidor e pelo app (geohash, distâncias): `includeBuild("../geo-core")` no `settings.gradle.kts` dos dois lados e `implementation("dev.handson.geolab:geo-core")`. Funcionou com AGP 9.5 e Ktor 3.6 sem ajuste, e evita a divergência clássica (a caixa com 111.320 m/° de um lado, a Haversine com 6.371 km do outro).
 - Fixtures do contrato lidas pelos testes dos dois lados: passe o diretório por `systemProperty("contrato.dir", rootDir.resolve("../contrato").absolutePath)` (no Android, em `testOptions.unitTests.all { … }`) e leia com um helper `Contract` em cada lado. O app testa o repositório com o MockWebServer respondendo o **conteúdo** da fixture que o servidor produz.
+- **`android.database.SQLException` sem mensagem nos testes da JVM:** a classe vem do stub do `android.jar` (com `isReturnDefaultValues`), e o texto do SQLite se perde (ex.: `unterminated string` de um `MATCH` com `"` sozinho, que só aparece no `sqlite3` do computador ou no aparelho). Teste o tipo da exceção, não a mensagem.
+- **`@Fts5(contentEntity = …)` do Room 3 gera gatilhos em qualquer UPDATE** da tabela de conteúdo: cada mudança de status reindexa o texto. 1.000 updates de status escreveram 5.086 linhas com os gatilhos gerados × 1.000 com `AFTER UPDATE OF body`. Para controlar os gatilhos, crie a tabela FTS5 e os gatilhos em SQL (callback `onCreate` + migração com `rebuild`), sem a entidade `@Fts5`.
+- **WorkManager com backoff próprio na fila:** um Worker que devolve `Result.retry()` quando ainda há itens prontos entrega o controle ao backoff do WorkManager (dezenas de segundos para cima). No lab do WhatsApp, a Outbox ficou parada 2 minutos com 403 itens. Se há item pronto, drene de novo; se não, agende um trabalho novo para a hora do próximo e devolva `success()`. Recibos numa fila separada dos envios: na mesma fila FIFO, uma enxurrada de recibos fica na frente da mensagem que o usuário digita. Só o teste ponta a ponta no emulador achou os dois.
 
 ## Backend JVM (Spring Boot 4, Kotlin, Docker com limites)
 
