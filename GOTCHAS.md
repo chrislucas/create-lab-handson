@@ -55,6 +55,7 @@
 
 - **Robolectric 4.18 com toolchain JDK 17** → o SDK 36 exige Java 21. Crie `app/src/test/resources/robolectric.properties` com `sdk=35`.
 - Precisa de `testOptions.unitTests.isIncludeAndroidResources = true`.
+- **Não há Android Keystore de verdade.** Esconda a chave atrás de uma interface e use uma em memória nos testes. Cuidado: o `AndroidKeysetManager` do Tink não falha sem Keystore; ele grava a chave **em claro** e os testes passam.
 
 ## Testes de UI do Compose na JVM (Robolectric)
 
@@ -83,6 +84,9 @@
 - **Teste que trava sem saída**: `jps -l` lista os `GradleWorkerMain`; `jstack <pid> | grep <seu.pacote>` mostra a linha parada. Rode suítes novas com um vigia (`( sleep 300; pkill -f GradleWorkerMain -n ) &`) em vez de esperar o timeout da ferramenta.
 - **Pixel em vértice de forma genérica sai antisserrilhado** (losango: `0.12, 0.42, 0.76` em vez de `0.08, 0.40, 0.75`). Amostre ~1,5 px para dentro das arestas, não no vértice.
 - **Konsist 0.18.1 num teste JVM do módulo `app`**: `Konsist.scopeFromProduction()` acha a raiz sozinho; use `assertTrue(strict = true)` (lista vazia falha: escopo errado não passa em silêncio). A falha lista `Class X file:///…/X.kt:linha`. Rode cada regra também contra um pacote de anti-padrões e exija que ela pegue o caso.
+- **Provar que um texto não vai para o estado salvo:** `StateRestorationTester` só mostra que o valor volta. Para ver o que sai do processo, chame `onSaveInstanceState` da activity, serialize o `Bundle` num `Parcel` e procure o texto nos bytes em **UTF-8**; procurar só em UTF-16 dá um falso "não vazou".
+- **Testar `WhileSubscribed`:** sem avançar o relógio além do tempo de parada (`advanceTimeBy(10_000)`), a fonte continua ativa e o teste passa com ou sem `replayExpirationMillis`.
+- **Konsist: a falha de uma regra é `KoAssertionFailedException`, que não é `AssertionError`**, e a de lista vazia com `strict` é `KoPreconditionFailedException`. No teste do contraexemplo, capture a exceção e confira `was violated` na mensagem. Arquivos não têm `hasNoImport`: use `assertFalse { it.hasImport { … } }`.
 
 ## Emulador e `adb`
 
@@ -114,6 +118,19 @@
 - **Esquema do banco do app sem copiar o arquivo:** `adb shell run-as <pkg> sqlite3 databases/x.db "\"PRAGMA user_version; SELECT type, name FROM sqlite_master;\""`. As aspas escapadas fazem o `adb shell` passar a consulta como um argumento só. O `sqlite3` é o do sistema (3.44.3 no API 36, sem FTS5): lê o esquema de uma tabela FTS5, mas não a consulta.
 - Notificações do app pelo terminal: `adb shell dumpsys notification --noredact | grep android.text=` (o texto vem como `android.text=String (…)`). Permissão do Android 13+ sem tocar na tela: `adb shell pm grant <pkg> android.permission.POST_NOTIFICATIONS`.
 - `lsof -ti tcp:8080` com o emulador ligado lista também o `netsimd` do emulador, que está conectado ao servidor. Para saber quem **escuta** na porta: `lsof -ti tcp:8080 -sTCP:LISTEN`.
+- **`adb shell input text` longo é assíncrono:** a tela recebe o texto aos poucos, e um toque logo depois grava o valor cortado. Espere alguns segundos e confira o campo com `uiautomator dump` antes de confirmar.
+- **Procurar um segredo no heap:** `am dumpheap -g <pkg> /data/local/tmp/h.hprof` (o `-g` força a coleta), `adb pull` e `grep -oa`. Meça sempre o caso em que o segredo **deve** aparecer: zero nos dois estados quer dizer roteiro errado.
+- **Simular backup e restauração do sistema sem nuvem:** `bmgr enable true`, `bmgr transport com.android.localtransport/.LocalTransport`, `bmgr backupnow <pkg>`, `adb uninstall`, `adb install`: a restauração é automática. Anote antes `bmgr enabled` e `bmgr list transports` para devolver como estava.
+- **Falha do Keystore com DataStore depende da contagem:** 1 operação falha e o DataStore relê; 2 falham e o `ReplaceFileCorruptionHandler` grava o vazio; 3 falham e a gravação do vazio também falha. Um falso que falha "sempre" não mostra a perda de dados.
+- **PIN no emulador:** `adb shell locksettings set-pin 1234` e, no fim, `locksettings clear --old 1234`. Anote antes `locksettings get-disabled`.
+
+**Câmera e leitor de QR code**
+- **Mostrar uma imagem à câmera do emulador:** `-camera-back imagefile:/caminho/x.png`. O arquivo é relido a cada abertura da câmera: troque-o sem reiniciar. Só aparece um pedaço da imagem, com o centro deslocado (no Pixel Tablet em paisagem, um QR de 300 px num PNG de 1280×960 ficou inteiro em x=205, y=330). Antes de culpar o leitor, grave o quadro num arquivo e olhe.
+- **`screencap` sai preto com `FLAG_SECURE`.** Para ver a tela mesmo assim: `adb emu screenrecord screenshot <pasta>`, que captura pelo lado do computador.
+- **A câmera demora de 1 a 1,5 s para fechar** depois do `unbind`. Repita a consulta ao `dumpsys media.camera` por alguns segundos antes de concluir que ela ficou aberta. O histórico do `dumpsys` também tem linhas `is open`: procure `Device N is closed`.
+- **`uses-feature` da câmera:** pedir `CAMERA` exige `android.hardware.camera`. Declarar `android.hardware.camera.any` como opcional **não** desfaz isso. Confira com `aapt2 dump badging app.apk | grep feature`; o `PackageManager` do Robolectric não mostra a exigência implícita.
+- **`ImageProxy` falsa (CameraX 1.7):** a interface é Java, mas herda de interfaces Kotlin. `width`, `height`, `format`, `cropRect`, `rowStride` e `buffer` são propriedades; `getPlanes()`, `getImageInfo()`, `getImage()` e `setCropRect()` são funções.
+- **ML Kit põe `INTERNET` no manifesto do app.** Um teste com `getPackageInfo(GET_PERMISSIONS)` no Robolectric lê o manifesto mesclado e pega isso.
 
 ## Rust / JNI no app
 
