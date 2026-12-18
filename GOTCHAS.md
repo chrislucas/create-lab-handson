@@ -17,6 +17,7 @@
 - **Kotlin 2.5 não tem mais `featureFlags` StrongSkipping/IntrinsicRemember** (só `OptimizeNonSkippingGroups` e `PausableComposition`): strong skipping não se desliga.
 - **Nome de teste entre crases não aceita `;`** (nem `.`, `/`, `:`, `<`, `>`, `[`, `]` na JVM): `Name contains illegal characters`. Use ` - ` para separar as partes do nome.
 - **Room 3 (`androidx.room3`) com KSP:** o `build.gradle.kts` da raiz criado pelo `novo_projeto.sh` não declara o KSP; acrescente `alias(libs.plugins.ksp) apply false` ao lado dos outros plugins. Nos testes da JVM, o `BundledSQLiteDriver` precisa de `testImplementation("androidx.sqlite:sqlite-bundled-jvm")`, que traz o SQLite nativo do computador. Com isso o Room roda de verdade no `testDebugUnitTest`, com o mesmo SQLite do aparelho, FTS5 incluído (lab `system_design/whatsapp`).
+- **Copiar um projeto Android com `.gradle/` para outra pasta (scratchpad, cópia de solução) dá `BUILD SUCCESSFUL` com 0 testes:** o *configuration cache* copiado aponta para a pasta original. Copie sempre sem `.gradle`, `build`, `app/build` e `.kotlin` (`rsync -a --exclude /.gradle --exclude /build --exclude /app/build --exclude /.kotlin`), e desconfie de "exit 0, 0 testes".
 
 ## Coroutines e Flow
 
@@ -42,6 +43,7 @@
 - Classes `enum` não têm campo `$stable` (`NoSuchFieldException` na reflexão): são estáveis por definição.
 - **Lista de chat com `LazyColumn(reverseLayout = true)`:** `Arrangement.spacedBy(4.dp)` **sem alinhamento** cola as poucas bolhas no **topo** da tela; use `spacedBy(4.dp, Alignment.Bottom)`. E a lista mantém a posição pela `key` do primeiro item visível: a mensagem nova entra no índice 0, **abaixo** da tela (com o teclado aberto, ela some). Role de propósito com um `LaunchedEffect(idDaMaisNova)`: sempre, se a mensagem é minha; se é de outro, só quando o usuário estava no fim. Uma página grande que chega de uma vez tira o índice visível do fim, por isso o botão "↓" (lab `system_design/whatsapp`, 🔬 no emulador).
 - **`PagingSource` por cursor (keyset): `getRefreshKey` ingênuo.** Recarregar "da âncora para trás" deixa as mais novas fora da janela, e a lista pula para a mais antiga a cada mensagem nova. Devolver `null` volta ao topo, e quem lia o histórico perde a posição. Recarregue a partir de **meia página antes** da âncora; perto do fim, das mais novas.
+- **Lista vazia esconde a instabilidade de `List` numa demonstração de recomposição:** `emptyList().sortedBy { }` devolve a mesma instância vazia, então "ordenar na composição" não recompõe o filho e o contador fica em 1 (no Drilling Lab, 1 no emulador × 11 com duas ordens). Comece telas e testes de recomposição com dados parecidos com os reais, e mantenha um teste do caso vazio para documentar a armadilha.
 
 ## Koin
 
@@ -87,6 +89,7 @@
 - **Provar que um texto não vai para o estado salvo:** `StateRestorationTester` só mostra que o valor volta. Para ver o que sai do processo, chame `onSaveInstanceState` da activity, serialize o `Bundle` num `Parcel` e procure o texto nos bytes em **UTF-8**; procurar só em UTF-16 dá um falso "não vazou".
 - **Testar `WhileSubscribed`:** sem avançar o relógio além do tempo de parada (`advanceTimeBy(10_000)`), a fonte continua ativa e o teste passa com ou sem `replayExpirationMillis`.
 - **Konsist: a falha de uma regra é `KoAssertionFailedException`, que não é `AssertionError`**, e a de lista vazia com `strict` é `KoPreconditionFailedException`. No teste do contraexemplo, capture a exceção e confira `was violated` na mensagem. Arquivos não têm `hasNoImport`: use `assertFalse { it.hasImport { … } }`.
+- **`captureToImage()` com `createAndroidComposeRule<Activity>()` e `graphicsMode=NATIVE` estoura em `ComposeTimeoutException: Condition still not satisfied after 2000 ms` (`WindowCapture.forceRedraw`).** Para uma imagem de conferência, desenhe a `decorView` num `Canvas`: `Bitmap.createBitmap(v.width, v.height, ARGB_8888)` + `v.draw(Canvas(b))` dentro de `runOnUiThread`.
 
 ## Emulador e `adb`
 
@@ -131,6 +134,8 @@
 - **`uses-feature` da câmera:** pedir `CAMERA` exige `android.hardware.camera`. Declarar `android.hardware.camera.any` como opcional **não** desfaz isso. Confira com `aapt2 dump badging app.apk | grep feature`; o `PackageManager` do Robolectric não mostra a exigência implícita.
 - **`ImageProxy` falsa (CameraX 1.7):** a interface é Java, mas herda de interfaces Kotlin. `width`, `height`, `format`, `cropRect`, `rowStride` e `buffer` são propriedades; `getPlanes()`, `getImageInfo()`, `getImage()` e `setCropRect()` são funções.
 - **ML Kit põe `INTERNET` no manifesto do app.** Um teste com `getPackageInfo(GET_PERMISSIONS)` no Robolectric lê o manifesto mesclado e pega isso.
+- **O teclado do emulador cobre o botão e o `input tap` cai nele em silêncio:** depois de digitar num campo, o "Comprar" ficou sob o IME e o toque digitou uma letra (a medição parecia "a compra sumiu"). Esconda com `input keyevent 4` **só** depois de confirmar o teclado aberto (`dumpsys input_method | grep mInputShown=true`): sem teclado, o mesmo BACK sai da tela. Leia as coordenadas de novo depois.
+- **Dois toques em menos de 300 ms pelo `adb`:** dois `input tap` na mesma `adb shell 'input tap …; input tap …'` saem com ~45 ms de intervalo; em comandos `adb` separados, 150 a 300 ms. Para reproduzir debounce ou toque duplo, use a mesma chamada.
 
 ## Rust / JNI no app
 
