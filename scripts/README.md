@@ -7,7 +7,7 @@ Sete scripts, um para cada momento da criação e do uso de um lab:
 | [`novo_lab.py`](#novo_labpy) | **início** (você roda) | recebe descrição, fontes e destino; faz o inventário das fontes, monta o pedido e abre o Claude Code com ele |
 | [`novo_projeto.sh`](#novo_projetosh) | fases 3 e 4 (Android) | copia `esqueleto/` para um destino e renomeia pacote, app, tema e rótulo |
 | [`novo_backend.sh`](#novo_backendsh) | fases 3 e 4 (backend) | copia `esqueleto_backend/<stack>/` para um destino e renomeia o módulo |
-| [`novo_software.sh`](#novo_softwaresh) | fases 3 e 4 (software) | copia `esqueleto_software/<linguagem>/` (Go, Java, Kotlin, Rust, KMP, CMP), renomeia pacote/módulo/crate/app e põe o `juiz.py` em `problemas/` |
+| [`novo_software.sh`](#novo_softwaresh) | fases 3 e 4 (software) | copia `esqueleto_software/<linguagem>/` (C, Go, Java, Kotlin, Rust, KMP, CMP), renomeia pacote/módulo/crate/app e põe o `juiz.py` em `problemas/` |
 | [`juiz.py`](#juizpy) | fase 3 (assistente) e depois (você) | juiz local de problemas de juízes online: compila, roda os casos com limite de tempo (AC/WA/TLE/RE) e faz teste de estresse contra um oráculo |
 | [`limpar.py`](#limparpy) | **depois** de criar ou estudar um lab (você roda) | analisa o que pode ser limpo (disco e memória), mostra tamanho e risco de cada item e limpa só o que você escolher |
 | [`guia.py`](#guiapy) | fase 5 | `gerar`: monta o `GUIA.md` a partir de um modelo e da solução; `reproduzir`: aplica os passos do GUIA sobre o esqueleto e compila/testa a cada passo |
@@ -277,7 +277,7 @@ novo_software.sh <destino> <linguagem> <nome> ["Nome exibido"]
 | 3+, `nome` inválido | qualquer | qualquer | `nome deve ser minúsculo, sem pontos nem hífens` | `1` |
 | 3+ válidos | sem pasta (ex.: `python`) | qualquer | lista as disponíveis e aponta `software/LINGUAGENS.md` | `1` |
 | 3+ válidos | existente | existe e tem arquivos | `nada foi feito` | `1` |
-| 3+ válidos | `go`, `java`, `kotlin`, `rust` | não existe ou vazio | copia e renomeia; imprime o comando de validação | `0` |
+| 3+ válidos | `c`, `go`, `java`, `kotlin`, `rust` | não existe ou vazio | copia e renomeia; imprime o comando de validação | `0` |
 | 3+ válidos | `kmp`, `cmp` | não existe ou vazio | copia, renomeia e escreve `local.properties` com o SDK (`$ANDROID_HOME`, `$ANDROID_SDK_ROOT`, `~/Library/Android/sdk` ou `~/Android/Sdk`, o primeiro com `platforms/`); sem SDK, avisa | `0` |
 | 3+ válidos | outra pasta que você criou | não existe ou vazio | só copia | `0` |
 | mais de 4 | | | os excedentes são ignorados | como a linha de 4 |
@@ -331,6 +331,7 @@ problemas/2-cses-1624-chessboard-and-queens/
 | `Main.java` | `javac -d .juiz` | `java -Xss256m -cp .juiz Main` |
 | `main.go` | `go build -o .juiz/sol` | o binário |
 | `main.rs` | `rustc -O --edition 2021` | o binário |
+| `main.c` | `cc -O2 -std=c17 … -lm` | o binário |
 
 Recompila só quando a fonte é mais nova que o binário. Erro de compilação: mostra a mensagem e sai com `1`.
 

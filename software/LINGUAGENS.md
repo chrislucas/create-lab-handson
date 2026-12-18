@@ -12,6 +12,7 @@ Ordem de evidências: `Linguagem:`/`AJUSTES` → descrição → projeto no dest
 | Sinal | Linguagem |
 |---|---|
 | `go.mod`, `*.go` | Go |
+| `*.c`, `*.h`, `CMakeLists.txt` sem C++ | C |
 | `Cargo.toml`, `*.rs` | Rust |
 | `org.jetbrains.kotlin.multiplatform` (ou `kotlin("multiplatform")`) com `org.jetbrains.compose` | CMP |
 | `org.jetbrains.kotlin.multiplatform` sem Compose | KMP |
@@ -29,13 +30,13 @@ Quando a escolha é livre, o que cada uma ensina de diferente num lab de algorit
 | CMP | o KMP com uma tela Compose comum: ver o algoritmo andar (tabuleiro, matriz, grafo), jogos e apps de estudo nas quatro plataformas | regra fora da tela (no `:core` e no ViewModel); o trabalho pesado sai da thread principal, e na Web só existe uma thread |
 | Rust | memória explícita, estruturas ligadas com **índices** em vez de ponteiros (`Vec<usize>`), `--release` × debug | listas ligadas com `Rc<RefCell<…>>` são lentas e verbosas: use arena/índices (é o próprio desenho do DLX do Knuth) |
 
-## 2. O que é igual nas quatro
+## 2. O que é igual em todas
 
 - **CLI `lab`**: `lab` lista; `lab <experimento> [--seed N] [--trace] [--trace-limit N] [--no-counters] [-- args]`. Saídas `0` ok, `1` falha, `2` uso, `3` pendente.
 - **Instrumentos**: `Counters`, `Tracer`, `Rng` (SplitMix64, mesmos vetores de teste), `Bench`/`measure`, `forAll`, placeholder do passo.
 - **Experimento pronto `instrumentos`**: ordena uma permutação por inserção e mostra contadores, *trace* e *benchmark*. Com `--seed 42` e `1000` como argumento, as quatro contam `comparisons 252248`: prova de que o gerador é o mesmo.
 - **`Makefile`** com `list`, `run EXP=… ARGS="…"`, `test`, `lint`, `bench`: o README e o GUIA usam esses nomes.
-- Pacote/módulo base renomeado pelo `novo_software.sh`: `dev.handson.<algolab>` (JVM, KMP e CMP), `handson/<algolab>` (Go), crate `<algolab>` (Rust).
+- Pacote/módulo base renomeado pelo `novo_software.sh`: `dev.handson.<algolab>` (JVM, KMP e CMP), `handson/<algolab>` (Go), crate `<algolab>` (Rust). Em C só muda o título.
 - **KMP e CMP** repetem tudo isso: o `:core` é o mesmo código dos instrumentos e da CLI, só que em `commonMain`. Os testes de `commonTest` rodam em cada alvo, e o `instrumentos 1000 --seed 42` conta `252248` também em Android, iOS e Wasm.
 
 - **`problemas/juiz.py`** e o alvo `make juiz P=problemas/<pasta>`: juiz local para as soluções de `04_problemas.md` ([§8](#8-versão-de-competição-formato-de-juiz)).
@@ -197,11 +198,40 @@ O `kmp` mais uma interface Compose comum e as cascas de cada plataforma.
 
 Idiomas: estruturas ligadas como **arena de índices** (`Vec<Node>` com `usize`), não `Rc<RefCell<…>>`; `&mut Counters`/`&mut Tracer` por parâmetro; o `Tracer::event` recebe closure (desligado, não formata). Novos módulos exigem `pub mod x;` em `lib.rs`: no GUIA, isso é um `<!-- @@edit src/lib.rs | … @@ -->`.
 
+### 6.1 C
+
+| Item | Escolha |
+|---|---|
+| Validado no kit | C17; Apple clang 21 (macOS, arm64); gcc 14.2 e clang 19.1 no contêiner Debian trixie |
+| Criar | `KIT/scripts/novo_software.sh <destino> c <algolab> "<Algo Lab>"` |
+| Build | `Makefile` único: acha todo `.c` de `src/` e `tests/`, compila em paralelo, `build/<variante>` por configuração. O que for só do lab vai em `lab.mk` (opcional, incluído se existir) |
+| Testes | `tests/testing.h`: `TEST(nome) { … }` se registra sozinho; `ASSERT`, `ASSERT_INT`, `ASSERT_STR`, `ASSERT_CONTAINS`, `SKIP`. **Um processo por teste**, com limite de tempo: segfault e deadlock viram `--- FAIL` com o motivo. `make test T=<trecho>` |
+| Propriedade | `check_for_all(seed, n, prop, stdout)`; `prop` sorteia, confere e descreve o caso |
+| Benchmark | `bench_measure` na CLI, sempre com `make bench` (`-O2`) |
+| Lint | `-Wall -Wextra -Wpedantic -Wshadow -Werror` + `clang --analyze`; `make fmt` (clang-format) |
+| Sanitizers | `make asan` (ASan + UBSan) · `make tsan`. O LeakSanitizer só existe no Linux: `make linux CMD="make -s asan"` |
+| Linux | `make linux CMD="…"`: o projeto entra por `tar` num contêiner descartável (funciona fora da `$HOME`) com gcc, clang, gdb, valgrind, strace, ltrace, binutils, cmake, ninja e CMocka. `make linux-shell` para explorar |
+| Placeholder | `return lab_pending(env, N);` |
+| `guia.py` | `--raiz R=` · `--cmd 'rm -rf build && make -s lint test'` · `--contar go` (a saída imita a do `go test -v`) |
+
+```
+03_projeto_pratico/
+├── Makefile · .clang-format · docker/Dockerfile   ✅
+├── lab.mk                                          (opcional) alvos e variáveis do lab
+├── tests/  testing.h · testing.c · test_*.c        ✅ framework + fumaça; um test_<tema>.c por passo
+└── src/
+    ├── main.c · lab/ · instrument/                 ✅
+    ├── experiments/                                ✅ registro + exp_<nome>.c (um arquivo por experimento)
+    └── <nucleo>/                                   passo 1…
+```
+
+Idiomas: prefixo por módulo (`vec_push`), `const T *` no que só lê, quem aloca documenta quem libera, `_Static_assert` para o que é contrato. Código com defeito que não passa no `-Werror` fica em `exemplos/`, fora do build.
+
 ---
 
 ## 7. Outras linguagens (sem esqueleto)
 
-C, C++, Python, TypeScript, Zig, Haskell…: monte o projeto pela mesma forma (CLI `lab` com as mesmas opções e códigos de saída, os cinco instrumentos com o SplitMix64 e os mesmos vetores de teste, `Makefile` com os mesmos alvos), usando o *build*, o *framework* de teste e o *linter* padrão da linguagem. Valide como os outros (build + testes + lint verdes, `instrumentos` com `comparisons 252248` para `--seed 42 1000`). Se ficar bom, copie-o (sem o assunto) para `KIT/esqueleto_software/<linguagem>/`, acrescente o caso em `scripts/novo_software.sh` e uma seção aqui.
+C++, Python, TypeScript, Zig, Haskell…: monte o projeto pela mesma forma (CLI `lab` com as mesmas opções e códigos de saída, os cinco instrumentos com o SplitMix64 e os mesmos vetores de teste, `Makefile` com os mesmos alvos), usando o *build*, o *framework* de teste e o *linter* padrão da linguagem. Valide como os outros (build + testes + lint verdes, `instrumentos` com `comparisons 252248` para `--seed 42 1000`). Se ficar bom, copie-o (sem o assunto) para `KIT/esqueleto_software/<linguagem>/`, acrescente o caso em `scripts/novo_software.sh` e uma seção aqui.
 
 ---
 
@@ -214,6 +244,7 @@ Um arquivo, com o nome que o `juiz.py` procura e que os juízes aceitam. **Confi
 | Kotlin (também em labs `kmp`/`cmp`) | `Main.kt` com `fun main()` | `StreamTokenizer(System.in.bufferedReader())` (números) ou `BufferedReader` + `split` | `StringBuilder` + um `print` | `IntArray`, nada de `List<Int>` no laço; recursão profunda → pilha (o juiz local usa `-Xss256m`; no juiz, rode numa `Thread` com pilha grande) |
 | Java | `Main.java`, `public class Main` (beecrowd exige o nome) | `DataInputStream` próprio ou `StreamTokenizer` | `StringBuilder`/`PrintWriter` com `flush` | `Scanner` é lento para 10⁵+ números; mesmo cuidado de pilha |
 | Go | `main.go`, `package main` | `bufio.NewReaderSize(os.Stdin, 1<<20)` + `fmt.Fscan` (ou leitura manual de bytes para 10⁶+) | `bufio.NewWriter` + `defer Flush()` | numa pasta de `problemas/` do lab, o arquivo entra em `go vet ./...` e `gofmt`: mantenha-o formatado |
+| C | `main.c` | `scanf` basta até ~10⁵ números; acima, `getchar_unlocked` ou `fread` do stdin inteiro | `printf` (tem buffer) | vetores grandes são `static`, não na pilha; o juiz local compila com `cc -O2 -std=c17 -lm` |
 | Rust | `main.rs` com `fn main()` | ler o stdin inteiro (`read_to_string`) + `split_ascii_whitespace` | `BufWriter` sobre `stdout().lock()` | o juiz local compila com `rustc -O --edition 2021` (como Codeforces/AtCoder); sem crates externas |
 
 Comandos do juiz local (de dentro do projeto): `make juiz P=problemas/<pasta>` ou `python3 problemas/juiz.py testar problemas/<pasta> [--tl 1] [--tolerancia 1e-6] [--caso 03]`; estresse: `python3 problemas/juiz.py estresse problemas/<pasta> --gerador '<cmd> {seed}' --oraculo '<cmd>' [--n 500]`. O gerador e o oráculo podem ser experimentos da CLI do lab (ex.: `go run ../../cmd/lab gerar-sudoku -- {seed}`), que já têm o `Rng` e a força bruta.

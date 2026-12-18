@@ -6,7 +6,7 @@ Juiz local para soluções no formato de juiz online (um arquivo, lê stdin, esc
   juiz.py estresse PASTA --gerador 'CMD {seed}' --oraculo 'CMD' [--fonte ARQ] [--n N] [--seed S] [--tl SEG]
 
 PASTA é a pasta do problema:
-  PASTA/Main.kt | Main.java | main.go | main.rs   a solução (ou --fonte)
+  PASTA/Main.kt | Main.java | main.go | main.rs | main.c   a solução (ou --fonte)
   PASTA/testes/NN.in + NN.out                     os casos (.out = resposta esperada)
 
 testar: compila (só se a fonte mudou; o binário fica em PASTA/.juiz/) e roda cada caso com limite de tempo.
@@ -33,7 +33,7 @@ import subprocess
 import sys
 import time
 
-FONTES = ('Main.kt', 'main.kt', 'Main.java', 'main.go', 'main.rs')
+FONTES = ('Main.kt', 'main.kt', 'Main.java', 'main.go', 'main.rs', 'main.c')
 
 
 def erro(msg):
@@ -79,8 +79,12 @@ def compilar(fonte):
         alvo = os.path.join(saida, 'sol')
         cmd_compilar = ['rustc', '-O', '--edition', '2021', '-o', alvo, fonte]
         rodar = [alvo]
+    elif ext == '.c':
+        alvo = os.path.join(saida, 'sol')
+        cmd_compilar = ['cc', '-O2', '-std=c17', '-o', alvo, fonte, '-lm']
+        rodar = [alvo]
     else:
-        erro(f'extensão não suportada: {ext} (use .kt, .java, .go ou .rs)')
+        erro(f'extensão não suportada: {ext} (use .kt, .java, .go, .rs ou .c)')
     if not os.path.exists(alvo) or os.path.getmtime(alvo) < os.path.getmtime(fonte):
         print(f'⚙️  compilando {os.path.basename(fonte)}…', flush=True)
         inicio = time.monotonic()
@@ -227,7 +231,7 @@ def main():
               'estresse': 'compara a solução com um oráculo em N entradas geradas; salva o 1º caso diferente'}
     for nome in ('testar', 'estresse'):
         p = _sub(sub, nome, ajudas[nome])
-        p.add_argument('pasta', help='pasta do problema: a solução (Main.kt, Main.java, main.go ou main.rs) e testes/')
+        p.add_argument('pasta', help='pasta do problema: a solução (Main.kt, Main.java, main.go, main.rs ou main.c) e testes/')
         p.add_argument('--fonte', metavar='ARQ', help='arquivo da solução, se a pasta tiver mais de um')
         p.add_argument('--tl', type=float, default=2.0, metavar='SEG', help='limite de tempo por caso, em segundos (padrão 2)')
         p.add_argument('--tolerancia', type=float, metavar='EPS', help='erro absoluto/relativo aceito em números (ex.: 1e-6)')

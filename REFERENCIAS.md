@@ -63,3 +63,9 @@ Para forma e tom de UI, os labs Android acima continuam valendo.
 | `GUIA.md` | 12–15 passos (0…N + bônus), 2.500–4.000 linhas, 25–45 testes ao final |
 | Esqueleto | compila, 3–6 testes de fumaça dos instrumentos, placeholders apontando o passo |
 | `mobile+backend` | o mesmo, por lado: esqueleto do servidor sobe e responde `501` com o passo; `contrato/openapi.yaml` + fixtures desde o passo 0 |
+
+Referência para **um livro, um lab por capítulo** e para **C**: os 23 labs do *Extreme C* (`algoritmos/c-programming/`, esqueleto `c`). Comece pelo `cap01_recursos_essenciais/`, o piloto que os outros seguiram. Eles exemplificam melhor:
+- **Índice único** (`README.md` da pasta) com trilhas por objetivo de entrevista, contagem de testes e espaço em disco.
+- **Versão ingênua e corrigida no mesmo build**, cada uma com teste, e o código que nem compila com `-Werror` em `exemplos/`.
+- **Sistemas e kernel:** passos só do Linux rodam no contêiner e viram `SKIP` com motivo no macOS; o que não dá para executar (carregar um módulo) é roteiro marcado como tal.
+- **Verificar em vez de sortear:** nos caps. 13 e 14, um explorador percorre todas as intercalações antes de usar threads reais.
