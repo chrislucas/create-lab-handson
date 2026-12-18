@@ -31,7 +31,7 @@ import sys
 KIT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROMPTS = {'auto': 'PROMPT_SOFTWARE.md', 'software': 'PROMPT_SOFTWARE.md',
            'android': 'PROMPT.md', 'backend': 'PROMPT_BACKEND.md'}
-LINGUAGENS = ('go', 'java', 'kotlin', 'rust', 'kmp', 'cmp')
+LINGUAGENS = ('c', 'go', 'java', 'kotlin', 'rust', 'kmp', 'cmp')
 
 DOCUMENTO = {'.pdf', '.txt', '.md', '.markdown', '.rst', '.adoc', '.html', '.htm', '.docx', '.doc', '.odt',
              '.rtf', '.epub', '.tex', '.ipynb', '.pptx', '.xlsx', '.csv', '.json', '.yaml', '.yml'}

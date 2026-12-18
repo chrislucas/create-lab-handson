@@ -277,6 +277,58 @@
 - Livro com saídas impressas (traces, componentes, distâncias): rode o código do próprio livro e compare. No *Algorithms* 4ª ed., ~30 saídas e afirmações não batem (ordem das `Bag`s, 3 caminhos aumentantes em vez de 4, `5 to 3 (0.62)` com caminho que soma 0.61, `isDAG` invertido, bits da trie do Huffman). O lab segue o que o código produz, o teste fixa esse valor e a §8 da teoria registra cada divergência.
 - GUIA grande demais para um arquivo (no Algs Lab, ~19.000 linhas): o `guia.py reproduzir` precisa de **um** modelo cortado em `## Passo N`, então não divida o modelo. Gere o `GUIA.md` inteiro, valide com o `reproduzir`, e só depois divida o arquivo gerado: o índice (convenções, progresso, sumário, passo 0, checklist final) fica em `GUIA.md` e os passos vão para `guia/N_parte.md`. Reescreva os links (`../` ganha um nível; os passos de outra parte ganham o arquivo) fora dos blocos de código e confira que o texto de cada passo ficou idêntico. Os checkboxes de progresso ficam num lugar só, o índice.
 
+## Labs em C (macOS e contêiner Linux)
+
+**Segurança dos labs que criam processos**
+- **`fork` que falha devolve −1, e `kill(-1, SIGKILL)` encerra todos os programas do usuário.** Confira o pid antes de qualquer `kill` (`ASSERT(pid > 0)` no teste; sair, no experimento) e nunca guarde o −1 numa estrutura. Achado em 3 labs do *Extreme C* na revisão, com todos os testes verdes: procure com `grep -rn 'kill('`.
+- Recursão ou espera sem fim num processo neto sobrevive ao limite de tempo do teste. Ponha `alarm(3)` no filho.
+- Asserção que falha dentro de um processo criado por `fork` imprime o erro, mas não reprova o teste: devolva o resultado pelo código de saída e confira no pai.
+- Nomes de shm e semáforo: com `getpid()`, e apagados antes do primeiro `ASSERT`. O macOS não permite listá-los, e o que sobra fica até o reinício. `sem_open` com `O_CREAT|O_EXCL` sem `sem_unlink` falha na segunda execução.
+
+**Build**
+- O `make` 3.81 do macOS compara datas com 1 s de resolução: em passos rápidos, `rm -rf build` antes de cada um (`--cmd 'rm -rf build && make -s lint test'` no `guia.py`); em teste, escolha as datas com `utimes`.
+- `make` chamado dentro de um teste herda `MAKEFLAGS` e `MAKELEVEL`: use `MAKEFLAGS= make …` ou `unsetenv`. O `make -j` também deixa descritores abertos: não suponha que o primeiro `pipe()` devolve 3 e 4.
+- `make linux CMD='…'`: escreva `$$` para um `$`, e não use aspas simples dentro. Roteiro longo vai num alvo do `lab.mk`.
+- O colima só monta a `$HOME`: projeto em outra pasta entra no contêiner por `tar` (é o que o `make linux` faz).
+- `foo.c` e `foo.cpp` na mesma pasta geram o mesmo `foo.o`. No `lab.mk`, gere `foo.cpp.o`.
+- Imagem extra de um lab: no `lab.mk`, `override IMAGE := handson-c-capNN:1`, com um pré-requisito em `linux-image` que constrói a base antes.
+- Mudar opções no `lab.mk` não recompila os `.o`: `make clean`.
+- gcc `-O2` (`make bench` no Linux) dá avisos que o `-O1` não dá, e o `-Werror` quebra só o bench: rode cada experimento uma vez assim.
+- `strncpy` com tamanho constante não compila no gcc (`-Wstringop-truncation`) e passa no clang.
+- gcc 14 com `-std=c23` define `__STDC_VERSION__` = 202000L: teste com `> 201710L`.
+- `__GLIBC__` só existe depois de incluir um cabeçalho da libc. Sem ele, o `#ifdef` dá falso e os testes viram `SKIP` em silêncio.
+- macOS: `DYLD_LIBRARY_PATH` some ao passar por `/bin/sh`. Defina-a na própria linha do comando.
+- macOS × Linux na ligação: o clang da Apple usa `-fcommon` e aceita `int x` repetido; `cc -shared` no macOS recusa símbolo indefinido (`-Wl,-undefined,dynamic_lookup`), e no Linux só com `-Wl,-z,defs`.
+
+**Sanitizers**
+- O clang da Apple não tem LeakSanitizer: vazamento só aparece com `make linux CMD="make -s asan"`.
+- `stack-use-after-return` no macOS: `ASAN_OPTIONS=detect_stack_use_after_return=1` e `-O0` (com `-O1` a função some por *inlining*). Sob ASan, `&local` pode cair numa pilha falsa: use `__builtin_frame_address(0)` para saber em que pilha se está.
+- TSan do gcc no contêiner: `unexpected memory mapping` em parte das execuções. O alvo `tsan` do esqueleto já usa `setarch -R`.
+- TSan do macOS não acusa inversão da ordem de travas; o do gcc acusa. Lab com mais de um mutex precisa do Linux. Nenhum dos dois vê corrida entre **processos**.
+- TSan + `pthread_exit` em `main` trava para sempre: `SKIP` sob TSan.
+- `strace` + ASan: `ASAN_OPTIONS=detect_leaks=0`. seccomp + ASan: libere `SYS_sigaltstack`.
+- `open_memstream` sem `free` em teste só falha no LeakSanitizer do Linux.
+
+**Testes e medições**
+- Teste que exige que uma corrida real **apareça** falha no contêiner de 2 CPUs. Teste o conjunto de resultados permitidos, e deixe a frequência para o experimento.
+- gcc compila `acquire` como `ldar` em arm64, mais forte que o `ldapr` do clang da Apple: bug de ordem de memória pode aparecer só no macOS.
+- Propriedade cujo oráculo usa a mesma função do código testado não vê o erro comum aos dois (padding no fim da struct, 2000 casos verdes). Some um caso conferido contra o compilador ou à mão.
+- `while` × `if` em volta de `cond_wait`: o estresse não pega. Um `broadcast` repetido sem mudar o estado pega sempre.
+- `kill -9` ao acaso quase nunca cai na região crítica: injete o ponto de falha.
+- Um `fork` com texto pendente no stdio duplica a saída: `fflush(NULL)` antes.
+- O otimizador apaga `malloc`/`free` sem uso e `memset` que ninguém lê: em experimento, passe por `volatile`.
+- `ulimit -s` dentro do `make` 3.81 do macOS é 64 MiB, e no terminal, 8 MiB.
+
+**Diferenças entre macOS e Linux**
+- macOS não tem `sem_init`, `pthread_barrier_t`, mutex robusto, `mq_*` nem `pthread_condattr_setclock`; `ftruncate` numa região de `shm_open` só funciona uma vez.
+- macOS: o socket do `accept` herda `O_NONBLOCK`; no Linux, não. `connect` numa porta com `bind` e sem `listen` espera ~7 s: para testar "ninguém atende", feche o socket antes.
+- macOS: `ar crs` descarta em silêncio membros que não são Mach-O (`ar cqS`).
+- `mbrtowc` da glibc aceita valores acima de U+10FFFF: não serve de oráculo de UTF-8 nesse canto.
+
+**Muitos labs de uma vez (agentes em paralelo)**
+- Cada agente com a sua pasta de temporários. Dois usaram `/tmp/x`, e um apagou o do outro.
+- Entregue a todos o mesmo piloto completo, as mesmas ferramentas de validação e a lista de fronteiras entre capítulos. Revalide por fora: o relatório de um agente dizia que não havia NDK na máquina, e o NDK desmentiu uma frase da teoria.
+
 ## Backend Go com frameworks, Redis, Postgres e carga (colima)
 
 - **go-redis v9: o prazo do `context` não chega ao socket por padrão.** Um Redis que aceita a conexão e não responde segura a chamada até o `ReadTimeout` (1,003 s no Encurtador Lab, com `context.WithTimeout(50ms)`). → `redis.Options{ContextTimeoutEnabled: true}` (69 ms). Teste com um servidor TCP que aceita e não responde, não com o Redis parado (aí a conexão falha rápido e esconde o problema).

@@ -7,7 +7,7 @@ Algoritmos, estruturas de dados, sistemas (concorrência, memória, armazenament
 **Com o script** (recomendado): ele confere os caminhos, faz o inventário das fontes e abre o Claude Code no destino com o pedido pronto.
 
 ```bash
-create-lab-handson/scripts/novo_lab.py <descricao> <fontes> <destino> [--linguagem go|java|kotlin|rust|kmp|cmp]
+create-lab-handson/scripts/novo_lab.py <descricao> <fontes> <destino> [--linguagem c|go|java|kotlin|rust|kmp|cmp]
 ```
 
 - `<descricao>`: arquivo com o que você quer estudar e construir (modelo: [`modelos/DESCRICAO.md`](modelos/DESCRICAO.md)).
@@ -23,7 +23,7 @@ Siga <caminho do kit>/PROMPT_SOFTWARE.md.
 Descrição: <arquivo>
 Fontes: <pasta ou arquivo>
 Destino: <pasta>
-Linguagem: <go|java|kotlin|rust|kmp|cmp>  (opcional)
+Linguagem: <c|go|java|kotlin|rust|kmp|cmp>  (opcional)
 Ajustes: …                                (opcional, §7)
 ```
 
@@ -100,7 +100,7 @@ Pare na **primeira** evidência que decidir e registre qual foi:
 
 **Kotlin Multiplatform.** `kmp` e `cmp` são Kotlin em `commonMain`, rodando e testados em JVM, Android, iOS e Wasm. Escolha `kmp` quando a descrição pedir o algoritmo em várias plataformas, ou o mesmo resultado em todas. Escolha `cmp` quando, além disso, pedir uma interface: ver o algoritmo (tabuleiro, matriz, grafo), um jogo ou um app de estudo. Um pedido de "app" sem dizer "só Android" também é `cmp`. Algoritmo sem plataforma nem tela continua no padrão, Kotlin (JVM).
 
-Com esqueleto pronto: **Go, Java, Kotlin, Rust, KMP, CMP** ([`software/LINGUAGENS.md`](software/LINGUAGENS.md)). Outra linguagem: siga o roteiro "outras linguagens" de lá. Se `LINGUAGEM` for diferente da linguagem do `PROJETO`, **pergunte** antes: usar o projeto (e a linguagem dele) ou criar `DESTINO/03_projeto_pratico/` na linguagem pedida.
+Com esqueleto pronto: **C, Go, Java, Kotlin, Rust, KMP, CMP** ([`software/LINGUAGENS.md`](software/LINGUAGENS.md)). Outra linguagem: siga o roteiro "outras linguagens" de lá. Se `LINGUAGEM` for diferente da linguagem do `PROJETO`, **pergunte** antes: usar o projeto (e a linguagem dele) ou criar `DESTINO/03_projeto_pratico/` na linguagem pedida.
 
 Versões: a estável mais recente, conferida na fonte oficial no dia (anote a data). Se `AMBIENTE_LOCAL.md` disser que a máquina tem uma versão recente instalada, prefira-a.
 

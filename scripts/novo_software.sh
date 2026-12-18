@@ -20,6 +20,7 @@ Argumentos (só posicionais; não há outras opções):
                    kotlin  pacote dev.handson.<nome>, Gradle (JVM)
                    rust    crate <nome>, binário lab
                    kmp     Kotlin Multiplatform: o lab em commonMain, testado em JVM, Android, iOS e Wasm
+                   c       C17, Makefile, testes com fork por caso, ASan/TSan e contêiner Linux (make linux)
                    cmp     kmp + tela Compose Multiplatform e apps Android, Desktop, Web e iOS
                  outra: lista as disponíveis e aponta software/LINGUAGENS.md
   nome           minúsculo, sem ponto nem hífen (dlxlab)
@@ -37,7 +38,7 @@ Exemplos:
 
 Saída: 0 criado · 1 argumento faltando ou inválido, opção desconhecida, linguagem sem esqueleto,
 destino com arquivos. -h/--help: 0.
-Valide: make lint test (Go, Rust) · ./gradlew test (Java, Kotlin) · make test e make test-all (KMP, CMP)
+Valide: make lint test (C, Go, Rust) · ./gradlew test (Java, Kotlin) · make test e make test-all (KMP, CMP)
 EOF
 }
 
@@ -121,6 +122,11 @@ case "$LANG_ID" in
       echo "   valide: (cd \"$DEST\" && make test && make list)"
     fi
     echo "   todos os alvos (JVM, Android, iOS, Wasm): make test-all"
+    ;;
+  c)
+    replace -e "s/Lab Kit/$DISPLAY/g"
+    echo "✅ lab C criado em $DEST"
+    echo "   valide: (cd \"$DEST\" && make lint test && make list); no Linux: make linux"
     ;;
   rust)
     replace -e "s/^name = \"labkit\"/name = \"$NAME\"/" -e "s/labkit::/$NAME::/g" \
