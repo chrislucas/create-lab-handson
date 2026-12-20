@@ -7,7 +7,7 @@ ktor/
 ├── Makefile, requests.http          run (DEBUG=1) / test / lint; chamadas prontas
 ├── gradle/libs.versions.toml        catálogo (mesmo estilo do esqueleto Android)
 └── src/main/kotlin/dev/handson/algolab/server/
-    ├── Application.kt               ✅ main (PORT, CLOCK=manual, DEBUG=1) + module: /healthz, rotas, debug
+    ├── Application.kt               ✅ main (HOST, PORT, CLOCK=manual, DEBUG=1) + module: /healthz, rotas, debug
     ├── AppGraph.kt                  ✅ DI manual + rotas do contrato (placeholders 501) → cresce por passo
     ├── platform/Clock.kt            ✅ Clock, SystemClock, ManualClock
     ├── platform/Problem.kt          ✅ RFC 9457: Problem, ProblemException, respondNotImplemented(passo), badRequest
