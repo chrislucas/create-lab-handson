@@ -52,7 +52,7 @@ if [[ -d "$DEST" && -n "$(ls -A "$DEST" 2>/dev/null)" ]]; then
 fi
 
 mkdir -p "$DEST"
-rsync -a --exclude bin --exclude build --exclude .gradle --exclude node_modules --exclude .venv "$SRC/" "$DEST/"
+rsync -a --exclude bin --exclude build --exclude .gradle --exclude node_modules --exclude .venv --exclude .DS_Store "$SRC/" "$DEST/"
 
 case "$STACK" in
   go)

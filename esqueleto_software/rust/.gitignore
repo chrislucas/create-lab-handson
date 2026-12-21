@@ -3,3 +3,4 @@
 flamegraph.svg
 perf.data*
 .juiz/
+.DS_Store
