@@ -5,6 +5,9 @@ plugins {
   alias(libs.plugins.android.kmp.library)
   alias(libs.plugins.compose.multiplatform)
   alias(libs.plugins.compose.compiler)
+  // Prints das telas (jvmTest): make prints grava em shared/src/jvmTest/screenshots; make prints-verificar
+  // falha se uma tela mudou; ./gradlew :shared:compareRoborazziJvm gera o diff em shared/build/outputs/roborazzi.
+  alias(libs.plugins.roborazzi)
 }
 
 kotlin {
@@ -53,6 +56,7 @@ kotlin {
     jvmTest.dependencies {
       implementation(libs.compose.uiTest)
       implementation(compose.desktop.currentOs)
+      implementation(libs.roborazzi.compose.desktop) // captureRoboImage no Desktop
       implementation(libs.kotlinx.coroutines.swing) // Dispatchers.Main do Desktop (viewModelScope), como no desktopApp
     }
   }
