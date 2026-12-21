@@ -149,7 +149,7 @@ Não crie `PROMPT.md` no projeto: o prompt mora no kit.
 - **Instrumentos** (vêm prontos no esqueleto): o que não é o foco, mas é necessário para observar (fakes de rede/banco com contadores, diário que sobrevive ao processo, gerador de carga, painel de métricas).
 - **Você escreve** (fica no GUIA): todo o código do tema.
 - **DI**: manual (padrão) ou Koin, pela regra de `KIT/ARQUITETURA.md` §6. **Bibliotecas** do tema (catálogo do esqueleto; acrescente o que faltar com a versão estável mais recente e registre em `GOTCHAS.md` se algo morder).
-- **Passos** do GUIA (tipicamente 10 a 15, de 0 a N + bônus), cada um ligado a seções da teoria e a perguntas.
+- **Passos** do GUIA (tipicamente 10 a 15, de 0 a N + bônus), cada um ligado a seções da teoria e a perguntas. Lab com tela tem, antes do bônus, o passo **"Layout responsivo e prints de tela"** ([§5](#5-regras-de-qualidade)).
 Mostre o plano em poucas linhas no chat e siga sem esperar resposta, salvo se `AJUSTES` pedir aprovação.
 
 **Fase 3 — Solução completa, fora do projeto.** No diretório temporário da sessão (scratchpad):
@@ -163,6 +163,7 @@ Implemente **tudo** o que o GUIA vai pedir, passo a passo, na ordem do GUIA (o c
 - **Arquivos que evoluem por vários passos** (o app cresce em versões: v1 simples → v2 → …): ao fim de cada passo verde, guarde uma cópia da solução (`snap/pN`). O GUIA mostra cada arquivo na versão do passo com `@@M caminho @pN@@` e o `reproduzir` lê de `--versao pN=snap/pN` (ver [`scripts/README.md`](scripts/README.md)). Versões que o usuário quer guardar viram branches sugeridas no GUIA.
 - **Testes com threads reais ou tempo real:** rode várias vezes; crie disputa artificial se o ambiente ocioso esconder o bug.
 - Anote os **números** medidos (com aparelho/API: números de emulador são só relativos).
+- **Telas no telefone:** se houver um telefone conectado, abra nele cada tela do lab (os 🔬 de layout do passo responsivo saem dele). Sem telefone, use um emulador ou perfil de 360 dp: o emulador padrão (411 dp ou mais) esconde o que quebra num telefone comum.
 
 **Fase 4 — Esqueleto.**
 ```bash
@@ -193,6 +194,12 @@ Revise os links relativos (`../01_teoria.md#…`, `../02_perguntas_e_respostas.m
 - A arquitetura segue `KIT/ARQUITETURA.md`. Desvio é permitido quando o experimento exige, e então é **explicado** no `ARQUITETURA.md` do projeto ("desvios conscientes").
 - Textos em **português do Brasil**; nomes de código em inglês. Sem jargão sem explicação na primeira vez.
 - Não apague nada do usuário sem perguntar. Se substituir um arquivo existente, diga.
+- **Layout responsivo em todo lab com tela.** As telas do lab (não só os instrumentos) funcionam do telefone estreito ao tablet, e o GUIA tem um passo **"Layout responsivo e prints de tela"**, antes do bônus, no formato de qualquer passo (versão ingênua, sintoma, correção, teste, 💥):
+  - **Disposição pela largura que o componente recebe:** `Modifier.weight` para o que é flexível, `FlowRow` para ações que podem descer de linha, `BoxWithConstraints` para trocar a disposição (lado a lado só a partir de 600 dp). A *window size class* fica para decisões da tela inteira (navegação, lista-detalhe). Nada de largura fixa em campo de texto, `Row` de campo + botão sem `weight`, nem "lado a lado" incondicional. Alvos de toque de 48 dp.
+  - **Teste de geometria** (Compose test + Robolectric, com **`@GraphicsMode(NATIVE)`**; sem ele o texto não é medido e todo rótulo "cabe") em três tamanhos: telefone `w360dp-h780dp-xxhdpi`, tablet `w1280dp-h800dp-xhdpi` e estreito `w320dp-h640dp-xhdpi` com `fontScale` 2. Afirma: no telefone, nenhum rótulo de botão quebra linha; com a fonte 2x, um rótulo pode quebrar, mas nada fica cortado nem passa da borda; cada decisão de disposição (lado a lado × empilhado) por posição dos nós (`positionInRoot` + `size`). O teste **falha** nas telas antes do passo, com a mensagem real no GUIA. Telas com dados fixos num `ScreenSamples` de teste (sem ViewModel nem DI).
+  - **Prints com Roborazzi:** um `ScreenshotTest` com cada tela no telefone (rolando até as partes que não cabem na janela) e no tablet; referências em `app/src/test/screenshots/`, versionadas; `recordRoborazziDebug`, `verifyRoborazziDebug` e `compareRoborazziDebug` explicados no GUIA e no README, com o fluxo do PR e um `tools/prints_pr.sh` que gera a tabela "antes | depois". O catálogo do `esqueleto/` já traz as entradas (OPCIONAL). Modelo completo: o passo 20 do lab `projetos-ccb/registro-ensaio-musical/app-lab`.
+  - **🔬 no aparelho:** a fonte do fabricante (Samsung, por exemplo) é mais larga que a do Robolectric; o passo termina com as telas abertas num telefone de 360 dp, ou diz que ficou como roteiro.
+  - Exceção: lab sem tela (`Ajustes: tema sem tela`) ou cuja única tela é a Home do esqueleto.
 
 ### 6. Ajustes que você pode pedir
 

@@ -55,6 +55,7 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | DNS | *Domain Name System* |
 | DNS-SD | *DNS-Based Service Discovery*: descoberta de serviços por registros DNS (PTR, SRV, TXT) |
 | dp, px | *density-independent pixel* e pixel físico |
+| dpi | *dots per inch*: a densidade da tela (480 dpi = `xxhdpi`, 3 px por dp) |
 | DPO | *Data Protection Officer*: o encarregado de dados pessoais (LGPD, GDPR) |
 | DSL | *Domain-Specific Language* |
 | DSN | *Data Source Name*: a URL do Sentry que diz para onde mandar os eventos e com qual chave |
@@ -115,6 +116,7 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | MVI | *Model-View-Intent* |
 | MVP | *Minimum Viable Product*: produto mínimo viável (no kit, não é *Model-View-Presenter*) |
 | MVVM | *Model-View-ViewModel* |
+| NAT | *Network Address Translation*: o roteador (ou a rede do emulador) troca o endereço de quem está atrás dele; multicast não atravessa |
 | NAN | *Neighbor Awareness Networking* (Wi-Fi Aware): descoberta e conexão direta entre aparelhos próximos |
 | NDK | *Native Development Kit*: C/C++ (e Rust) no Android |
 | NIO | *New I/O*: a API de I/O não bloqueante da JVM (`java.nio`) |
@@ -159,6 +161,7 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | SRE | *Site Reliability Engineering*: a disciplina, e o time, de confiabilidade em produção |
 | SSE | *Server-Sent Events*: fluxo de eventos do servidor para o cliente sobre HTTP |
 | SSS | *Symposium on Stabilization, Safety, and Security of Distributed Systems*: a conferência do artigo dos CRDTs (2011) |
+| SYN | *synchronize*: o primeiro segmento de uma conexão TCP |
 | TAOCP | *The Art of Computer Programming*, de Donald Knuth |
 | TCP | *Transmission Control Protocol* |
 | TLE | *Time Limit Exceeded*: veredito do juiz, passou do tempo |
