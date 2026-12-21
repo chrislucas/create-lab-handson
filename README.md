@@ -5,6 +5,135 @@ Prompts, modelos, esqueletos e scripts que ajudam a criar um laboratório de est
 Tudo o que uma LLM precisa para transformar um documento de tema (PDF, post, notas) em, no mesmo diretório:
 `01_teoria.md` + `02_perguntas_e_respostas.md` + `03_projeto_pratico/` (projeto Android esqueleto que compila + `GUIA.md` passo a passo com checkboxes + README + ARQUITETURA).
 
+## Glossário
+
+As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfabética. Cada lab novo acrescenta as que introduz ([`PROMPT.md`, Fase 6](PROMPT.md#4-fases-de-trabalho)).
+
+| Sigla | Significado |
+|---|---|
+| 2FA | *Two-Factor Authentication*: autenticação em dois fatores |
+| ABI | *Application Binary Interface*: contrato binário entre código compilado (arquitetura de CPU no Android: `arm64-v8a`, `x86_64`) |
+| AC | *Accepted*: veredito do juiz, resposta aceita |
+| adb | *Android Debug Bridge*: CLI que fala com emulador e aparelho |
+| AES-GCM | *Advanced Encryption Standard* em *Galois/Counter Mode*: cifra simétrica autenticada |
+| AFN | Autômato Finito Não determinístico |
+| AGP | *Android Gradle Plugin* |
+| ANR | *Application Not Responding*: a main thread travada por tempo demais |
+| AOSP | *Android Open Source Project* |
+| AOT | *Ahead-Of-Time*: compilado (ou cacheado) antes da execução |
+| API | *Application Programming Interface* |
+| APK | *Android Package*: o pacote instalável do app |
+| ASan, TSan, UBSan | *AddressSanitizer*, *ThreadSanitizer*, *UndefinedBehaviorSanitizer*: instrumentação do compilador que acusa erro de memória, *data race* e comportamento indefinido |
+| ASCII | *American Standard Code for Information Interchange* |
+| ASP.NET | *Active Server Pages .NET*: framework web da Microsoft |
+| AST | *Abstract Syntax Tree*: árvore sintática abstrata |
+| AVD | *Android Virtual Device*: a configuração de um emulador |
+| BFS, DFS | *Breadth-First Search*, *Depth-First Search*: busca em largura e em profundidade |
+| BOM | *Bill of Materials*: uma versão que fixa as de um conjunto de bibliotecas (ex.: Compose BOM) |
+| CDCL | *Conflict-Driven Clause Learning*: técnica dos solvers SAT modernos |
+| CI | *Continuous Integration*: integração contínua |
+| CIO | *Coroutine-based I/O*: engine de servidor do Ktor |
+| CLI | *Command-Line Interface* |
+| CMP | *Compose Multiplatform* |
+| CP | *Constraint Programming*: programação por restrições |
+| CPU, GPU | *Central* / *Graphics Processing Unit* |
+| CRLF | *Carriage Return + Line Feed*: fim de linha do Windows (`\r\n`) |
+| CSES | *Code Submission Evaluation System*: juiz online (CSES Problem Set) |
+| DI | *Dependency Injection*: injeção de dependências |
+| DLX | *Dancing Links*: estrutura do Algoritmo X de Knuth para cobertura exata |
+| dp, px | *density-independent pixel* e pixel físico |
+| DSL | *Domain-Specific Language* |
+| DSN | *Data Source Name*: a URL do Sentry que diz para onde mandar os eventos e com qual chave |
+| DTO | *Data Transfer Object* |
+| e2e | *end-to-end*: ponta a ponta |
+| EOF | *End Of File*; no heredoc, o marcador que fecha o texto |
+| FIFO, LIFO | *First In, First Out* (fila) e *Last In, First Out* (pilha) |
+| FNV | *Fowler–Noll–Vo*: família de funções de hash (FNV-1a) |
+| FTS5 | *Full-Text Search* versão 5: busca textual do SQLite |
+| GC | *Garbage Collector*: coletor de lixo |
+| gcc, gdb | *GNU Compiler Collection* e *GNU Debugger* |
+| gRPC | *gRPC Remote Procedure Calls*: RPC sobre HTTP/2 com Protocol Buffers |
+| HDU | *Hangzhou Dianzi University*: juiz online |
+| HTML | *HyperText Markup Language* |
+| HTTP, HTTPS | *HyperText Transfer Protocol* (*Secure*: sobre TLS) |
+| I/O (IO) | *Input/Output*: entrada e saída (`Dispatchers.IO`) |
+| IA | Inteligência Artificial |
+| ICPC | *International Collegiate Programming Contest*: a Maratona de Programação mundial |
+| ID | identificador |
+| IDE | *Integrated Development Environment* |
+| IME | *Input Method Editor*: o teclado virtual |
+| IP | *Internet Protocol* |
+| JDK | *Java Development Kit* |
+| JFR | *JDK Flight Recorder*: gravador de eventos da JVM |
+| JIT | *Just-In-Time*: compilado durante a execução |
+| JMH | *Java Microbenchmark Harness* |
+| JNI | *Java Native Interface*: ponte entre a JVM e código nativo |
+| JOL | *Java Object Layout*: mede o layout e o tamanho de objetos na JVM |
+| JPEG, PNG | *Joint Photographic Experts Group*, *Portable Network Graphics*: formatos de imagem |
+| JSON | *JavaScript Object Notation* |
+| JVM | *Java Virtual Machine* |
+| KB, MB, GB / KiB, MiB, GiB | kilo/mega/gigabyte (potências de 1000) / kibi/mebi/gibibyte (potências de 1024) |
+| KMP | *Kotlin Multiplatform* |
+| KMS | *Key Management Service*: serviço que guarda e usa chaves de criptografia |
+| KNN | *k-Nearest Neighbors*: os k vizinhos mais próximos |
+| KSP | *Kotlin Symbol Processing*: processamento de anotações em tempo de compilação |
+| LLM | *Large Language Model*: modelo de linguagem (o assistente que gera os labs) |
+| LRU | *Least Recently Used*: política de cache que descarta o menos usado recentemente |
+| LSM-tree | *Log-Structured Merge-tree*: estrutura de armazenamento otimizada para escrita |
+| M3 | *Material 3* (Material Design 3) |
+| ML Kit | *Machine Learning Kit*: biblioteca de ML do Google para apps |
+| MRV | *Minimum Remaining Values*: heurística de backtracking (escolha a variável com menos opções) |
+| ms | milissegundo |
+| MVI | *Model-View-Intent* |
+| MVP | *Minimum Viable Product*: produto mínimo viável (no kit, não é *Model-View-Presenter*) |
+| MVVM | *Model-View-ViewModel* |
+| NDK | *Native Development Kit*: C/C++ (e Rust) no Android |
+| npm, pip | gerenciadores de pacotes do Node.js e do Python |
+| OOM | *Out Of Memory*: falta de memória |
+| p99 | percentil 99: 99% das medidas ficam abaixo deste valor |
+| PDF | *Portable Document Format* |
+| PEP | *Python Enhancement Proposal* |
+| PID | *Process ID*: identificador do processo |
+| PIN | *Personal Identification Number* |
+| PR | *Pull Request*: pedido de revisão e merge de um branch |
+| pt-BR | português do Brasil (etiqueta de locale) |
+| QR | *Quick Response*: o código QR |
+| R8 | não é sigla: o compilador do Android que reduz, otimiza e ofusca o código no build de release |
+| RAM | *Random Access Memory* |
+| RE | *Runtime Error*: veredito do juiz, o programa terminou com erro |
+| RELRO | *RELocation Read-Only*: proteção do linker que torna tabelas de relocação somente leitura |
+| REST | *Representational State Transfer* |
+| RFC | *Request for Comments*: as especificações da IETF (ex.: RFC 9457, *Problem Details for HTTP APIs*) |
+| RTL | *Right-To-Left*: idiomas escritos da direita para a esquerda |
+| SAT | *Boolean Satisfiability*: satisfatibilidade booleana |
+| SDK | *Software Development Kit* |
+| SIGKILL, SIGTERM | sinais POSIX: matar o processo (não pode ser tratado) e pedir que termine (pode ser tratado) |
+| SLO | *Service Level Objective*: objetivo de nível de serviço |
+| SPOJ | *Sphere Online Judge* |
+| SQL | *Structured Query Language* |
+| SR (latch) | *Set-Reset*: o latch básico de memória com duas portas NOR |
+| SSE | *Server-Sent Events*: fluxo de eventos do servidor para o cliente sobre HTTP |
+| TAOCP | *The Art of Computer Programming*, de Donald Knuth |
+| TCP | *Transmission Control Protocol* |
+| TLE | *Time Limit Exceeded*: veredito do juiz, passou do tempo |
+| TLS | *Transport Layer Security* |
+| TOTP | *Time-based One-Time Password*: o código de 6 dígitos do autenticador |
+| TTL | *Time To Live*: tempo de vida de um dado em cache |
+| TUI | *Text-based User Interface*: interface no terminal |
+| UI | *User Interface* |
+| ULA | Unidade Lógica e Aritmética (em inglês, ALU) |
+| URL | *Uniform Resource Locator* |
+| USB | *Universal Serial Bus* |
+| UTC | *Coordinated Universal Time*: Tempo Universal Coordenado |
+| UTF-8, UTF-16 | *Unicode Transformation Format*: codificações do Unicode em 8 e 16 bits |
+| UVa | *Universidad de Valladolid*: o juiz online UVa |
+| VM | *Virtual Machine* (JVM, VM do colima); nas tabelas de Android, abreviação de *ViewModel* |
+| WA | *Wrong Answer*: veredito do juiz, resposta errada |
+| WAL | *Write-Ahead Logging*: modo de journal do SQLite |
+| Wasm | *WebAssembly* |
+| XML | *eXtensible Markup Language* |
+| YAML | *YAML Ain't Markup Language* |
+
 ## Uso
 
 Na raiz do repositório de estudos, cole no Claude Code:
@@ -84,7 +213,7 @@ pasta do tema (PDFs)                      create-lab-handson/
   4. Esqueleto ──────▶ 03_projeto_pratico/ (só instrumentos + placeholders; compila)
                        ou o projeto Android existente + labs/<algolab>/ (§1.2)
   5. Documentos ─────▶ GUIA.md (scripts/guia.py: código da solução, passos reproduzidos), README.md, ARQUITETURA.md
-  6. Fechamento ─────▶ README da raiz, GOTCHAS.md, relatório
+  6. Fechamento ─────▶ README da raiz, GOTCHAS.md, glossário, relatório
 ```
 
 ## Depois do lab: liberar disco e memória
