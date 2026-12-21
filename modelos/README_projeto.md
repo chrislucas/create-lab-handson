@@ -57,6 +57,17 @@ Detalhes: [GUIA, "Ao terminar"](GUIA.md#ao-terminar-parar-e-liberar-recursos).
 |---|---|
 | <item> | <item> |
 
+## Erros encontrados nas fontes
+
+<!-- Obrigatória (PROMPT.md §2). Só afirmações erradas ou desatualizadas; omissões ficam na teoria, §8, que tem a evidência. Sem erros: uma frase dizendo isso. -->
+
+Páginas: <numeração impressa no livro | índice do PDF>. Evidência de cada linha: [teoria, §8](../01_teoria.md#8-…).
+
+| Afirmação errada | Onde | Correção |
+|---|---|---|
+| <o que a fonte diz> | <Livro, p. N · seção · arquivo> | <o que é correto> |
+| <o que a fonte diz> | <p. N> | no código: `<arquivo>` ([passo K](GUIA.md#<âncora>), teste `<nome>`); link direto só se o arquivo já vem no esqueleto |
+
 ## Perguntas de entrevista que este projeto cobre
 
 | Pergunta | Passo |

@@ -107,6 +107,12 @@ Registre:
 - **Problemas reais.** O que engenheiros sênior/staff resolvem em apps com milhões de usuários, não exemplos de tutorial.
 - **Errar de propósito.** Cada conceito aparece primeiro na versão ingênua (a das fontes, com o bug), depois o sintoma é **observado com a ferramenta certa** (teste, log, Layout Inspector, Perfetto, `adb`, contador na tela), depois vem a correção e a **validação automatizada**.
 - **As fontes são ponto de partida, não verdade.** Implemente o que propõem e corrija o que estiver errado, desatualizado ou mal medido. Toda correção vira conteúdo: tabela "⚠️ O que as fontes erram" na teoria e explicação no passo do GUIA onde o erro aparece.
+- **Todo erro das fontes vai para o README do lab.** Sempre que você encontrar um erro numa fonte usada para criar o laboratório (livro, post, documentação, vídeo, arquivo solto da §1.3), registre-o também no `README.md` do lab, na seção **"Erros encontrados nas fontes"**, numa tabela com três colunas:
+  - **Afirmação errada**: o que a fonte diz, citado ou parafraseado de perto;
+  - **Onde**: a página do livro ("p. 162"; o número **impresso** na página, e não o índice do PDF, quando os dois diferem; diga qual usou). Em fontes sem página, use a seção, o título do trecho, o horário do vídeo ou o caminho do arquivo;
+  - **Correção**: o que é correto, em uma ou duas frases. Se a correção estiver no código, aponte o arquivo do projeto que a contém e o teste que a prova (ex.: `src/main/…/Search.kt`, passo 6, teste `aCompleteSearchProvesNonExistence`). Use link relativo só para arquivos que já existem no esqueleto entregue; um arquivo que o aluno escreve num passo do GUIA ainda não existe no repositório (o link quebraria o `links.py`): dê o caminho sem link, o passo e um link para o passo do GUIA.
+
+  Entram só afirmações **erradas ou desatualizadas**: fatos falsos, código que não compila ou dá resultado diferente do impresso, números que não conferem, nomes errados. Omissões e aprofundamentos continuam só na tabela "⚠️ O que as fontes erram, omitem ou desatualizaram" da teoria (§8), que segue existindo e tem a evidência. Cada linha do README tem de corresponder a uma linha da §8, e a evidência fica lá. Se nenhum erro for encontrado, a seção diz isso numa frase ("Nenhum erro encontrado nas fontes; omissões na teoria, §8"), em vez de ser apagada. Antes de registrar a página, confira-a no PDF (`pdftotext -f P -l P`).
 - **Sugestões sem código também contam.** Quando as fontes sugerem uma implementação, um experimento ou uma técnica sem mostrar o código (uma linha de tabela, um "você também poderia…", uma oferta de próximo passo), analise: se fizer sentido para o objetivo (problema real, nível sênior/staff, cabe no lab), **implemente e valide como o resto** (passo do GUIA ou bônus, com teste). Se não fizer, registre na tabela "⚠️ O que as fontes erram, omitem ou desatualizaram" por que ficou de fora.
 - **Profundidade de staff.** Além do "como": o porquê, trade-offs, quando **não** fazer, comportamento em produção, como evitar regressão numa organização grande (CI, métricas, donos, migração).
 - **Uma variável por vez.** Quando o lab compara versões (ingênua × correta, estratégia A × B), elas convivem na mesma build e se alternam em runtime (chips na tela; extra de Intent se houver teste/benchmark) ou por flag Gradle (→ `BuildConfig`) quando o problema acontece antes de qualquer tela (ex.: startup).
@@ -127,7 +133,7 @@ Em `TEMA/03_projeto_pratico/` (com um `PROJETO` da [§1.2](#12-projeto-android-e
 |---|---|
 | projeto Gradle **esqueleto** | criado por `KIT/scripts/novo_projeto.sh` (§4, fase 4) |
 | `GUIA.md` | `KIT/modelos/GUIA.md` (checkbox por tarefa) |
-| `README.md` | `KIT/modelos/README_projeto.md` |
+| `README.md` | `KIT/modelos/README_projeto.md` (com a seção "Erros encontrados nas fontes", §2) |
 | `ARQUITETURA.md` | `KIT/modelos/ARQUITETURA_projeto.md` (só o que é **específico** do projeto; o geral fica no kit) |
 
 Não crie `PROMPT.md` no projeto: o prompt mora no kit.

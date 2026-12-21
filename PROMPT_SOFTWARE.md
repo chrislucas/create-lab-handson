@@ -166,7 +166,7 @@ Em `DESTINO/03_projeto_pratico/`:
 |---|---|
 | projeto **esqueleto** | `KIT/scripts/novo_software.sh` (fase 4) |
 | `GUIA.md` | `KIT/modelos/GUIA.md`, com as mudanças da [§6](#6-o-que-muda-nos-documentos) |
-| `README.md` | `KIT/modelos/README_projeto_software.md` |
+| `README.md` | `KIT/modelos/README_projeto_software.md` (com a seção "Erros encontrados nas fontes", PROMPT.md §2) |
 | `ARQUITETURA.md` | `KIT/modelos/ARQUITETURA_projeto_software.md` |
 | `testdata/` (ou o equivalente da linguagem) | instâncias de entrada e saídas esperadas (ex.: sudokus com solução conhecida), em texto, citando a origem |
 | `problemas/` | `juiz.py` (copiado pelo `novo_software.sh`) e uma pasta por problema do `04_problemas.md` com `testes/NN.in` + `NN.out` (exemplos do enunciado + casos próprios, gerados e conferidos com o oráculo). As soluções **não** ficam no esqueleto: estão no `04_problemas.md`, em `<details>` |
