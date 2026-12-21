@@ -18,6 +18,9 @@
 - **Nome de teste entre crases não aceita `;`** (nem `.`, `/`, `:`, `<`, `>`, `[`, `]` na JVM): `Name contains illegal characters`. Use ` - ` para separar as partes do nome.
 - **Room 3 (`androidx.room3`) com KSP:** o `build.gradle.kts` da raiz criado pelo `novo_projeto.sh` não declara o KSP; acrescente `alias(libs.plugins.ksp) apply false` ao lado dos outros plugins. Nos testes da JVM, o `BundledSQLiteDriver` precisa de `testImplementation("androidx.sqlite:sqlite-bundled-jvm")`, que traz o SQLite nativo do computador. Com isso o Room roda de verdade no `testDebugUnitTest`, com o mesmo SQLite do aparelho, FTS5 incluído (lab `system_design/whatsapp`).
 - **Copiar um projeto Android com `.gradle/` para outra pasta (scratchpad, cópia de solução) dá `BUILD SUCCESSFUL` com 0 testes:** o *configuration cache* copiado aponta para a pasta original. Copie sempre sem `.gradle`, `build`, `app/build` e `.kotlin` (`rsync -a --exclude /.gradle --exclude /build --exclude /app/build --exclude /.kotlin`), e desconfie de "exit 0, 0 testes".
+- **Override de corpo-expressão que devolve outro tipo:** `override fun log(msg: String) = Log.i(TAG, msg)` numa interface que devolve `Unit` não compila (`Log.i` devolve `Int`). Use corpo em bloco.
+- **R8: excluir uma dependência só do `runtimeClasspath` deixa o R8 calado.** Ele lê o *compile classpath*: o build passa e o APK referencia classes que não existem (no lab Ensaio, 90 referências ao slf4j sem as classes). Excluindo também do compile, o R8 acusa `Missing class org.slf4j.Logger … and 135 other contexts`.
+- **R8 no release: comece pelo `app/build/outputs/mapping/release/missing_rules.txt`**, que lista as classes exatas. Ktor 3.6 + CIO pede só `-dontwarn java.lang.management.ManagementFactory` e `RuntimeMXBean`. Um `-dontwarn org.slf4j.**` amplo também passa no build, mas com o slf4j fora do grafo o app morre com `NoClassDefFoundError: org.slf4j.LoggerFactory` (🔬 lab Ensaio). As exclusões de `META-INF/INDEX.LIST`/`io.netty.versions.properties` não são necessárias com AGP 9.5 + Ktor 3.6 CIO.
 
 ## Coroutines e Flow
 
@@ -28,6 +31,8 @@
 - Testes com threads reais: um ambiente ocioso esconde condições de corrida. Crie disputa e rode o teste várias vezes antes de publicar.
 - **`InvalidationTracker.createFlow(...)` (Room 3) registra o observador de forma assíncrona:** um teste que grava logo depois de começar a coletar perde a invalidação e espera para sempre (*timeout*). Use `createFlow("tabela", emitInitialState = true)` e espere o primeiro item (ex.: um `CompletableDeferred`) antes de escrever.
 - **ViewModel criado num inicializador de campo do teste** nasce antes de a `MainDispatcherRule` trocar o `Dispatchers.Main`: o `viewModelScope` fica com o Main de verdade. Crie o ViewModel dentro do teste (ou num `@Before`).
+- **`debounce` depois de `filterNotNull`** (`map { it.draft }.filterNotNull().debounce(ms)`): o `null` que encerra o rascunho não passa pelo debounce, e o último texto ainda é emitido depois que a pessoa escolheu uma sugestão. A ordem certa é `distinctUntilChanged().debounce(ms).filterNotNull()`.
+- **Testar `flatMapLatest` × `flatMapMerge` num autocompletar:** uma busca falsa com atraso por texto (500 ms para até 3 caracteres, 50 ms para os demais) e `runTest` mostram a resposta velha sobrescrevendo a nova. Com latência igual para tudo, o teste passa com o operador errado.
 
 ## Compose / Material 3
 
@@ -49,12 +54,14 @@
 - **`computedStateOf` roda o cálculo 2× por leitor a cada mudança de dependência** (conferência `isInvalidFor` + releitura). Ao anunciar contagens no GUIA, meça: 3 leitores × 10 mudanças = 60, não 30.
 - **`AnimatedVisibility` dentro de um `Box` que está num `Column`** resolve para a versão de `ColumnScope` e dá `DSL_SCOPE_VIOLATION`. → extraia o `Box` para um composable próprio.
 - **Demonstrar que um resultado novo a cada leitura derruba o skip:** `List<data class>` nova e igual **não** recompõe o filho (`List` compara com `equals`). Use elementos de classe comum (sem `equals`) para o caso ruim e `data class` para mostrar que a igualdade salva o pulo.
+- **`ExposedDropdownMenu` não resolve na Material 3 1.5.0** (`Unresolved reference` dentro do `ExposedDropdownMenuBox`): o membro do escopo está `HIDDEN`; a função é uma extensão. Importe `androidx.compose.material3.ExposedDropdownMenu` explicitamente e use `Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable)`.
 
 ## Koin
 
 - **`viewModelOf(::X)`/`factoryOf` resolvem TODOS os parâmetros do construtor, inclusive os que têm default** (ex.: `io: CoroutineDispatcher = Dispatchers.IO`) → `NoDefinitionFoundException` ao abrir a tela. Use `viewModel { X(get(), get()) }`.
 - **Robolectric + `startKoin` no `Application`** → `KoinApplicationAlreadyStartedException` a partir do segundo teste. Anote os testes com `@Config(application = Application::class)` ou, para todas as classes de uma vez (incluindo as que alguém esquecer de anotar), ponha `application=android.app.Application` no `app/src/test/resources/robolectric.properties`, ao lado do `sdk=`. Foi o que o Chip Lab usou: o teste de fumaça falha com essa exceção se a linha sair.
 - Workers: `Configuration.Provider` + `KoinWorkerFactory()` + `workerOf(::X)` **e** remover o inicializador do WorkManager do manifest; sem a remoção não há crash, só `NoSuchMethodException` no log e trabalho `FAILED`.
+- **Grafo com `WorkManager.getInstance(context)` num teste de grafo (Robolectric):** sem inicializar, `IllegalStateException: WorkManager is not initialized properly`. Chame `WorkManagerTestInitHelper.initializeTestWorkManager(context)` antes do `startKoin`.
 
 ## Robolectric
 
@@ -63,6 +70,7 @@
 - **Robolectric 4.18 com toolchain JDK 17** → o SDK 36 exige Java 21. Crie `app/src/test/resources/robolectric.properties` com `sdk=35`.
 - Precisa de `testOptions.unitTests.isIncludeAndroidResources = true`.
 - **Não há Android Keystore de verdade.** Esconda a chave atrás de uma interface e use uma em memória nos testes. Cuidado: o `AndroidKeysetManager` do Tink não falha sem Keystore; ele grava a chave **em claro** e os testes passam.
+- **Room 3 + `BundledSQLiteDriver` na JVM pura: `@Upsert` que cai num conflito lança `android.database.SQLException`** (o Room usa a classe do Android para detectar o conflito, e o stub do `android.jar` não serve). Testes de DAO com upsert vão no Robolectric; inserts simples rodam na JVM pura.
 
 ## Testes de UI do Compose na JVM (Robolectric)
 
@@ -154,6 +162,9 @@
 - **ML Kit põe `INTERNET` no manifesto do app.** Um teste com `getPackageInfo(GET_PERMISSIONS)` no Robolectric lê o manifesto mesclado e pega isso.
 - **O teclado do emulador cobre o botão e o `input tap` cai nele em silêncio:** depois de digitar num campo, o "Comprar" ficou sob o IME e o toque digitou uma letra (a medição parecia "a compra sumiu"). Esconda com `input keyevent 4` **só** depois de confirmar o teclado aberto (`dumpsys input_method | grep mInputShown=true`): sem teclado, o mesmo BACK sai da tela. Leia as coordenadas de novo depois.
 - **Dois toques em menos de 300 ms pelo `adb`:** dois `input tap` na mesma `adb shell 'input tap …; input tap …'` saem com ~45 ms de intervalo; em comandos `adb` separados, 150 a 300 ms. Para reproduzir debounce ou toque duplo, use a mesma chamada.
+- **`adb shell input text` corrompido pelo corretor do teclado** (letras trocadas ou repetidas): desligue antes com `adb shell settings put secure spell_checker_enabled 0`, passe o texto com aspas simples dentro do shell do aparelho (`adb shell "input text 'arvo'"`) e restaure no fim (`settings delete secure spell_checker_enabled` se o valor original era `null`).
+- **Menu suspenso do Compose (`ExposedDropdownMenu`, popups) não aparece no `uiautomator dump`** da janela principal: confira as sugestões por screenshot (`adb exec-out screencap -p`) e toque por coordenada.
+- **WorkManager periódico roda logo na primeira vez** que é enfileirado (se as restrições já valem): no e2e, o primeiro sync acontece ao abrir o app, antes de qualquer toque. Conte com isso ao preparar o servidor.
 
 ## Rust / JNI no app
 
@@ -194,6 +205,7 @@
 - Dependência nova no meio do GUIA (`go get`, `uv add`): o `reproduzir` não roda a ferramenta. Mostre o comando e o trecho do `go.mod`/`pyproject` ao leitor, e aplique `go.mod`/`go.sum` (ou `uv.lock`) com `@@edit` **ocultos**, gerados do diff entre as snapshots.
 - Solução apagada e o GUIA precisa de mais um passo: o GUIA publicado + o esqueleto reconstroem as snapshots (blocos inteiros por caminho e os `diff` "(o que muda)" aplicados em ordem). Rode `ruff format` nas snapshots Python se o GUIA antigo perdeu linhas em branco, confira `gerar` contra o GUIA publicado (ignorando linhas em branco) e só então altere.
 - `guia.py`: o rótulo de raiz é **uma letra só** (`@@BT …@@` não é marcador). Num lab com dois lados, uma raiz só (`--raiz R=`) com caminhos completos (`@@R backend/src/… @p3@@`) resolve, e o rótulo do bloco já sai com o caminho a partir de `03_projeto_pratico/`, como o `PROMPT_BACKEND` pede.
+- **Python 3.9 (o `/usr/bin/python3` do macOS) recusa um script UTF-8 válido** com `SyntaxError: Non-UTF-8 code starting with '\xc3'` quando uma linha passa de ~1.024 bytes e tem acento: bug do tokenizador. Quebre as linhas longas (dicionários de âncoras, tabelas).
 
 ## Sentry (SDK Android, receptor local)
 
@@ -247,6 +259,8 @@
 - **`android.database.SQLException` sem mensagem nos testes da JVM:** a classe vem do stub do `android.jar` (com `isReturnDefaultValues`), e o texto do SQLite se perde (ex.: `unterminated string` de um `MATCH` com `"` sozinho, que só aparece no `sqlite3` do computador ou no aparelho). Teste o tipo da exceção, não a mensagem.
 - **`@Fts5(contentEntity = …)` do Room 3 gera gatilhos em qualquer UPDATE** da tabela de conteúdo: cada mudança de status reindexa o texto. 1.000 updates de status escreveram 5.086 linhas com os gatilhos gerados × 1.000 com `AFTER UPDATE OF body`. Para controlar os gatilhos, crie a tabela FTS5 e os gatilhos em SQL (callback `onCreate` + migração com `rebuild`), sem a entidade `@Fts5`.
 - **WorkManager com backoff próprio na fila:** um Worker que devolve `Result.retry()` quando ainda há itens prontos entrega o controle ao backoff do WorkManager (dezenas de segundos para cima). No lab do WhatsApp, a Outbox ficou parada 2 minutos com 403 itens. Se há item pronto, drene de novo; se não, agende um trabalho novo para a hora do próximo e devolva `success()`. Recibos numa fila separada dos envios: na mesma fila FIFO, uma enxurrada de recibos fica na frente da mensagem que o usuário digita. Só o teste ponta a ponta no emulador achou os dois.
+- **FTS4 do Room (`@Fts4`): o prefixo é `"ran*"`, com o asterisco DENTRO das aspas.** `"ran"*` é sintaxe do FTS5: o FTS4 não dá erro, só não acha nada. O tokenizador padrão (`simple`) não remove acentos: peça `tokenizer = FtsOptions.TOKENIZER_UNICODE61`. Texto do usuário cru no `MATCH` (`rancho" gra`) lança `malformed MATCH expression`.
+- **Teste de fumaça do esqueleto que vale nos dois estados:** um teste que exige `501` quebra quando o passo implementa a rota. Escreva a asserção que vale antes e depois (ex.: caos `failNext=1` → `503` e depois `assertNotEquals(503, …)`), e copie o mesmo arquivo para a solução, senão o `reproduzir --comparar` acusa diferença.
 
 ## Backend JVM (Spring Boot 4, Kotlin, Docker com limites)
 
@@ -270,6 +284,8 @@
 - Kotlin 2.5 com `allWarningsAsErrors`: `when (val s = ref.get())` sobre um `AtomicReference<Sealed>` quebra o build (*'when' subject of type 'State!' can be null in Java*). Tipe a variável: `when (val s: State = ref.get())`.
 - Ktor com tarefa de fundo (faxina de TTL num `launch` do `Application`): torne o intervalo um parâmetro do grafo e desligue-o nos testes (`reaperIntervalMs = 0`), que avançam um `ManualClock` e chamam a faxina à mão. Senão, a corrotina de fundo roda junto com o teste e o resultado depende do tempo real.
 - Placeholder `501` no esqueleto do servidor: um `respondNotImplemented(passo)` que responde problem+json com `"passo": N` e `detail` apontando o GUIA. O arquivo que liga as rotas (`AppGraph.kt`) fica separado do `Application.kt` (fixo), para cada passo trocar placeholders num arquivo só e o `guia.py` versioná-lo com `@pN`.
+- **`intercept(ApplicationCallPipeline.Plugins) { call… }` no Ktor 3:** `Unresolved reference 'call'`. O `call` virou extensão: `import io.ktor.server.application.call`.
+- **`BadRequestException` de campo obrigatório vaza o nome da classe** no `detail` (`Fields [state, city] are required for type with serial name 'dev.handson…'`). Traduza a mensagem no `StatusPages` antes de devolver o problem+json.
 
 ## Labs de software (Go, Java, Kotlin, Rust, KMP, CMP)
 
