@@ -296,6 +296,34 @@ colima stop -p <perfil>            # devolve CPU e memória; colima delete -p <p
 
 O `limpar.py` cobre o que é compartilhado entre labs. O script mostra cada item com tamanho e risco (**seguro** = só recompila ou baixa de novo; **atenção** = leia a nota). Você escolhe os números e confirma. O que está em uso aparece à parte, com o motivo, e não é tocado. Manual: [`scripts/README.md`](scripts/README.md#limparpy).
 
+## Porta ocupada: quem está usando?
+
+Os labs sobem servidores locais (receptor, backend, servidor de WebSocket) em portas fixas, e dois labs podem querer a mesma, por exemplo a 8099. Quando o servidor não sobe por `Address already in use`, descubra quem está na porta antes de trocar de porta ou de parar alguma coisa.
+
+```bash
+lsof -nP -iTCP -sTCP:LISTEN                      # todas as portas TCP escutando: processo, PID, usuário, endereço
+lsof -nP -iTCP:8099 -sTCP:LISTEN                 # só a 8099 (sem saída e código de saída 1 = livre)
+lsof -nP -iUDP:5353                              # UDP não tem LISTEN: liste a porta direto
+ps -o pid,ppid,user,lstart,command -p <PID>      # o comando inteiro, quando começou e o processo pai
+lsof -a -p <PID> -d cwd                          # a pasta de onde ele roda: diz de qual projeto ou lab ele é
+docker ps --filter publish=8099 --format '{{.Names}}\t{{.Ports}}'   # o container que publica a porta
+```
+
+Como ler o resultado:
+
+- **`*:8099`** escuta em todas as interfaces, então outros aparelhos da rede alcançam a porta. **`127.0.0.1:8099`** só aceita conexões da própria máquina, e o emulador chega a ela por `10.0.2.2`. Um lab deve preferir o loopback e usar `0.0.0.0` só para aparelho físico na rede ([`backend/ARQUITETURA_BACKEND.md`](backend/ARQUITETURA_BACKEND.md), linha "Ambiente local").
+- **O `COMMAND` vem cortado em 9 caracteres** (`com.docke`, `Kiro\x20H`). O nome inteiro está no `ps -p <PID>`.
+- **Uma porta publicada por container** aparece no `lsof` como um processo do Docker, não como o servidor de dentro do container. Para saber qual container é, use o `docker ps --filter publish=`.
+- **Portas que já vêm ocupadas:** no macOS, o Receptor AirPlay (`ControlCe`, Central de Controle) ocupa a 5000 e a 7000; ele se desliga em Ajustes → Geral → AirDrop e Handoff. O servidor do `adb` ocupa a 5037, e cada emulador usa um par de portas, como 5554 e 5555. Os daemons do Gradle e as IDEs abrem portas altas aleatórias em `127.0.0.1`.
+- **Sem `sudo`, o `lsof` só mostra os seus processos.** Uma porta ocupada que não aparece na lista é de outro usuário ou do sistema: rode `sudo lsof -nP -iTCP:<porta> -sTCP:LISTEN`.
+- **No Linux,** use `ss -ltnp` (TCP) e `ss -lunp` (UDP). Os processos de outros usuários só aparecem com `sudo`.
+
+O que fazer depois:
+
+- **O processo é seu** (o `cwd` é a pasta do lab que você está estudando): pare-o pelo caminho do lab. Use Ctrl+C no terminal dele, `docker compose down` ou os comandos da seção "Ao terminar" do GUIA. Se não houver outro jeito, use `kill <PID>`, que manda SIGTERM. Use `kill -9` só se o processo não sair, porque ele não deixa o servidor fechar arquivos e sockets.
+- **O processo não é seu** (outro lab, outra sessão do assistente, banco de dados, sistema): não pare. Suba o seu servidor em outra porta, se o lab permitir (por exemplo, `receptor.py servir --porta 8100`, com o DSN e a URL do app apontando para ela). Uma porta livre qualquer: `python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])'`.
+- **Confira no fim:** `lsof -nP -iTCP:<porta> -sTCP:LISTEN` sem saída quer dizer que a porta foi liberada. É a mesma checagem do fim da seção "Ao terminar".
+
 ## Manutenção
 
 - **Atualizar versões:** edite `esqueleto/gradle/libs.versions.toml` (e o `compileSdk`/`gradle-wrapper.properties` se preciso), rode `scripts/novo_projeto.sh <pasta_temporaria>/t testlab TestLab` e `./gradlew :app:assembleDebug :app:testDebugUnitTest` na cópia. Atualize a tabela de stack em `ARQUITETURA.md` §2.
