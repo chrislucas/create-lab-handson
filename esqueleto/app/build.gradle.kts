@@ -65,6 +65,11 @@ dependencies {
   // Rede:        implementation(libs.okhttp); implementation(libs.retrofit); testImplementation(libs.okhttp.mockwebserver)
   // WorkManager: implementation(libs.androidx.work.runtime.ktx); testImplementation(libs.androidx.work.testing)
   // Robolectric: testImplementation(libs.robolectric); testImplementation(libs.androidx.test.core.ktx)
+  // Prints das telas (todo lab com tela, PROMPT §5): plugins { alias(libs.plugins.roborazzi) } e
+  //              testImplementation(libs.robolectric); testImplementation(libs.roborazzi); testImplementation(libs.roborazzi.compose);
+  //              testImplementation(platform(libs.androidx.compose.bom)); testImplementation(libs.androidx.compose.ui.test.junit4);
+  //              debugImplementation(libs.androidx.compose.ui.test.manifest); isIncludeAndroidResources = true e
+  //              app/src/test/resources/robolectric.properties com sdk=35 (GOTCHAS, Robolectric). Testes com @GraphicsMode(NATIVE).
 
   // Testes JVM
   testImplementation(libs.junit)

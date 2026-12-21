@@ -20,6 +20,7 @@ retrofit = "3.0.0"
 work = "2.12.0"
 robolectric = "4.18.1"
 androidxTestCore = "1.7.0"
+roborazzi = "1.81.0"
 
 [libraries]
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "androidxCore" }
@@ -55,8 +56,16 @@ androidx-work-testing = { module = "androidx.work:work-testing", version.ref = "
 # OPCIONAL — testes que precisam de Context na JVM
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
 androidx-test-core-ktx = { module = "androidx.test:core-ktx", version.ref = "androidxTestCore" }
+# OPCIONAL — prints das telas em teste JVM (layout responsivo; PROMPT §5). Exige Robolectric e @GraphicsMode(NATIVE).
+roborazzi = { module = "io.github.takahirom.roborazzi:roborazzi", version.ref = "roborazzi" }
+roborazzi-compose = { module = "io.github.takahirom.roborazzi:roborazzi-compose", version.ref = "roborazzi" }
+# OPCIONAL — testes de Compose (versão pelo BOM: testImplementation(platform(libs.androidx.compose.bom)))
+androidx-compose-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4" }
+androidx-compose-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "androidGradlePlugin" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+# OPCIONAL — record/verify/compareRoborazziDebug
+roborazzi = { id = "io.github.takahirom.roborazzi", version.ref = "roborazzi" }

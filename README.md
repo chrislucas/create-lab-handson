@@ -12,6 +12,7 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | Sigla | Significado |
 |---|---|
 | 2FA | *Two-Factor Authentication*: autenticação em dois fatores |
+| AAR | *Android Archive*: o pacote de uma biblioteca Android (código, recursos e regras de consumo do R8) |
 | ABI | *Application Binary Interface*: contrato binário entre código compilado (arquitetura de CPU no Android: `arm64-v8a`, `x86_64`) |
 | AC | *Accepted*: veredito do juiz, resposta aceita |
 | adb | *Android Debug Bridge*: CLI que fala com emulador e aparelho |
@@ -30,37 +31,49 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | AVD | *Android Virtual Device*: a configuração de um emulador |
 | BFS, DFS | *Breadth-First Search*, *Depth-First Search*: busca em largura e em profundidade |
 | BOM | *Bill of Materials*: uma versão que fixa as de um conjunto de bibliotecas (ex.: Compose BOM) |
+| CAS | *Compare-And-Swap*: troca atômica que só grava se o valor ainda é o que foi lido (base do `AtomicReference` e do `MutableStateFlow.update`) |
+| CCB | Congregação Cristã no Brasil: a igreja cujo ensaio musical o lab Ensaio registra |
 | CDCL | *Conflict-Driven Clause Learning*: técnica dos solvers SAT modernos |
 | CDN | *Content Delivery Network*: rede de servidores que entrega conteúdo estático perto do usuário |
+| CEP | Código de Endereçamento Postal (Brasil) |
 | CI | *Continuous Integration*: integração contínua |
 | CIO | *Coroutine-based I/O*: engine de servidor do Ktor |
 | CLI | *Command-Line Interface* |
 | CMP | *Compose Multiplatform* |
+| CmRDT | *Commutative Replicated Data Type*: CRDT por operações; exige entrega exatamente uma vez e causal |
 | CP | *Constraint Programming*: programação por restrições |
 | CPF | Cadastro de Pessoas Físicas: o documento fiscal brasileiro; dado pessoal que não pode sair na telemetria |
 | CPU, GPU | *Central* / *Graphics Processing Unit* |
+| CRDT | *Conflict-free Replicated Data Type*: estrutura replicada que converge sem coordenação |
 | CRLF | *Carriage Return + Line Feed*: fim de linha do Windows (`\r\n`) |
 | CSES | *Code Submission Evaluation System*: juiz online (CSES Problem Set) |
+| CvRDT | *Convergent Replicated Data Type*: CRDT por estado; o merge é associativo, comutativo e idempotente |
+| DAO | *Data Access Object*: a interface de consultas do Room |
 | DAU | *Daily Active Users*: usuários ativos por dia |
 | DI | *Dependency Injection*: injeção de dependências |
 | DLX | *Dancing Links*: estrutura do Algoritmo X de Knuth para cobertura exata |
 | DNS | *Domain Name System* |
+| DNS-SD | *DNS-Based Service Discovery*: descoberta de serviços por registros DNS (PTR, SRV, TXT) |
 | dp, px | *density-independent pixel* e pixel físico |
+| dpi | *dots per inch*: a densidade da tela (480 dpi = `xxhdpi`, 3 px por dp) |
 | DPO | *Data Protection Officer*: o encarregado de dados pessoais (LGPD, GDPR) |
 | DSL | *Domain-Specific Language* |
 | DSN | *Data Source Name*: a URL do Sentry que diz para onde mandar os eventos e com qual chave |
 | DTO | *Data Transfer Object* |
 | e2e | *end-to-end*: ponta a ponta |
 | EOF | *End Of File*; no heredoc, o marcador que fecha o texto |
+| EPERM | *Operation not permitted*: código de erro do sistema (no Android 17, UDP sem a permissão de rede local) |
+| ETag | *Entity Tag*: identificador de versão de uma resposta HTTP, usado em requisições condicionais |
 | FIFO, LIFO | *First In, First Out* (fila) e *Last In, First Out* (pilha) |
 | FNV | *Fowler–Noll–Vo*: família de funções de hash (FNV-1a) |
-| FTS5 | *Full-Text Search* versão 5: busca textual do SQLite |
+| FTS4, FTS5 | *Full-Text Search* versões 4 e 5: busca textual do SQLite (o Room gera tabelas FTS4 com `@Fts4` e FTS5 com `@Fts5`; o prefixo tem sintaxe diferente nas duas) |
 | GA4 | Google Analytics 4 |
 | GC | *Garbage Collector*: coletor de lixo |
 | gcc, gdb | *GNU Compiler Collection* e *GNU Debugger* |
 | GDPR | *General Data Protection Regulation*: a lei europeia de proteção de dados |
 | gRPC | *gRPC Remote Procedure Calls*: RPC sobre HTTP/2 com Protocol Buffers |
 | HDU | *Hangzhou Dianzi University*: juiz online |
+| HLC | *Hybrid Logical Clock*: relógio híbrido, hora física + contador lógico |
 | HTML | *HyperText Markup Language* |
 | HTTP, HTTPS | *HyperText Transfer Protocol* (*Secure*: sobre TLS) |
 | I/O (IO) | *Input/Output*: entrada e saída (`Dispatchers.IO`) |
@@ -70,6 +83,7 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | IDE | *Integrated Development Environment* |
 | IME | *Input Method Editor*: o teclado virtual |
 | IP | *Internet Protocol* |
+| JAR | *Java Archive* |
 | JDK | *Java Development Kit* |
 | JFR | *JDK Flight Recorder*: gravador de eventos da JVM |
 | JIT | *Just-In-Time*: compilado durante a execução |
@@ -86,12 +100,15 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | KNN | *k-Nearest Neighbors*: os k vizinhos mais próximos |
 | KSP | *Kotlin Symbol Processing*: processamento de anotações em tempo de compilação |
 | KYC | *Know Your Customer*: verificação de identidade do cliente (documento, selfie) |
+| LAN | *Local Area Network*: rede local |
 | LGPD | Lei Geral de Proteção de Dados (Lei 13.709/2018) |
 | LLM | *Large Language Model*: modelo de linguagem (o assistente que gera os labs) |
 | LMK | *Low Memory Killer*: o mecanismo do Android que mata processos quando falta memória |
 | LRU | *Least Recently Used*: política de cache que descarta o menos usado recentemente |
 | LSM-tree | *Log-Structured Merge-tree*: estrutura de armazenamento otimizada para escrita |
+| LWW | *Last-Writer-Wins*: registrador em que a escrita com o maior carimbo vence |
 | M3 | *Material 3* (Material Design 3) |
+| mDNS | *Multicast DNS*: resolução de nomes na rede local sem servidor DNS |
 | ML Kit | *Machine Learning Kit*: biblioteca de ML do Google para apps |
 | MRV | *Minimum Remaining Values*: heurística de backtracking (escolha a variável com menos opções) |
 | ms | milissegundo |
@@ -99,10 +116,18 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | MVI | *Model-View-Intent* |
 | MVP | *Minimum Viable Product*: produto mínimo viável (no kit, não é *Model-View-Presenter*) |
 | MVVM | *Model-View-ViewModel* |
+| NAT | *Network Address Translation*: o roteador (ou a rede do emulador) troca o endereço de quem está atrás dele; multicast não atravessa |
+| NAN | *Neighbor Awareness Networking* (Wi-Fi Aware): descoberta e conexão direta entre aparelhos próximos |
 | NDK | *Native Development Kit*: C/C++ (e Rust) no Android |
+| NIO | *New I/O*: a API de I/O não bloqueante da JVM (`java.nio`) |
 | npm, pip | gerenciadores de pacotes do Node.js e do Python |
+| NSC | *Network Security Config*: o XML do Android que diz quais destinos aceitam HTTP sem TLS e em quais certificados confiar |
+| NSD | *Network Service Discovery*: a API do Android para mDNS/DNS-SD (`NsdManager`) |
+| NTP | *Network Time Protocol*: sincroniza o relógio do aparelho com servidores de hora |
 | OOM | *Out Of Memory*: falta de memória |
+| OR-Set | *Observed-Remove Set*: conjunto CRDT em que a adição vence a remoção concorrente |
 | OS | *Operating System*: sistema operacional |
+| OT | *Operational Transformation*: edição colaborativa que transforma operações concorrentes (Google Docs); alternativa aos CRDTs |
 | OTel | OpenTelemetry: padrão aberto de traces, métricas e logs |
 | p50, p90, p95, p99 | percentis: 50%, 90%, 95% ou 99% das medidas ficam abaixo deste valor |
 | PDF | *Portable Document Format* |
@@ -110,6 +135,8 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | PID | *Process ID*: identificador do processo |
 | PII | *Personally Identifiable Information*: dado que identifica uma pessoa (nome, e-mail, CPF) |
 | PIN | *Personal Identification Number* |
+| PK | *Primary Key*: chave primária |
+| PN | *Positive-Negative Counter* (PN-Counter): contador CRDT com uma parcela de incrementos e outra de decrementos por réplica |
 | PR | *Pull Request*: pedido de revisão e merge de um branch |
 | PSS, RSS | *Proportional Set Size* e *Resident Set Size*: memória do processo (o PSS divide as páginas compartilhadas entre os processos que as usam) |
 | pt-BR | português do Brasil (etiqueta de locale) |
@@ -125,6 +152,7 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | RUM | *Real User Monitoring*: medição do desempenho na experiência real dos usuários |
 | SAT | *Boolean Satisfiability*: satisfatibilidade booleana |
 | SDK | *Software Development Kit* |
+| SEC | *Strong Eventual Consistency*: réplicas que receberam as mesmas atualizações estão no mesmo estado |
 | SIGINT, SIGKILL, SIGSEGV, SIGTERM | sinais POSIX: interromper (o Ctrl+C), matar o processo (não pode ser tratado), acesso inválido à memória (o crash nativo) e pedir que termine (pode ser tratado) |
 | SLI, SLO | *Service Level Indicator* (a medida, ex.: % de pagamentos concluídos) e *Service Level Objective* (a meta para ela) |
 | SPOJ | *Sphere Online Judge* |
@@ -132,6 +160,8 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | SR (latch) | *Set-Reset*: o latch básico de memória com duas portas NOR |
 | SRE | *Site Reliability Engineering*: a disciplina, e o time, de confiabilidade em produção |
 | SSE | *Server-Sent Events*: fluxo de eventos do servidor para o cliente sobre HTTP |
+| SSS | *Symposium on Stabilization, Safety, and Security of Distributed Systems*: a conferência do artigo dos CRDTs (2011) |
+| SYN | *synchronize*: o primeiro segmento de uma conexão TCP |
 | TAOCP | *The Art of Computer Programming*, de Donald Knuth |
 | TCP | *Transmission Control Protocol* |
 | TLE | *Time Limit Exceeded*: veredito do juiz, passou do tempo |
@@ -141,6 +171,10 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | TTID, TTFD | *Time To Initial Display* e *Time To Full Display*: tempo até o primeiro quadro e até a tela pronta (`reportFullyDrawn()`) |
 | TTL | *Time To Live*: tempo de vida de um dado em cache |
 | TUI | *Text-based User Interface*: interface no terminal |
+| TXT | registro DNS de texto livre (chave=valor); no DNS-SD, os metadados do serviço anunciado |
+| UDP | *User Datagram Protocol* |
+| UE | União Europeia |
+| UF | Unidade da Federação: o estado brasileiro (SP, MG…) |
 | UI | *User Interface* |
 | UID | *User ID*: o identificador numérico do usuário no Unix (no Android, um por app) |
 | ULA | Unidade Lógica e Aritmética (em inglês, ALU) |
