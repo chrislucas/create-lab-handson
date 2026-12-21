@@ -1,4 +1,4 @@
-.PHONY: list run test test-all lint bench juiz install desktop web android ios
+.PHONY: list run test test-all lint bench juiz install desktop web android ios prints prints-verificar
 
 # make run EXP=<experimento> ARGS="--seed 7 --trace"
 EXP ?= instrumentos
@@ -29,6 +29,14 @@ ios:
 # Rápido (JVM): núcleo + ViewModel + teste de UI no Desktop.
 test:
 	./gradlew :core:jvmTest :shared:jvmTest
+
+# Prints das telas (Roborazzi, no Desktop): grava as referências / falha se alguma tela mudou.
+# O make test roda os testes de print sem gravar nem comparar.
+prints:
+	./gradlew :shared:recordRoborazziJvm
+
+prints-verificar:
+	./gradlew :shared:verifyRoborazziJvm
 
 # Todos os alvos: JVM, Android (host), iOS (simulador; só no macOS) e Wasm (Node no :core, Chrome no :shared).
 test-all:
