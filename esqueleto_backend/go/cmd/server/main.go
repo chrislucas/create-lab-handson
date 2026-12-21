@@ -17,7 +17,9 @@ import (
 
 func main() {
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
-	addr := envOr("ADDR", "127.0.0.1:8080") // 0.0.0.0:8080 para o emulador alcançar via 10.0.2.2
+	// O emulador alcança o 127.0.0.1 do computador pelo endereço 10.0.2.2: não precisa de 0.0.0.0.
+	// 0.0.0.0 expõe o servidor à rede local; use só para um aparelho físico no mesmo Wi-Fi.
+	addr := envOr("ADDR", "127.0.0.1:8080")
 	debug := os.Getenv("DEBUG") == "1"
 
 	deps := app.Deps{Clock: clock.System{}, Logger: logger, Debug: debug}

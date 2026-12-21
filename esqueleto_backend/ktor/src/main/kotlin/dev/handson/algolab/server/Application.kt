@@ -17,11 +17,13 @@ import kotlinx.serialization.Serializable
 data class Health(val status: String, @SerialName("now_ms") val nowMs: Long)
 
 fun main() {
+  // O emulador alcança o 127.0.0.1 do computador pelo endereço 10.0.2.2: não precisa de 0.0.0.0.
+  // HOST=0.0.0.0 expõe o servidor à rede local; use só para um aparelho físico no mesmo Wi-Fi.
+  val host = System.getenv("HOST") ?: "127.0.0.1"
   val port = System.getenv("PORT")?.toIntOrNull() ?: 8080
   val clock = if (System.getenv("CLOCK") == "manual") ManualClock() else SystemClock
   val graph = AppGraph(clock, debug = System.getenv("DEBUG") == "1")
-  // 0.0.0.0: o emulador Android chega por 10.0.2.2 → interface do host.
-  embeddedServer(Netty, port = port, host = "0.0.0.0") { module(graph) }.start(wait = true)
+  embeddedServer(Netty, port = port, host = host) { module(graph) }.start(wait = true)
 }
 
 /** O servidor inteiro. Os testes sobem este mesmo módulo em memória (testApplication). */

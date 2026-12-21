@@ -120,7 +120,7 @@ O `ARQUITETURA.md` do projeto diz o que mudaria em cada fase **para aquele tema*
 | Rede | timeout, retry com backoff só para operações idempotentes, estado offline | idempotência, `Retry-After` em 429/503 |
 | Segredos | Android Keystore; nunca em `SharedPreferences` puro nem em log | cifrados em repouso; rotação |
 | Versões | app antigo continua em produção | compatibilidade com N versões; `min_app_version` quando inevitável |
-| Ambiente local | emulador fala com o host por `10.0.2.2` (ou `adb reverse`); HTTP só em debug | porta por variável de ambiente; `0.0.0.0` só em dev |
+| Ambiente local | emulador fala com o host por `10.0.2.2` (ou `adb reverse`); HTTP só em debug | endereço e porta por variável de ambiente; `127.0.0.1` em dev (o emulador chega por `10.0.2.2`), `0.0.0.0` só para aparelho físico na rede |
 
 ## 12. Desvios conscientes
 
