@@ -141,6 +141,8 @@
 - **PIN no emulador:** `adb shell locksettings set-pin 1234` e, no fim, `locksettings clear --old 1234`. Anote antes `locksettings get-disabled`.
 - **As tasks `connected*` do Gradle de OUTRO projeto (ex.: macrobenchmark do usuário num aparelho físico) também instalam e instrumentam o emulador do lab**, se ele estiver ligado: o `uiautomator dump` do lab morre com `registerUiTestAutomationService` (já há uma `UiAutomation` registrada) e o app do lab vai para segundo plano. Confira `ps aux | grep 'am instrument'` e `adb shell pm list packages`, espere terminar, e desligue o emulador do lab assim que acabar o 🔬.
 - **`uiautomator dump` pode omitir um `Text` visível** (a 3ª linha de um `Card` com três `Text`, no Computed Lab). Antes de concluir que algo não apareceu, tire um `screencap`.
+- **Emulador headless e a main bloqueada:** `uiautomator dump` trava enquanto a thread principal está bloqueada (cenário de ANR), e o diálogo de ANR não aparece sem janela: o sistema registra `ANR in …`, o app se recupera e o ANR v2 (`ApplicationExitInfo`) não gera evento. Prove o formato do evento na JVM (Robolectric, item da seção Sentry) e deixe o 🔬 de ANR para um emulador com janela ou aparelho.
+- **`./gradlew --stop` para todos os daemons daquela versão do Gradle**, inclusive os de outros projetos do usuário. Para "parar só o que é seu", anote o PID do daemon (`jps -l` / `pgrep -f GradleDaemon` antes e depois do build) e mate esse PID.
 - **AVD de tablet (`Pixel_Tablet`) é 2560×1600 em paisagem:** `input swipe` com coordenadas de telefone (y=1800) cai fora da tela e não rola nada, sem erro. Use `wm size` para escolher as coordenadas.
 
 **Câmera e leitor de QR code**
@@ -192,6 +194,16 @@
 - Dependência nova no meio do GUIA (`go get`, `uv add`): o `reproduzir` não roda a ferramenta. Mostre o comando e o trecho do `go.mod`/`pyproject` ao leitor, e aplique `go.mod`/`go.sum` (ou `uv.lock`) com `@@edit` **ocultos**, gerados do diff entre as snapshots.
 - Solução apagada e o GUIA precisa de mais um passo: o GUIA publicado + o esqueleto reconstroem as snapshots (blocos inteiros por caminho e os `diff` "(o que muda)" aplicados em ordem). Rode `ruff format` nas snapshots Python se o GUIA antigo perdeu linhas em branco, confira `gerar` contra o GUIA publicado (ignorando linhas em branco) e só então altere.
 - `guia.py`: o rótulo de raiz é **uma letra só** (`@@BT …@@` não é marcador). Num lab com dois lados, uma raiz só (`--raiz R=`) com caminhos completos (`@@R backend/src/… @p3@@`) resolve, e o rótulo do bloco já sai com o caminho a partir de `03_projeto_pratico/`, como o `PROMPT_BACKEND` pede.
+
+## Sentry (SDK Android, receptor local)
+
+- **Receptor local no lugar do sentry.io:** o DSN `http://<chave>@10.0.2.2:<porta>/<id>` faz o SDK mandar envelopes para `POST /api/<id>/envelope/` (gzip). Um servidor com a biblioteca padrão do Python basta; nada sai da máquina. No plugin Gradle do Sentry, desligue todos os uploads (mapping, source context): o plugin 6.29.0 funciona com AGP 9.5 assim.
+- **O mesmo crash chega duas vezes:** na hora e de novo, do cache, ao reabrir o app (mesmo `event_id`, ~4 s depois). Receptores e contagens caseiras precisam deduplicar por `event_id`.
+- **`sentry-okhttp` escolhe o pai do span `http.client` com `Platform.isAndroid()`:** no aparelho é a transação; na JVM/Robolectric, o span ativo. Um teste de hierarquia de spans na JVM não prova o comportamento do aparelho.
+- **Client reports só saem pelo transporte HTTP do SDK:** um `ITransport` próprio não os recebe. Para testar descarte (amostragem, `beforeSend`, 429), use MockWebServer.
+- **ANR v2 testável no Robolectric:** `ShadowActivityManager.ApplicationExitInfoBuilder` + `setTraceInputStream`.
+- **`Sentry.getCurrentScopes().options` é `SentryOptions`:** faça cast para `SentryAndroidOptions` para ler os campos Android.
+- **`robolectric.properties` com `application=android.app.Application`:** senão o `Application` do app inicia o Sentry em todo teste.
 
 ## Backend (qualquer stack)
 
