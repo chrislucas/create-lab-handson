@@ -4,3 +4,4 @@
 *.prof
 *.pprof
 .juiz/
+.DS_Store

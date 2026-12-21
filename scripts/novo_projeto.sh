@@ -56,7 +56,7 @@ if [[ -d "$DEST" && -n "$(ls -A "$DEST" 2>/dev/null)" ]]; then
 fi
 
 mkdir -p "$DEST"
-rsync -a --exclude build --exclude .gradle --exclude .idea --exclude .kotlin --exclude local.properties "$SRC/" "$DEST/"
+rsync -a --exclude build --exclude .gradle --exclude .idea --exclude .kotlin --exclude local.properties --exclude .DS_Store "$SRC/" "$DEST/"
 
 # Pastas de pacote
 for set in main test; do
