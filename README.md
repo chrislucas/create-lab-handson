@@ -116,8 +116,8 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | MVI | *Model-View-Intent* |
 | MVP | *Minimum Viable Product*: produto mínimo viável (no kit, não é *Model-View-Presenter*) |
 | MVVM | *Model-View-ViewModel* |
-| NAT | *Network Address Translation*: o roteador (ou a rede do emulador) troca o endereço de quem está atrás dele; multicast não atravessa |
 | NAN | *Neighbor Awareness Networking* (Wi-Fi Aware): descoberta e conexão direta entre aparelhos próximos |
+| NAT | *Network Address Translation*: o roteador (ou a rede do emulador) troca o endereço de quem está atrás dele; multicast não atravessa |
 | NDK | *Native Development Kit*: C/C++ (e Rust) no Android |
 | NIO | *New I/O*: a API de I/O não bloqueante da JVM (`java.nio`) |
 | npm, pip | gerenciadores de pacotes do Node.js e do Python |
@@ -137,6 +137,7 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | PIN | *Personal Identification Number* |
 | PK | *Primary Key*: chave primária |
 | PN | *Positive-Negative Counter* (PN-Counter): contador CRDT com uma parcela de incrementos e outra de decrementos por réplica |
+| POSIX | *Portable Operating System Interface*: o padrão de interface dos sistemas Unix (sinais, processos, arquivos) |
 | PR | *Pull Request*: pedido de revisão e merge de um branch |
 | PSS, RSS | *Proportional Set Size* e *Resident Set Size*: memória do processo (o PSS divide as páginas compartilhadas entre os processos que as usam) |
 | pt-BR | português do Brasil (etiqueta de locale) |
