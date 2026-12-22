@@ -12,6 +12,7 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | Sigla | Significado |
 |---|---|
 | 2FA | *Two-Factor Authentication*: autenticação em dois fatores |
+| A/B | comparação de duas variantes com tudo o mais igual |
 | AAR | *Android Archive*: o pacote de uma biblioteca Android (código, recursos e regras de consumo do R8) |
 | ABI | *Application Binary Interface*: contrato binário entre código compilado (arquitetura de CPU no Android: `arm64-v8a`, `x86_64`) |
 | AC | *Accepted*: veredito do juiz, resposta aceita |
@@ -19,11 +20,13 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | AES-GCM | *Advanced Encryption Standard* em *Galois/Counter Mode*: cifra simétrica autenticada |
 | AFN | Autômato Finito Não determinístico |
 | AGP | *Android Gradle Plugin* |
+| AIDL | *Android Interface Definition Language*: a linguagem que descreve a interface de um serviço chamado de outro processo (Binder) |
 | ANR | *Application Not Responding*: a main thread travada por tempo demais |
 | AOSP | *Android Open Source Project* |
 | AOT | *Ahead-Of-Time*: compilado (ou cacheado) antes da execução |
 | API | *Application Programming Interface* |
 | APK | *Android Package*: o pacote instalável do app |
+| ART | *Android Runtime*: a máquina que executa o app (compila o dex com AOT ou JIT) |
 | ASan, TSan, UBSan | *AddressSanitizer*, *ThreadSanitizer*, *UndefinedBehaviorSanitizer*: instrumentação do compilador que acusa erro de memória, *data race* e comportamento indefinido |
 | ASCII | *American Standard Code for Information Interchange* |
 | ASP.NET | *Active Server Pages .NET*: framework web da Microsoft |
@@ -31,6 +34,7 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | AVD | *Android Virtual Device*: a configuração de um emulador |
 | BFS, DFS | *Breadth-First Search*, *Depth-First Search*: busca em largura e em profundidade |
 | BOM | *Bill of Materials*: uma versão que fixa as de um conjunto de bibliotecas (ex.: Compose BOM) |
+| BTC, ETH | Bitcoin e Ether, as criptomoedas cujas cotações o lab Offline usa (`BTC-USD`, `ETH-USD`) |
 | CAS | *Compare-And-Swap*: troca atômica que só grava se o valor ainda é o que foi lido (base do `AtomicReference` e do `MutableStateFlow.update`) |
 | CCB | Congregação Cristã no Brasil: a igreja cujo ensaio musical o lab Ensaio registra |
 | CDCL | *Conflict-Driven Clause Learning*: técnica dos solvers SAT modernos |
@@ -47,9 +51,12 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | CRDT | *Conflict-free Replicated Data Type*: estrutura replicada que converge sem coordenação |
 | CRLF | *Carriage Return + Line Feed*: fim de linha do Windows (`\r\n`) |
 | CSES | *Code Submission Evaluation System*: juiz online (CSES Problem Set) |
+| CSV | *Comma-Separated Values*: texto em linhas com campos separados por vírgula |
+| CV | coeficiente de variação: desvio padrão dividido pela média (o microbenchmark mostra em %) |
 | CvRDT | *Convergent Replicated Data Type*: CRDT por estado; o merge é associativo, comutativo e idempotente |
 | DAO | *Data Access Object*: a interface de consultas do Room |
 | DAU | *Daily Active Users*: usuários ativos por dia |
+| dex | *Dalvik Executable*: o bytecode do Android dentro do APK |
 | DI | *Dependency Injection*: injeção de dependências |
 | DLX | *Dancing Links*: estrutura do Algoritmo X de Knuth para cobertura exata |
 | DNS | *Domain Name System* |
@@ -64,13 +71,19 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | EOF | *End Of File*; no heredoc, o marcador que fecha o texto |
 | EPERM | *Operation not permitted*: código de erro do sistema (no Android 17, UDP sem a permissão de rede local) |
 | ETag | *Entity Tag*: identificador de versão de uma resposta HTTP, usado em requisições condicionais |
+| FAB | *Floating Action Button*: o botão flutuante do Material |
+| ext4, f2fs | sistemas de arquivos da partição `/data` do Android (o custo do `fsync` depende deles) |
 | FIFO, LIFO | *First In, First Out* (fila) e *Last In, First Out* (pilha) |
+| FIN, RST | os sinais do TCP que encerram uma conexão (*finish*, fim ordenado; *reset*, fim abrupto). Conexão que some sem nenhum dos dois fica "meio aberta" |
+| FK | *Foreign Key*: chave estrangeira (coluna que aponta para a chave de outra tabela) |
 | FNV | *Fowler–Noll–Vo*: família de funções de hash (FNV-1a) |
+| FTS | *Full-Text Search*: busca textual por índice invertido (no SQLite, FTS4 e FTS5) |
 | FTS4, FTS5 | *Full-Text Search* versões 4 e 5: busca textual do SQLite (o Room gera tabelas FTS4 com `@Fts4` e FTS5 com `@Fts5`; o prefixo tem sintaxe diferente nas duas) |
 | GA4 | Google Analytics 4 |
 | GC | *Garbage Collector*: coletor de lixo |
 | gcc, gdb | *GNU Compiler Collection* e *GNU Debugger* |
 | GDPR | *General Data Protection Regulation*: a lei europeia de proteção de dados |
+| GMD | *Gradle Managed Device*: emulador criado e controlado pelo Gradle |
 | gRPC | *gRPC Remote Procedure Calls*: RPC sobre HTTP/2 com Protocol Buffers |
 | HDU | *Hangzhou Dianzi University*: juiz online |
 | HLC | *Hybrid Logical Clock*: relógio híbrido, hora física + contador lógico |
@@ -83,7 +96,9 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | IDE | *Integrated Development Environment* |
 | IME | *Input Method Editor*: o teclado virtual |
 | IP | *Internet Protocol* |
+| ISO 8601 | o padrão de data e hora em texto (`2026-12-22T12:00:34Z`) |
 | JAR | *Java Archive* |
+| JDBC | *Java Database Connectivity*: a API bloqueante de acesso a banco da JVM |
 | JDK | *Java Development Kit* |
 | JFR | *JDK Flight Recorder*: gravador de eventos da JVM |
 | JIT | *Just-In-Time*: compilado durante a execução |
@@ -126,6 +141,7 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | NTP | *Network Time Protocol*: sincroniza o relógio do aparelho com servidores de hora |
 | OOM | *Out Of Memory*: falta de memória |
 | OR-Set | *Observed-Remove Set*: conjunto CRDT em que a adição vence a remoção concorrente |
+| ORM | *Object-Relational Mapping*: biblioteca que mapeia tabelas para objetos (Exposed, Hibernate, Room) |
 | OS | *Operating System*: sistema operacional |
 | OT | *Operational Transformation*: edição colaborativa que transforma operações concorrentes (Google Docs); alternativa aos CRDTs |
 | OTel | OpenTelemetry: padrão aberto de traces, métricas e logs |
@@ -137,8 +153,10 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | PIN | *Personal Identification Number* |
 | PK | *Primary Key*: chave primária |
 | PN | *Positive-Negative Counter* (PN-Counter): contador CRDT com uma parcela de incrementos e outra de decrementos por réplica |
+| PNG | *Portable Network Graphics*: formato das capturas de tela |
 | POSIX | *Portable Operating System Interface*: o padrão de interface dos sistemas Unix (sinais, processos, arquivos) |
 | PR | *Pull Request*: pedido de revisão e merge de um branch |
+| PRAGMA | comando de configuração e inspeção do SQLite (`PRAGMA journal_mode`); não é sigla |
 | PSS, RSS | *Proportional Set Size* e *Resident Set Size*: memória do processo (o PSS divide as páginas compartilhadas entre os processos que as usam) |
 | pt-BR | português do Brasil (etiqueta de locale) |
 | QA | *Quality Assurance*: o time ou a etapa de testes de qualidade |
@@ -160,7 +178,9 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | SQL | *Structured Query Language* |
 | SR (latch) | *Set-Reset*: o latch básico de memória com duas portas NOR |
 | SRE | *Site Reliability Engineering*: a disciplina, e o time, de confiabilidade em produção |
+| SSD | *Solid-State Drive*: disco de memória flash |
 | SSE | *Server-Sent Events*: fluxo de eventos do servidor para o cliente sobre HTTP |
+| SSRF | *Server-Side Request Forgery*: fazer o servidor buscar um endereço que o atacante não alcança (rede interna, metadados da nuvem) |
 | SSS | *Symposium on Stabilization, Safety, and Security of Distributed Systems*: a conferência do artigo dos CRDTs (2011) |
 | SYN | *synchronize*: o primeiro segmento de uma conexão TCP |
 | TAOCP | *The Art of Computer Programming*, de Donald Knuth |
@@ -186,6 +206,7 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | UUID | *Universally Unique Identifier*: identificador de 128 bits (o `event_id` do Sentry é um UUID sem hífens) |
 | UVa | *Universidad de Valladolid*: o juiz online UVa |
 | VM | *Virtual Machine* (JVM, VM do colima); nas tabelas de Android, abreviação de *ViewModel* |
+| VPN | *Virtual Private Network*: rede privada sobre a internet; no Android, mais uma `Network` ao lado do Wi-Fi e do celular |
 | W3C | *World Wide Web Consortium*: o órgão de padrões da web (W3C Trace Context: `traceparent`, `baggage`) |
 | WA | *Wrong Answer*: veredito do juiz, resposta errada |
 | WAL | *Write-Ahead Logging*: modo de journal do SQLite |

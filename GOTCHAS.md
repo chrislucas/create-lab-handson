@@ -33,6 +33,8 @@
 - **ViewModel criado num inicializador de campo do teste** nasce antes de a `MainDispatcherRule` trocar o `Dispatchers.Main`: o `viewModelScope` fica com o Main de verdade. Crie o ViewModel dentro do teste (ou num `@Before`).
 - **`debounce` depois de `filterNotNull`** (`map { it.draft }.filterNotNull().debounce(ms)`): o `null` que encerra o rascunho não passa pelo debounce, e o último texto ainda é emitido depois que a pessoa escolheu uma sugestão. A ordem certa é `distinctUntilChanged().debounce(ms).filterNotNull()`.
 - **Testar `flatMapLatest` × `flatMapMerge` num autocompletar:** uma busca falsa com atraso por texto (500 ms para até 3 caracteres, 50 ms para os demais) e `runTest` mostram a resposta velha sobrescrevendo a nova. Com latência igual para tudo, o teste passa com o operador errado.
+- **`callbackFlow { … }.buffer(64, DROP_OLDEST)` com coletor lento entrega 65 itens, não 64:** o primeiro vai direto para o coletor que já esperava, e o buffer guarda os 64 mais novos. Num teste, espere `[m0, m36, m37, …]` para 100 envios.
+- **Ktor 3, `client.webSocket { for (frame in incoming) … }` dentro de `flow { }` (🔬 3.6.2, CIO):** handshake recusado lança `WebSocketException` (é `IllegalStateException`, não `IOException`); servidor que fecha termina o `for` sem erro; conexão que cai lança `CancellationException: Channel was cancelled` com a coleta viva, que `retry` ignora. → `channelFlow`, `catch` das três e `ensureActive()` para separar o cancelamento de quem coleta. E `pingInterval` virou `Duration?` de extensão (`import io.ktor.client.plugins.websocket.pingInterval`; `pingInterval = 15.seconds`).
 
 ## Compose / Material 3
 
@@ -71,6 +73,8 @@
 - Precisa de `testOptions.unitTests.isIncludeAndroidResources = true`.
 - **Não há Android Keystore de verdade.** Esconda a chave atrás de uma interface e use uma em memória nos testes. Cuidado: o `AndroidKeysetManager` do Tink não falha sem Keystore; ele grava a chave **em claro** e os testes passam.
 - **Room 3 + `BundledSQLiteDriver` na JVM pura: `@Upsert` que cai num conflito lança `android.database.SQLException`** (o Room usa a classe do Android para detectar o conflito, e o stub do `android.jar` não serve). Testes de DAO com upsert vão no Robolectric; inserts simples rodam na JVM pura.
+- **`ConnectivityManager` no Robolectric 4.18:** os callbacks ficam guardados (`shadowOf(cm).networkCallbacks`) e quem os chama é o teste; `registerDefaultNetworkCallback` e `registerNetworkCallback(request)` caem no mesmo conjunto. Alguns setters chamam `onAvailable` sozinhos → `shadow.setNetworkCallbacksEnabled(false)`. `activeNetwork` é a rede cujo `netId` é o **tipo** da `NetworkInfo` ativa: crie as redes com `ShadowNetwork.newInstance(TYPE_WIFI)` / `(TYPE_MOBILE)`.
+- **`shadowOf(receiver).onReceive(…)` não cria `PendingResult`:** `goAsync()` devolve `null` e o receiver estoura NPE. `ShadowBroadcastPendingResult.create` é package-private e `setPendingResult` é API oculta → um auxiliar com `ReflectionHelpers` (modelo: `testing/Broadcasts.kt` do lab `flow/callback-flow-aviso-desconexao`); `shadowOf(pending).future` completa no `finish()`.
 
 ## Testes de UI do Compose na JVM (Robolectric)
 
@@ -114,6 +118,26 @@
 - **`SemanticsNode.boundsInRoot` é cortado pela área visível**: abaixo da dobra da tela vira um retângulo vazio, e "está dentro do botão?" passa ou falha por acaso. Para geometria, use `Rect(positionInRoot, size.toSize())`.
 - **A fonte do aparelho não é a do Robolectric.** A da Samsung é mais larga que a Roboto: "Só neste aparelho" quebrava no Galaxy S25 e cabia no teste. Dê folga nos limites e termine o passo de layout num telefone de verdade.
 - **Roborazzi (1.81 com AGP 9.5):** o `captureRoboImage` **não faz nada** no `testDebugUnitTest`; grave com `recordRoborazziDebug` (ou `-Proborazzi.test.record=true`), compare com `verifyRoborazziDebug` (falha) ou `compareRoborazziDebug` (gera `<nome>_compare.png` em `build/outputs/roborazzi`). O caminho do `captureRoboImage("src/test/screenshots/x.png")` é relativo ao módulo. O print é só a janela: num formulário longo, faça um print por parte (`performScrollTo()` antes), senão a regressão abaixo da dobra passa.
+- **Regra "nada passa da borda" acusa campo de texto de uma linha** com conteúdo longo (`nó 2105 passa da borda (64..3029 px numa tela de 640 px)`): o texto rola por dentro do campo. Ignore o nó que tem `SemanticsProperties.EditableText` e os descendentes dele.
+
+## Room 2.8 e SQLite (lab `performance/performance-room`)
+
+- **Robolectric não reproduz os PRAGMAs do aparelho.** Na JVM o Room em WAL abre com `synchronous=0`, e `JournalMode.TRUNCATE` responde `journal_mode=memory`: WAL × TRUNCATE dão o mesmo tempo. Nos aparelhos: WAL com `synchronous=1`, TRUNCATE com `synchronous=2`; a diferença de tempo foi 7–18× no emulador (Pixel Tablet, API 36, ext4) e só 1,8–2,6× no Galaxy S25 (API 37, f2fs). Na JVM prove comportamento (leitor espera ou não, com portão); tempo só no aparelho.
+- **Teste com thread real não usa `runTest`:** `withTimeout` dentro dele corre no relógio virtual. Use `runBlocking`. Leitor como filho de `withTimeoutOrNull` com o escritor esperando um portão trava em TRUNCATE: leitor em escopo próprio, confira `isCompleted`, abra o portão, depois `await`.
+- **`db.query("PRAGMA …")` do framework é preguiçoso:** sem `moveToFirst()` o PRAGMA não roda (`wal_checkpoint(TRUNCATE)` seguido de `close()` não faz nada).
+- **`DELETE` + `VACUUM` deixa o `-wal` com `journal_size_limit` (524 288 bytes); só `PRAGMA wal_checkpoint(TRUNCATE)` zera.** Com `auto_vacuum=1` (padrão do Android) o `.db` encolhe no commit do `DELETE` no emulador (API 36); no Galaxy S25 (SQLite 3.50.6) o arquivo só encolhe no checkpoint.
+- **Mutação em `@Entity` reescreve `schemas/…/N.json`**, e desfazer o código não restaura o JSON. Restaure do snapshot e confira com `cmp`. O Room não percebe índice apagado por `DROP INDEX` ao reabrir, nem valida o nome de índices `index_*` na migração (só as colunas).
+- **`MigrationTestHelper` na JVM (AGP 9.5):** `sourceSets["test"].assets` não chega ao Robolectric (`Cannot find the schema file in the assets folder`). Funciona com os schemas nos assets de **debug**: `android.sourceSets.getByName("debug").assets.directories.add("$projectDir/schemas")`. Ao subir a versão do banco, rode `assembleDebug` antes dos testes (o `N.json` novo ainda não existe na primeira passada). `context.deleteDatabase` no `@Before`.
+- **Emulador e telefone discordam em medidas de SQLite:** o `fsync` do emulador custa ≈ 25× mais que o do S25 (domina o commit em TRUNCATE só no emulador) e a CursorWindow tem 2 MiB no emulador e no Robolectric e 4 MiB no S25. Não escreva conclusão de teoria com um aparelho só.
+- **Microbenchmark sobrescreve `/data/misc/perfetto-traces/trace_output.pb`** (caminho fixo): no S25 apagou um trace de 39 GB que já estava lá. Avise antes de rodar em aparelho de alguém.
+- **Perfil de trabalho:** `pm list packages` sem `--user 0` dá `SecurityException`.
+- **Linha maior que a CursorWindow derruba todo `SELECT *` da tabela** (`SQLiteBlobTooBigException: Row too big to fit into CursorWindow`), inclusive lista e detalhes de outra feature: projete sem a coluna grande.
+- **`PagingData.from(list)` sem `LoadStates` deixa a tela em `Loading`** e trava o `asSnapshot()`; passe `sourceLoadStates`.
+- **Microbenchmark instalado por `adb install`** falha com `ERRORS (not suppressed): NOT-AOT-COMPILED`; `suppressErrors EMULATOR` não resolve. Rode `adb shell cmd package compile -m speed -f <pacote>.test` antes do `am instrument`. Módulo `:benchmark` dependendo de `:app` dá `Type androidx.activity.ktx.R is defined multiple times`: dependa só do módulo de biblioteca.
+- **`--rerun` do Gradle vale só para a task imediatamente anterior**; no fim da linha, só a última reexecuta. Para repetir testes: `:app:testDebugUnitTest --rerun`.
+- **Vigia `( sleep N; pkill … ) &` com a saída num pipe segura o comando por N segundos:** ponha `exec >/dev/null` no vigia e mate o `sleep` ao terminar.
+- **Compose na JVM:** `mainClock.autoAdvance = false` logo depois de um clique que navega faz o nó seguinte "não existir" (chame `waitForIdle()` antes); `performScrollToNode` com o relógio parado e um snackbar aberto trava. Alvo de toque se mede com `touchBoundsInRoot`. `LazyVerticalGrid` não iguala a altura das células da linha. Moeda pt-BR usa U+00A0 entre `R$` e o número.
+- **Compose BOM 2026.02 (Material 3 1.4) não traz `material-icons-core`:** `Icons.Default.*` não compila; use drawables vetoriais ou declare a dependência.
 
 ## Emulador e `adb`
 
@@ -176,6 +200,8 @@
 - **mDNS não sai do emulador** (a rede dele é uma NAT): descoberta entre aparelhos só com aparelho de verdade. O computador faz o papel do segundo aparelho com `dns-sd -B _servico._tcp local.`, `dns-sd -L "<nome>" _servico._tcp local.` (mostra o TXT) e `dns-sd -R "<nome>" _servico._tcp local. <porta> chave=valor` (anuncia).
 - **macOS: *Rede Local* em Ajustes > Privacidade bloqueia o terminal** que não tem a permissão: conexões que o computador inicia para a LAN dão `No route to host` (até `ping` no roteador), mas as que chegam a ele funcionam, e o `dns-sd` também (passa pelo `mDNSResponder`). Faça o aparelho iniciar a conexão, ou ligue a permissão do terminal.
 - **Telefone com perfil de trabalho (Samsung):** `adb install` instala para todos os usuários e pode pedir confirmação; use `adb install --user 0` e `adb uninstall --user 0 <pacote>`. **Nunca use `keyevent BACK` para sair do app:** no telefone pessoal, a próxima tela é de outro app (mensagens!). Saia pelo "Voltar" do app ou com `am force-stop` + `am start`. O teclado da Samsung não fecha com `keyevent 111` (ESC); o BACK só fecha o teclado se `dumpsys input_method | grep mInputShown` disser `true`.
+- **A porta 5554 pode estar ocupada pelo emulador de outra sessão:** suba o seu com `-port 5558` e use `-s emulator-5558` em tudo. `adb devices` antes, e nunca mate um emulador que você não subiu.
+- **Troca de rede vista pelo `registerDefaultNetworkCallback` (🔬 API 33):** ao desligar o Wi-Fi com dados móveis ativos chega `onLost` e, ~50 ms depois, `onAvailable` da outra rede; ao sair do modo avião a rede passa ~400 ms sem `VALIDATED`. Teste de aviso "offline" precisa de tolerância. Comandos: `adb shell svc wifi disable|enable`, `adb shell cmd connectivity airplane-mode enable|disable`.
 
 ## Rust / JNI no app
 
@@ -193,6 +219,8 @@
 
 - **`mockwebserver3`**: `MockResponse` é imutável → `MockResponse.Builder().code(500).headersDelay(5, TimeUnit.SECONDS).build()`; `RecordedRequest.body` é `ByteString?` (`.utf8()`); `takeRequest(2, TimeUnit.SECONDS)` não trava o teste para sempre.
 - Teste de cancelamento de chamada HTTP: use `runBlocking` + `Dispatchers.IO` (tempo **real**) e um servidor que segura a resposta; meça o `cancelAndJoin()`.
+- **WebSocket no `mockwebserver3`:** `MockResponse.Builder().webSocketUpgrade(listener)`. O listener do servidor precisa responder ao `onClosing` com `webSocket.close(code, reason)`; sem isso o fechamento não completa e o `close()` do servidor falha com `Gave up waiting for queue to shut down`.
+- **WebSocket público da Blockchain.com (`wss://ws.blockchain.info/mercury-gateway/v1/ws`) responde HTTP 400 sem o cabeçalho `Origin: https://exchange.blockchain.com`** (🔬 22/12/2026), e manda `updated` sem `last_trade_price` quando só o volume muda.
 
 ## Medições
 
@@ -217,6 +245,8 @@
 - Solução apagada e o GUIA precisa de mais um passo: o GUIA publicado + o esqueleto reconstroem as snapshots (blocos inteiros por caminho e os `diff` "(o que muda)" aplicados em ordem). Rode `ruff format` nas snapshots Python se o GUIA antigo perdeu linhas em branco, confira `gerar` contra o GUIA publicado (ignorando linhas em branco) e só então altere.
 - `guia.py`: o rótulo de raiz é **uma letra só** (`@@BT …@@` não é marcador). Num lab com dois lados, uma raiz só (`--raiz R=`) com caminhos completos (`@@R backend/src/… @p3@@`) resolve, e o rótulo do bloco já sai com o caminho a partir de `03_projeto_pratico/`, como o `PROMPT_BACKEND` pede.
 - **Python 3.9 (o `/usr/bin/python3` do macOS) recusa um script UTF-8 válido** com `SyntaxError: Non-UTF-8 code starting with '\xc3'` quando uma linha passa de ~1.024 bytes e tem acento: bug do tokenizador. Quebre as linhas longas (dicionários de âncoras, tabelas).
+- **Não existe `timeout` no macOS** (é do coreutils: `gtimeout`, se instalado). Para vigiar um comando, rode em segundo plano e mate pelo PID.
+- **`cd $VAR` com a variável vazia vai para o `$HOME`** e o resto da cadeia roda lá. Depois de um `VAR=$(ls -d padrão*)`, confira (`[ -n "$VAR" ]`) antes de `cd`, `du` ou `rm`.
 
 ## Sentry (SDK Android, receptor local)
 
@@ -274,6 +304,10 @@
 - **WorkManager com backoff próprio na fila:** um Worker que devolve `Result.retry()` quando ainda há itens prontos entrega o controle ao backoff do WorkManager (dezenas de segundos para cima). No lab do WhatsApp, a Outbox ficou parada 2 minutos com 403 itens. Se há item pronto, drene de novo; se não, agende um trabalho novo para a hora do próximo e devolva `success()`. Recibos numa fila separada dos envios: na mesma fila FIFO, uma enxurrada de recibos fica na frente da mensagem que o usuário digita. Só o teste ponta a ponta no emulador achou os dois.
 - **FTS4 do Room (`@Fts4`): o prefixo é `"ran*"`, com o asterisco DENTRO das aspas.** `"ran"*` é sintaxe do FTS5: o FTS4 não dá erro, só não acha nada. O tokenizador padrão (`simple`) não remove acentos: peça `tokenizer = FtsOptions.TOKENIZER_UNICODE61`. Texto do usuário cru no `MATCH` (`rancho" gra`) lança `malformed MATCH expression`.
 - **Teste de fumaça do esqueleto que vale nos dois estados:** um teste que exige `501` quebra quando o passo implementa a rota. Escreva a asserção que vale antes e depois (ex.: caos `failNext=1` → `503` e depois `assertNotEquals(503, …)`), e copie o mesmo arquivo para a solução, senão o `reproduzir --comparar` acusa diferença.
+- **Room 3: `@Relation(parentColumns = ["id"], entityColumns = ["session_id"])`** (plural, listas). Com a grafia do Room 2, o KSP responde `No parameter with name 'parentColumn' found`. E `Migration.migrate` recebe `SQLiteConnection` e é `suspend` (`connection.execSQL(…)`).
+- **Reconexão com número máximo de tentativas precisa esperar a rede** (lab `flow/web-crawler-coroutines-backend`, achado só no emulador): 5 tentativas com espera de 0,5+1+2+4 s se esgotam em 7,5 s, e 8 s sem Wi-Fi viravam erro definitivo. Antes do `delay` do `retryWhen`, suspenda em `networkMonitor.isOnline.first { it }`; a contagem só anda quando há rede.
+- **"Repetir" depois de uma queda de stream deve retomar o mesmo recurso** (mesmo id, do último `seq`), não criar outro no servidor. Teste de ViewModel: a lista de `observe(id, afterSeq)` chamados.
+- **`adb shell svc data disable` em AVD de tablet** responde `cmd: Can't find service: phone` (sem telefonia): para derrubar a rede, basta `svc wifi disable`/`enable`. Em AVD de telefone, derrube os dois.
 
 ## Backend JVM (Spring Boot 4, Kotlin, Docker com limites)
 
@@ -299,6 +333,13 @@
 - Placeholder `501` no esqueleto do servidor: um `respondNotImplemented(passo)` que responde problem+json com `"passo": N` e `detail` apontando o GUIA. O arquivo que liga as rotas (`AppGraph.kt`) fica separado do `Application.kt` (fixo), para cada passo trocar placeholders num arquivo só e o `guia.py` versioná-lo com `@pN`.
 - **`intercept(ApplicationCallPipeline.Plugins) { call… }` no Ktor 3:** `Unresolved reference 'call'`. O `call` virou extensão: `import io.ktor.server.application.call`.
 - **`BadRequestException` de campo obrigatório vaza o nome da classe** no `detail` (`Fields [state, city] are required for type with serial name 'dev.handson…'`). Traduza a mensagem no `StatusPages` antes de devolver o problem+json.
+- **O *configuration cache* congela as variáveis de ambiente do `./gradlew run`** (lab `flow/web-crawler-coroutines-backend`): `DATABASE_URL` exportada depois da primeira execução não chegava ao servidor, que seguia com o repositório em memória **sem avisar**. Declare cada variável lida pelo `main` no build: `providers.environmentVariable("NOME")` dentro de `tasks.named<JavaExec>("run")`, para o Gradle tratá-la como entrada.
+- **`MockEngine` do Ktor Client não faz SSE** (3.6.2): `java.io.IOException: Engine doesn't support SSECapability`. Teste o cliente SSE com um servidor HTTP local (`mockwebserver3`) e o motor real (OkHttp/CIO).
+- **`HttpTimeout.requestTimeoutMillis` não corta `client.sse`**: medido, com limite de 500 ms um stream de 1.332 ms chegou inteiro; um `GET` comum foi cortado aos 508 ms. Stream parado se detecta com *heartbeat* do servidor + `socketTimeoutMillis`.
+- **`HttpRequestLifecycle { cancelCallOnClose = true }` está em `io.ktor.server.http`**, não em `io.ktor.server.plugins.*`. Sem ele, um handler de SSE só descobre a desconexão quando tenta escrever (medido: 3 s de trabalho para ninguém).
+- **`runInterruptible` não interrompe `Jsoup.parse`** de uma `String`: é CPU pura e não verifica a interrupção (400 mil links: o *parse* terminou depois do cancelamento). Limite o tamanho da resposta.
+- **`withTimeout` dentro de laço de trabalho + "relançar `CancellationException`"** derruba o trabalho inteiro por causa de um item lento (`TimeoutCancellationException` é `CancellationException`). Use `withTimeoutOrNull` e `ensureActive()` no `catch (e: Exception)`.
+- **`novo_backend.sh`/`novo_projeto.sh`: o argumento do pacote é uma palavra só** (`crawlerlab`), não um nome com pontos; o prefixo `dev.handson.` é acrescentado pelo script.
 
 ## Labs de software (Go, Java, Kotlin, Rust, KMP, CMP)
 
@@ -371,6 +412,8 @@
 - `guia.py reproduzir --comparar` sai com código 1 sempre que há diferença, inclusive as esperadas: `Main.kt` e `fixos.txt` dos problemas "só na referência" e os documentos do lab "só na cópia". Leia as listas em vez de confiar no código de saída.
 - Âncoras de títulos com símbolos (`∀`, `×`, `→`, `⚠️`) viram hífen duplo (`#8--o-que-a-fonte-erra…`), e copiar o título à mão leva junto o seletor de variação invisível do emoji. Gere as âncoras com a mesma função `slug()` do verificador de links (copie a função: um script que lê `sys.argv` ao ser importado não serve como módulo).
 - README que aponta um arquivo que o aluno escreve num passo do GUIA: o arquivo não existe no esqueleto e o link quebra o verificador. Dê o caminho sem link e um link para o passo (é a regra da seção "Erros encontrados nas fontes", PROMPT.md §2).
+- **`guia.py reproduzir` apaga o XML do JUnit a cada passo**: se a task de teste ficar `UP-TO-DATE` (passo que só mexe no outro lado, em lab `mobile+backend`), a contagem daquele lado vem 0. Ponha `--rerun` logo depois de cada task de teste no `--cmd`: `(cd backend && ./gradlew test --rerun -q) && (cd android && ./gradlew :app:assembleDebug :app:testDebugUnitTest --rerun -q)`.
+- **zsh não divide variável sem aspas em argumentos**: `python3 guia.py gerar … $ARGS` chega como um argumento só (`unrecognized arguments`). Rode o comando por um script `bash` ou use um array.
 
 ## Labs em C (macOS e contêiner Linux)
 
