@@ -57,6 +57,10 @@
 - **`AnimatedVisibility` dentro de um `Box` que está num `Column`** resolve para a versão de `ColumnScope` e dá `DSL_SCOPE_VIOLATION`. → extraia o `Box` para um composable próprio.
 - **Demonstrar que um resultado novo a cada leitura derruba o skip:** `List<data class>` nova e igual **não** recompõe o filho (`List` compara com `equals`). Use elementos de classe comum (sem `equals`) para o caso ruim e `data class` para mostrar que a igualdade salva o pulo.
 - **`ExposedDropdownMenu` não resolve na Material 3 1.5.0** (`Unresolved reference` dentro do `ExposedDropdownMenuBox`): o membro do escopo está `HIDDEN`; a função é uma extensão. Importe `androidx.compose.material3.ExposedDropdownMenu` explicitamente e use `Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable)`.
+- **`FlowRow` com `Modifier.weight(1f)` nos filhos põe um filho por linha:** cada um reclama a largura toda. Nenhum teste de geometria comum pega (nada sai da tela); só o print mostrou. → `FlowRow` com `maxItemsInEachRow` e peso, ou largura por `BoxWithConstraints`.
+- **`Modifier.fillMaxSize().widthIn(max = 600.dp)` não limita nada:** `fillMaxSize` já fixou a largura mínima igual à máxima. → coluna de fora ocupa a tela; a de dentro leva `widthIn(max).fillMaxWidth()`.
+- **Rótulo de `OutlinedTextField` com duas linhas (fonte 2x) sobe por cima do que está acima do campo.** → rótulo curto e o resto em `supportingText`.
+- **Abrir a gaveta (`ModalNavigationDrawer`) não recolhe o teclado:** com um campo em edição, o teclado fica por cima da gaveta. O Robolectric não desenha teclado: só o emulador mostrou. → `LocalFocusManager.current.clearFocus()` antes de `drawerState.open()`.
 
 ## Koin
 
@@ -119,6 +123,12 @@
 - **A fonte do aparelho não é a do Robolectric.** A da Samsung é mais larga que a Roboto: "Só neste aparelho" quebrava no Galaxy S25 e cabia no teste. Dê folga nos limites e termine o passo de layout num telefone de verdade.
 - **Roborazzi (1.81 com AGP 9.5):** o `captureRoboImage` **não faz nada** no `testDebugUnitTest`; grave com `recordRoborazziDebug` (ou `-Proborazzi.test.record=true`), compare com `verifyRoborazziDebug` (falha) ou `compareRoborazziDebug` (gera `<nome>_compare.png` em `build/outputs/roborazzi`). O caminho do `captureRoboImage("src/test/screenshots/x.png")` é relativo ao módulo. O print é só a janela: num formulário longo, faça um print por parte (`performScrollTo()` antes), senão a regressão abaixo da dobra passa.
 - **Regra "nada passa da borda" acusa campo de texto de uma linha** com conteúdo longo (`nó 2105 passa da borda (64..3029 px numa tela de 640 px)`): o texto rola por dentro do campo. Ignore o nó que tem `SemanticsProperties.EditableText` e os descendentes dele.
+- **`androidx.compose.ui.test.junit4.createComposeRule` está depreciado** (BOM 2026.09): use `androidx.compose.ui.test.junit4.v2.createComposeRule`.
+- **Teste de layout numa `LazyColumn` só vê a primeira dobra:** o que está fora da janela não existe na árvore de semântica. → role página a página (`performScrollToIndex`/`performTouchInput { swipeUp() }`) e repita as afirmações em cada posição; confira alvo de toque só em nós inteiramente dentro da janela (item cortado dá falso positivo).
+- **"O título cabe em uma linha" passa com reticências:** `maxLines = 1` + `Ellipsis` satisfaz o teste e corta o texto. → afirme `!textLayoutResult.hasVisualOverflow` (pela ação `GetTextLayoutResult`).
+- **Chaves repetidas numa `LazyColumn` de amostra** (`Key … was already used`) só estouram quando os dois itens ficam visíveis ao mesmo tempo (apareceu só no tablet). → ids únicos no estado de amostra.
+- **Roborazzi: `performScrollTo()` falha em nó fora de contêiner rolável** (`no parent layout with a Scroll SemanticsAction`), como um campo fixo no rodapé. → sem print de detalhe para essa tela, ou role a lista com `performScrollToNode`.
+- **Konsist 0.18.1 funciona com Kotlin 2.4.** Regra que procura um nome no texto do arquivo casa com comentário (`// fooModule,`) e com a própria declaração: tire comentários de linha e conte ocorrências, e faça toda regra falhar de propósito uma vez.
 
 ## Room 2.8 e SQLite (lab `performance/performance-room`)
 
@@ -202,6 +212,11 @@
 - **Telefone com perfil de trabalho (Samsung):** `adb install` instala para todos os usuários e pode pedir confirmação; use `adb install --user 0` e `adb uninstall --user 0 <pacote>`. **Nunca use `keyevent BACK` para sair do app:** no telefone pessoal, a próxima tela é de outro app (mensagens!). Saia pelo "Voltar" do app ou com `am force-stop` + `am start`. O teclado da Samsung não fecha com `keyevent 111` (ESC); o BACK só fecha o teclado se `dumpsys input_method | grep mInputShown` disser `true`.
 - **A porta 5554 pode estar ocupada pelo emulador de outra sessão:** suba o seu com `-port 5558` e use `-s emulator-5558` em tudo. `adb devices` antes, e nunca mate um emulador que você não subiu.
 - **Troca de rede vista pelo `registerDefaultNetworkCallback` (🔬 API 33):** ao desligar o Wi-Fi com dados móveis ativos chega `onLost` e, ~50 ms depois, `onAvailable` da outra rede; ao sair do modo avião a rede passa ~400 ms sem `VALIDATED`. Teste de aviso "offline" precisa de tolerância. Comandos: `adb shell svc wifi disable|enable`, `adb shell cmd connectivity airplane-mode enable|disable`.
+- **O teclado virtual come os toques de `adb shell input tap/swipe`:** com um campo em foco, o teclado cobre a metade de baixo da tela e os toques viram teclas (texto estranho no campo, itens que "não respondem"). `settings put secure show_ime_with_hard_keyboard 0` não basta em emulador sem teclado físico. → tire o foco antes (toque fora, ou a ação do app que o tira) e confira `dumpsys input_method | grep mInputShown`; em dúvida, `screencap` e olhe.
+- **`uiautomator events` desliga os serviços de acessibilidade enquanto roda** (e o Compose só emite eventos de painel com um serviço ativo): não serve para provar anúncio do TalkBack. Fica como roteiro manual.
+- **`am start -n pacote/.Activity` depois de abrir pelo ícone empilha uma segunda Activity** (intent diferente do launcher). Para roteiros de morte de processo, abra sempre com `monkey -p <pacote> -c android.intent.category.LAUNCHER 1`.
+- **Emulador compartilhado:** outro processo da máquina pode instalar e abrir outro app no mesmo `emulator-5554` no meio de um roteiro. Antes de qualquer `input`, confira `dumpsys activity activities | grep topResumedActivity`; para isolar, suba o seu com `-port 5560` e use sempre `adb -s emulator-5560`.
+- **`ip addr show tun0` / `ip route show table all | grep tun0` / `dumpsys activity services <pacote> | grep -E "isForeground|types="`** confirmam um `VpnService` no ar (no API 36, `systemExempted` aparece como `types=0x00000400`). `dumpsys wifi | grep -A3 "Multicast Locks held"` mostra o `MulticastLock` pela tag.
 
 ## Rust / JNI no app
 
@@ -247,6 +262,7 @@
 - **Python 3.9 (o `/usr/bin/python3` do macOS) recusa um script UTF-8 válido** com `SyntaxError: Non-UTF-8 code starting with '\xc3'` quando uma linha passa de ~1.024 bytes e tem acento: bug do tokenizador. Quebre as linhas longas (dicionários de âncoras, tabelas).
 - **Não existe `timeout` no macOS** (é do coreutils: `gtimeout`, se instalado). Para vigiar um comando, rode em segundo plano e mate pelo PID.
 - **`cd $VAR` com a variável vazia vai para o `$HOME`** e o resto da cadeia roda lá. Depois de um `VAR=$(ls -d padrão*)`, confira (`[ -n "$VAR" ]`) antes de `cd`, `du` ou `rm`.
+- **zsh não divide `$VAR` em palavras:** `A="adb -s emulator-5554"; $A shell …` procura um comando chamado `adb -s emulator-5554`. → um script de uma linha (`exec adb -s … "$@"`) ou `${=A}`.
 
 ## Sentry (SDK Android, receptor local)
 
@@ -490,3 +506,10 @@
 - **O gerador de carga também satura:** com 2 CPUs, ~25–30 mil req/s; acima disso, ele mesmo morreu por OOM (812 MiB com `max-inflight` alto). Dimensione a API para saturar bem abaixo do gerador (1 CPU) e limite as requisições em voo do gerador.
 - **Medição no colima: o host é vizinho barulhento.** `go test -race`, mutações ou compilação no host durante a escada derrubaram a capacidade medida pela metade (rodada inteira descartada). Não rode nada pesado durante a carga; aquecimento de 15 s, 3 repetições, mediana.
 - **Comando de fundo morre com a chamada da ferramenta:** `docker compose ... &` dentro de uma chamada de shell é morto quando a chamada termina. Use `wait` na mesma chamada ou execute em segundo plano pela própria ferramenta.
+
+## Fontes geradas por modelo de linguagem (conversa exportada em PDF)
+
+- **Confira antes de escrever "a fonte não faz X":** numa conversa longa a fonte se corrige e se contradiz; a acessibilidade que parecia faltar estava duas páginas adiante. → `pdftotext` por página e busca pelo termo antes de cada linha da tabela de erros.
+- **O teste da própria fonte pode não compilar ou falhar** (constante errada no vetor de teste, API que não existe na versão citada). → compile o trecho numa cópia antes de usá-lo como evidência, e registre o número certo.
+- **Nem toda suspeita é erro:** meça antes de pôr na tabela, e registre também o que foi conferido e estava certo.
+- **Código que já estava no projeto do usuário entra na tabela com prefixo próprio** (não é "a fonte"), e o primeiro passo é um teste de caracterização contra o arquivo como ele está.
