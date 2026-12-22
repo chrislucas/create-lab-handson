@@ -12,14 +12,15 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | Sigla | Significado |
 |---|---|
 | 2FA | *Two-Factor Authentication*: autenticação em dois fatores |
-| A/B | comparação de duas variantes com tudo o mais igual |
 | AAR | *Android Archive*: o pacote de uma biblioteca Android (código, recursos e regras de consumo do R8) |
+| A/B | comparação de duas variantes com tudo o mais igual |
 | ABI | *Application Binary Interface*: contrato binário entre código compilado (arquitetura de CPU no Android: `arm64-v8a`, `x86_64`) |
 | AC | *Accepted*: veredito do juiz, resposta aceita |
 | adb | *Android Debug Bridge*: CLI que fala com emulador e aparelho |
 | AES-GCM | *Advanced Encryption Standard* em *Galois/Counter Mode*: cifra simétrica autenticada |
 | AFN | Autômato Finito Não determinístico |
 | AGP | *Android Gradle Plugin* |
+| AICore | o serviço do sistema Android que guarda e executa o Gemini Nano no aparelho (modelo compartilhado entre apps, fora do APK) |
 | AIDL | *Android Interface Definition Language*: a linguagem que descreve a interface de um serviço chamado de outro processo (Binder) |
 | ANR | *Application Not Responding*: a main thread travada por tempo demais |
 | AOSP | *Android Open Source Project* |
@@ -31,6 +32,7 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | ASCII | *American Standard Code for Information Interchange* |
 | ASP.NET | *Active Server Pages .NET*: framework web da Microsoft |
 | AST | *Abstract Syntax Tree*: árvore sintática abstrata |
+| ATS | *App Transport Security*: a regra do iOS que bloqueia HTTP sem TLS (exceções no `Info.plist`, como `NSAllowsLocalNetworking`) |
 | AVD | *Android Virtual Device*: a configuração de um emulador |
 | BFS, DFS | *Breadth-First Search*, *Depth-First Search*: busca em largura e em profundidade |
 | BLE | *Bluetooth Low Energy*: o Bluetooth de baixo consumo |
@@ -66,11 +68,11 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | DI | *Dependency Injection*: injeção de dependências |
 | DLX | *Dancing Links*: estrutura do Algoritmo X de Knuth para cobertura exata |
 | DNS | *Domain Name System* |
-| DNS-SD | *DNS-Based Service Discovery*: descoberta de serviços por registros DNS (PTR, SRV, TXT) |
 | DNSBL | *DNS-based Blocklist*: lista de bloqueio de endereços IP consultada por DNS |
-| dp, px | *density-independent pixel* e pixel físico |
+| DNS-SD | *DNS-Based Service Discovery*: descoberta de serviços por registros DNS (PTR, SRV, TXT) |
 | dpi | *dots per inch*: a densidade da tela (480 dpi = `xxhdpi`, 3 px por dp) |
 | DPO | *Data Protection Officer*: o encarregado de dados pessoais (LGPD, GDPR) |
+| dp, px | *density-independent pixel* e pixel físico |
 | DSL | *Domain-Specific Language* |
 | DSN | *Data Source Name*: a URL do Sentry que diz para onde mandar os eventos e com qual chave |
 | DTIM | *Delivery Traffic Indication Message*: o intervalo em que o ponto de acesso Wi-Fi entrega broadcast e multicast a aparelhos em economia de energia |
@@ -80,8 +82,9 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | EOF | *End Of File*; no heredoc, o marcador que fecha o texto |
 | EPERM | *Operation not permitted*: código de erro do sistema (no Android 17, UDP sem a permissão de rede local) |
 | ETag | *Entity Tag*: identificador de versão de uma resposta HTTP, usado em requisições condicionais |
-| FAB | *Floating Action Button*: o botão flutuante do Material |
+| EXIF | *Exchangeable Image File Format*: metadados da foto; a tag `Orientation` (1, 3, 6, 8) diz como girar os pixels para ficar em pé |
 | ext4, f2fs | sistemas de arquivos da partição `/data` do Android (o custo do `fsync` depende deles) |
+| FAB | *Floating Action Button*: o botão flutuante do Material |
 | FCM | *Firebase Cloud Messaging*: o serviço de mensagens push do Google, que acorda o app a partir do servidor |
 | FIFO, LIFO | *First In, First Out* (fila) e *Last In, First Out* (pilha) |
 | FIN, RST | os sinais do TCP que encerram uma conexão (*finish*, fim ordenado; *reset*, fim abrupto). Conexão que some sem nenhum dos dois fica "meio aberta" |
@@ -100,7 +103,6 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | HTML | *HyperText Markup Language* |
 | HTTP | *Hypertext Transfer Protocol*: o protocolo de requisição e resposta da web |
 | HTTP, HTTPS | *HyperText Transfer Protocol* (*Secure*: sobre TLS) |
-| I/O (IO) | *Input/Output*: entrada e saída (`Dispatchers.IO`) |
 | IA | Inteligência Artificial |
 | IANA | *Internet Assigned Numbers Authority*: quem registra blocos de endereços, portas e números de protocolo |
 | ICMP | *Internet Control Message Protocol*: as mensagens de controle e de erro do IP (o `ping` usa) |
@@ -111,6 +113,7 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | IGMP | *Internet Group Management Protocol*: como um host avisa a rede de que entrou num grupo multicast IPv4 |
 | IHL | *Internet Header Length*: o tamanho do cabeçalho IPv4, em palavras de 32 bits |
 | IME | *Input Method Editor*: o teclado virtual |
+| I/O (IO) | *Input/Output*: entrada e saída (`Dispatchers.IO`) |
 | IP | *Internet Protocol* |
 | ISO 8601 | o padrão de data e hora em texto (`2026-12-22T12:00:34Z`) |
 | JAR | *Java Archive* |
@@ -133,6 +136,7 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | KSP | *Kotlin Symbol Processing*: processamento de anotações em tempo de compilação |
 | KYC | *Know Your Customer*: verificação de identidade do cliente (documento, selfie) |
 | LAN | *Local Area Network*: rede local |
+| LCS | *Longest Common Subsequence*: maior subsequência comum (no lab Coach, a nota do OCR: palavras da referência lidas em ordem) |
 | LGPD | Lei Geral de Proteção de Dados (Lei 13.709/2018) |
 | LLM | *Large Language Model*: modelo de linguagem (o assistente que gera os labs) |
 | LLMNR | *Link-Local Multicast Name Resolution*: resolução de nomes por multicast na rede local |
@@ -156,13 +160,16 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | NAT64 | tradução entre IPv6 e IPv4 para redes só com IPv6 (prefixo `64:ff9b::/96`) |
 | NDK | *Native Development Kit*: C/C++ (e Rust) no Android |
 | NIO | *New I/O*: a API de I/O não bloqueante da JVM (`java.nio`) |
+| NPE | *NullPointerException* |
 | npm, pip | gerenciadores de pacotes do Node.js e do Python |
 | NSC | *Network Security Config*: o XML do Android que diz quais destinos aceitam HTTP sem TLS e em quais certificados confiar |
 | NSD | *Network Service Discovery*: a API do Android para mDNS/DNS-SD (`NsdManager`) |
 | NTP | *Network Time Protocol*: sincroniza o relógio do aparelho com servidores de hora |
+| OCR | *Optical Character Recognition*: reconhecimento de texto numa imagem |
 | OOM | *Out Of Memory*: falta de memória |
-| OR-Set | *Observed-Remove Set*: conjunto CRDT em que a adição vence a remoção concorrente |
+| OpenAPI | a especificação (3.1) que descreve uma API HTTP: rotas, corpos, respostas e erros, em YAML ou JSON |
 | ORM | *Object-Relational Mapping*: biblioteca que mapeia tabelas para objetos (Exposed, Hibernate, Room) |
+| OR-Set | *Observed-Remove Set*: conjunto CRDT em que a adição vence a remoção concorrente |
 | OS | *Operating System*: sistema operacional |
 | OT | *Operational Transformation*: edição colaborativa que transforma operações concorrentes (Google Docs); alternativa aos CRDTs |
 | OTel | OpenTelemetry: padrão aberto de traces, métricas e logs |
@@ -202,8 +209,8 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | SNMP | *Simple Network Management Protocol*: protocolo de gerência de equipamentos de rede |
 | SPOJ | *Sphere Online Judge* |
 | SQL | *Structured Query Language* |
-| SR (latch) | *Set-Reset*: o latch básico de memória com duas portas NOR |
 | SRE | *Site Reliability Engineering*: a disciplina, e o time, de confiabilidade em produção |
+| SR (latch) | *Set-Reset*: o latch básico de memória com duas portas NOR |
 | SSD | *Solid-State Drive*: disco de memória flash |
 | SSE | *Server-Sent Events*: fluxo de eventos do servidor para o cliente sobre HTTP |
 | SSID | *Service Set Identifier*: o nome de uma rede Wi-Fi |
@@ -212,6 +219,7 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | SSS | *Symposium on Stabilization, Safety, and Security of Distributed Systems*: a conferência do artigo dos CRDTs (2011) |
 | SYN | *synchronize*: o primeiro segmento de uma conexão TCP |
 | TAOCP | *The Art of Computer Programming*, de Donald Knuth |
+| TCC | *Transparency, Consent, and Control*: o controle de privacidade do macOS que nega acesso a pastas como `~/Documents` a quem não tem permissão |
 | TCP | *Transmission Control Protocol* |
 | TLE | *Time Limit Exceeded*: veredito do juiz, passou do tempo |
 | TLS | *Transport Layer Security* |
@@ -235,6 +243,7 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | UTF-8, UTF-16 | *Unicode Transformation Format*: codificações do Unicode em 8 e 16 bits |
 | UUID | *Universally Unique Identifier*: identificador de 128 bits (o `event_id` do Sentry é um UUID sem hífens) |
 | UVa | *Universidad de Valladolid*: o juiz online UVa |
+| VLM | *Vision-Language Model*: modelo de linguagem que também recebe imagem (ex.: `qwen2.5vl`) |
 | VLSM | *Variable Length Subnet Mask*: dividir um bloco em sub-redes de tamanhos diferentes |
 | VM | *Virtual Machine* (JVM, VM do colima); nas tabelas de Android, abreviação de *ViewModel* |
 | VPN | *Virtual Private Network*: rede privada sobre a internet; no Android, mais uma `Network` ao lado do Wi-Fi e do celular |
@@ -243,6 +252,8 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | WAL | *Write-Ahead Logging*: modo de journal do SQLite |
 | WAN | *Wide Area Network*: a rede de longa distância; num roteador doméstico, o lado da internet |
 | Wasm | *WebAssembly* |
+| xcconfig | *Xcode configuration file*: arquivo de configurações de build do Xcode, por configuração (Debug, Release); `//` começa um comentário |
+| XCUITest | o framework de testes de UI do Xcode, que dirige o app por acessibilidade |
 | XML | *eXtensible Markup Language* |
 | YAML | *YAML Ain't Markup Language* |
 
