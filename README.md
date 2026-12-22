@@ -33,14 +33,19 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | AST | *Abstract Syntax Tree*: árvore sintática abstrata |
 | AVD | *Android Virtual Device*: a configuração de um emulador |
 | BFS, DFS | *Breadth-First Search*, *Depth-First Search*: busca em largura e em profundidade |
+| BLE | *Bluetooth Low Energy*: o Bluetooth de baixo consumo |
 | BOM | *Bill of Materials*: uma versão que fixa as de um conjunto de bibliotecas (ex.: Compose BOM) |
+| BPF | *Berkeley Packet Filter*: a linguagem de filtros de pacotes do `tcpdump` |
 | BTC, ETH | Bitcoin e Ether, as criptomoedas cujas cotações o lab Offline usa (`BTC-USD`, `ETH-USD`) |
+| CAN | *Controller Area Network*: o barramento de comunicação entre os módulos de um veículo |
 | CAS | *Compare-And-Swap*: troca atômica que só grava se o valor ainda é o que foi lido (base do `AtomicReference` e do `MutableStateFlow.update`) |
 | CCB | Congregação Cristã no Brasil: a igreja cujo ensaio musical o lab Ensaio registra |
 | CDCL | *Conflict-Driven Clause Learning*: técnica dos solvers SAT modernos |
 | CDN | *Content Delivery Network*: rede de servidores que entrega conteúdo estático perto do usuário |
 | CEP | Código de Endereçamento Postal (Brasil) |
+| CGNAT | *Carrier-Grade NAT*: a tradução de endereços feita pela operadora (bloco `100.64.0.0/10`) |
 | CI | *Continuous Integration*: integração contínua |
+| CIDR | *Classless Inter-Domain Routing*: endereçamento IP por prefixo (`/24`), sem classes |
 | CIO | *Coroutine-based I/O*: engine de servidor do Ktor |
 | CLI | *Command-Line Interface* |
 | CMP | *Compose Multiplatform* |
@@ -57,17 +62,21 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | DAO | *Data Access Object*: a interface de consultas do Room |
 | DAU | *Daily Active Users*: usuários ativos por dia |
 | dex | *Dalvik Executable*: o bytecode do Android dentro do APK |
+| DHCP | *Dynamic Host Configuration Protocol*: o protocolo que entrega endereço IP e configuração de rede a um aparelho |
 | DI | *Dependency Injection*: injeção de dependências |
 | DLX | *Dancing Links*: estrutura do Algoritmo X de Knuth para cobertura exata |
 | DNS | *Domain Name System* |
 | DNS-SD | *DNS-Based Service Discovery*: descoberta de serviços por registros DNS (PTR, SRV, TXT) |
+| DNSBL | *DNS-based Blocklist*: lista de bloqueio de endereços IP consultada por DNS |
 | dp, px | *density-independent pixel* e pixel físico |
 | dpi | *dots per inch*: a densidade da tela (480 dpi = `xxhdpi`, 3 px por dp) |
 | DPO | *Data Protection Officer*: o encarregado de dados pessoais (LGPD, GDPR) |
 | DSL | *Domain-Specific Language* |
 | DSN | *Data Source Name*: a URL do Sentry que diz para onde mandar os eventos e com qual chave |
+| DTIM | *Delivery Traffic Indication Message*: o intervalo em que o ponto de acesso Wi-Fi entrega broadcast e multicast a aparelhos em economia de energia |
 | DTO | *Data Transfer Object* |
 | e2e | *end-to-end*: ponta a ponta |
+| ECN | *Explicit Congestion Notification*: aviso de congestionamento marcado nos cabeçalhos IP e TCP |
 | EOF | *End Of File*; no heredoc, o marcador que fecha o texto |
 | EPERM | *Operation not permitted*: código de erro do sistema (no Android 17, UDP sem a permissão de rede local) |
 | ETag | *Entity Tag*: identificador de versão de uma resposta HTTP, usado em requisições condicionais |
@@ -88,12 +97,18 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | HDU | *Hangzhou Dianzi University*: juiz online |
 | HLC | *Hybrid Logical Clock*: relógio híbrido, hora física + contador lógico |
 | HTML | *HyperText Markup Language* |
+| HTTP | *Hypertext Transfer Protocol*: o protocolo de requisição e resposta da web |
 | HTTP, HTTPS | *HyperText Transfer Protocol* (*Secure*: sobre TLS) |
 | I/O (IO) | *Input/Output*: entrada e saída (`Dispatchers.IO`) |
 | IA | Inteligência Artificial |
+| IANA | *Internet Assigned Numbers Authority*: quem registra blocos de endereços, portas e números de protocolo |
+| ICMP | *Internet Control Message Protocol*: as mensagens de controle e de erro do IP (o `ping` usa) |
 | ICPC | *International Collegiate Programming Contest*: a Maratona de Programação mundial |
 | ID | identificador |
 | IDE | *Integrated Development Environment* |
+| IDN | *Internationalized Domain Name*: nome de domínio com caracteres fora do ASCII, convertido para punycode (`xn--…`) |
+| IGMP | *Internet Group Management Protocol*: como um host avisa a rede de que entrou num grupo multicast IPv4 |
+| IHL | *Internet Header Length*: o tamanho do cabeçalho IPv4, em palavras de 32 bits |
 | IME | *Input Method Editor*: o teclado virtual |
 | IP | *Internet Protocol* |
 | ISO 8601 | o padrão de data e hora em texto (`2026-12-22T12:00:34Z`) |
@@ -118,21 +133,25 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | LAN | *Local Area Network*: rede local |
 | LGPD | Lei Geral de Proteção de Dados (Lei 13.709/2018) |
 | LLM | *Large Language Model*: modelo de linguagem (o assistente que gera os labs) |
+| LLMNR | *Link-Local Multicast Name Resolution*: resolução de nomes por multicast na rede local |
 | LMK | *Low Memory Killer*: o mecanismo do Android que mata processos quando falta memória |
 | LRU | *Least Recently Used*: política de cache que descarta o menos usado recentemente |
 | LSM-tree | *Log-Structured Merge-tree*: estrutura de armazenamento otimizada para escrita |
 | LWW | *Last-Writer-Wins*: registrador em que a escrita com o maior carimbo vence |
 | M3 | *Material 3* (Material Design 3) |
+| MAC | *Media Access Control*: o endereço de 48 bits da interface de rede |
 | mDNS | *Multicast DNS*: resolução de nomes na rede local sem servidor DNS |
 | ML Kit | *Machine Learning Kit*: biblioteca de ML do Google para apps |
 | MRV | *Minimum Remaining Values*: heurística de backtracking (escolha a variável com menos opções) |
 | ms | milissegundo |
 | MTTD, MTTR | *Mean Time To Detect* e *Mean Time To Resolve*: tempo médio para detectar e para resolver um incidente |
+| MTU | *Maximum Transmission Unit*: o maior pacote que um enlace carrega sem fragmentar |
 | MVI | *Model-View-Intent* |
 | MVP | *Minimum Viable Product*: produto mínimo viável (no kit, não é *Model-View-Presenter*) |
 | MVVM | *Model-View-ViewModel* |
 | NAN | *Neighbor Awareness Networking* (Wi-Fi Aware): descoberta e conexão direta entre aparelhos próximos |
 | NAT | *Network Address Translation*: o roteador (ou a rede do emulador) troca o endereço de quem está atrás dele; multicast não atravessa |
+| NAT64 | tradução entre IPv6 e IPv4 para redes só com IPv6 (prefixo `64:ff9b::/96`) |
 | NDK | *Native Development Kit*: C/C++ (e Rust) no Android |
 | NIO | *New I/O*: a API de I/O não bloqueante da JVM (`java.nio`) |
 | npm, pip | gerenciadores de pacotes do Node.js e do Python |
@@ -159,27 +178,34 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | PRAGMA | comando de configuração e inspeção do SQLite (`PRAGMA journal_mode`); não é sigla |
 | PSS, RSS | *Proportional Set Size* e *Resident Set Size*: memória do processo (o PSS divide as páginas compartilhadas entre os processos que as usam) |
 | pt-BR | português do Brasil (etiqueta de locale) |
+| PTR | *Pointer*: o registro de DNS da consulta reversa (de endereço para nome) |
 | QA | *Quality Assurance*: o time ou a etapa de testes de qualidade |
 | QR | *Quick Response*: o código QR |
+| QUIC | protocolo de transporte sobre UDP, base do HTTP/3 |
 | R8 | não é sigla: o compilador do Android que reduz, otimiza e ofusca o código no build de release |
 | RAM | *Random Access Memory* |
 | RE | *Runtime Error*: veredito do juiz, o programa terminou com erro |
 | RELRO | *RELocation Read-Only*: proteção do linker que torna tabelas de relocação somente leitura |
 | REST | *Representational State Transfer* |
 | RFC | *Request for Comments*: as especificações da IETF (ex.: RFC 9457, *Problem Details for HTTP APIs*) |
+| RST | *Reset*: a flag do TCP que recusa ou derruba uma conexão |
 | RTL | *Right-To-Left*: idiomas escritos da direita para a esquerda |
 | RUM | *Real User Monitoring*: medição do desempenho na experiência real dos usuários |
 | SAT | *Boolean Satisfiability*: satisfatibilidade booleana |
 | SDK | *Software Development Kit* |
 | SEC | *Strong Eventual Consistency*: réplicas que receberam as mesmas atualizações estão no mesmo estado |
 | SIGINT, SIGKILL, SIGSEGV, SIGTERM | sinais POSIX: interromper (o Ctrl+C), matar o processo (não pode ser tratado), acesso inválido à memória (o crash nativo) e pedir que termine (pode ser tratado) |
+| SLAAC | *Stateless Address Autoconfiguration*: o aparelho monta o próprio endereço IPv6 a partir do prefixo anunciado pelo roteador |
 | SLI, SLO | *Service Level Indicator* (a medida, ex.: % de pagamentos concluídos) e *Service Level Objective* (a meta para ela) |
+| SNMP | *Simple Network Management Protocol*: protocolo de gerência de equipamentos de rede |
 | SPOJ | *Sphere Online Judge* |
 | SQL | *Structured Query Language* |
 | SR (latch) | *Set-Reset*: o latch básico de memória com duas portas NOR |
 | SRE | *Site Reliability Engineering*: a disciplina, e o time, de confiabilidade em produção |
 | SSD | *Solid-State Drive*: disco de memória flash |
 | SSE | *Server-Sent Events*: fluxo de eventos do servidor para o cliente sobre HTTP |
+| SSID | *Service Set Identifier*: o nome de uma rede Wi-Fi |
+| SSM | *Source-Specific Multicast*: multicast em que o receptor escolhe também a origem (`232.0.0.0/8`) |
 | SSRF | *Server-Side Request Forgery*: fazer o servidor buscar um endereço que o atacante não alcança (rede interna, metadados da nuvem) |
 | SSS | *Symposium on Stabilization, Safety, and Security of Distributed Systems*: a conferência do artigo dos CRDTs (2011) |
 | SYN | *synchronize*: o primeiro segmento de uma conexão TCP |
@@ -192,6 +218,7 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | TTID, TTFD | *Time To Initial Display* e *Time To Full Display*: tempo até o primeiro quadro e até a tela pronta (`reportFullyDrawn()`) |
 | TTL | *Time To Live*: tempo de vida de um dado em cache |
 | TUI | *Text-based User Interface*: interface no terminal |
+| TUN | interface de rede virtual que entrega pacotes IP a um programa (a base do `VpnService`) |
 | TXT | registro DNS de texto livre (chave=valor); no DNS-SD, os metadados do serviço anunciado |
 | UDP | *User Datagram Protocol* |
 | UE | União Europeia |
@@ -199,17 +226,20 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | UI | *User Interface* |
 | UID | *User ID*: o identificador numérico do usuário no Unix (no Android, um por app) |
 | ULA | Unidade Lógica e Aritmética (em inglês, ALU) |
+| URI | *Uniform Resource Identifier*: o identificador genérico do qual a URL é um caso |
 | URL | *Uniform Resource Locator* |
 | USB | *Universal Serial Bus* |
 | UTC | *Coordinated Universal Time*: Tempo Universal Coordenado |
 | UTF-8, UTF-16 | *Unicode Transformation Format*: codificações do Unicode em 8 e 16 bits |
 | UUID | *Universally Unique Identifier*: identificador de 128 bits (o `event_id` do Sentry é um UUID sem hífens) |
 | UVa | *Universidad de Valladolid*: o juiz online UVa |
+| VLSM | *Variable Length Subnet Mask*: dividir um bloco em sub-redes de tamanhos diferentes |
 | VM | *Virtual Machine* (JVM, VM do colima); nas tabelas de Android, abreviação de *ViewModel* |
 | VPN | *Virtual Private Network*: rede privada sobre a internet; no Android, mais uma `Network` ao lado do Wi-Fi e do celular |
 | W3C | *World Wide Web Consortium*: o órgão de padrões da web (W3C Trace Context: `traceparent`, `baggage`) |
 | WA | *Wrong Answer*: veredito do juiz, resposta errada |
 | WAL | *Write-Ahead Logging*: modo de journal do SQLite |
+| WAN | *Wide Area Network*: a rede de longa distância; num roteador doméstico, o lado da internet |
 | Wasm | *WebAssembly* |
 | XML | *eXtensible Markup Language* |
 | YAML | *YAML Ain't Markup Language* |
