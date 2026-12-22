@@ -129,6 +129,14 @@
 - **Chaves repetidas numa `LazyColumn` de amostra** (`Key … was already used`) só estouram quando os dois itens ficam visíveis ao mesmo tempo (apareceu só no tablet). → ids únicos no estado de amostra.
 - **Roborazzi: `performScrollTo()` falha em nó fora de contêiner rolável** (`no parent layout with a Scroll SemanticsAction`), como um campo fixo no rodapé. → sem print de detalhe para essa tela, ou role a lista com `performScrollToNode`.
 - **Konsist 0.18.1 funciona com Kotlin 2.4.** Regra que procura um nome no texto do arquivo casa com comentário (`// fooModule,`) e com a própria declaração: tire comentários de linha e conte ocorrências, e faça toda regra falhar de propósito uma vez.
+- **Com `mainClock.autoAdvance = false`, `waitForIdle()` não roda frame nenhum:** mudou estado e quer ver a recomposição? `advanceTimeByFrame()` (ou `advanceTimeBy(n)`) e só então `waitForIdle()`. Um auxiliar `settle()` com os dois evita o teste que "passa" olhando a composição antiga.
+- **Composição que falha:** `assertThrows(X::class.java) { rule.setContent { … } }`. O que rodou até a exceção fica registrado (o corpo), e os `SideEffect` não rodam: serve para provar que escrita no corpo não espera a aplicação.
+- **`a > 0 || b > 0` esconde uma leitura de estado:** enquanto `a > 0`, `b` não é lido e não é observado; a contagem de recomposições muda conforme a ordem dos operandos. Leia os dois em variáveis antes de comparar quando o teste conta recomposições.
+- **`observeReads { currentValueOf(Local) }` num `Modifier.Node` não vê a troca de um `CompositionLocal` estático** (`LocalLifecycleOwner`, `LocalContext`): `onObservedReadsChanged` só dispara para estado de snapshot. Leia o local numa fábrica `@Composable` e passe o valor pelo `ModifierNodeElement`; a troca chega por `update()`. Teste trocando o dono, não só montando e desmontando.
+- **`collectAsStateWithLifecycle` em teste:** depois de `handleLifecycleEvent`, chame `rule.waitForIdle()` **antes** de avançar o looper (`shadowOf(Looper.getMainLooper()).idleFor(…)`); sem isso o `repeatOnLifecycle` ainda não reagiu e a contagem de assinantes vem errada.
+- **`viewModelScope` com ViewModel criado antes da regra do `Dispatchers.Main`** (campo inicializado na declaração, Lifecycle 2.11): o escopo é criado sem o dispatcher de teste e as coroutines não andam com o tempo virtual, sem erro nenhum. → `private val vm by lazy { … }` ou crie no `@Before`/dentro do teste.
+- **Teste de layout só mede o que está na composição:** uma tela com abas ou bancadas precisa de uma amostra por aba; o botão espremido estava numa bancada que a amostra não montava e só apareceu no emulador.
+- **Print do Roborazzi a 360 dp não cobre fonte 2x:** a regressão que só estoura com `fontScale = 2` passa no `verifyRoborazziDebug`. Mantenha o teste de geometria (320 dp, 2x) ao lado dos prints, ou grave um print nessa configuração.
 
 ## Room 2.8 e SQLite (lab `performance/performance-room`)
 
@@ -217,6 +225,7 @@
 - **`am start -n pacote/.Activity` depois de abrir pelo ícone empilha uma segunda Activity** (intent diferente do launcher). Para roteiros de morte de processo, abra sempre com `monkey -p <pacote> -c android.intent.category.LAUNCHER 1`.
 - **Emulador compartilhado:** outro processo da máquina pode instalar e abrir outro app no mesmo `emulator-5554` no meio de um roteiro. Antes de qualquer `input`, confira `dumpsys activity activities | grep topResumedActivity`; para isolar, suba o seu com `-port 5560` e use sempre `adb -s emulator-5560`.
 - **`ip addr show tun0` / `ip route show table all | grep tun0` / `dumpsys activity services <pacote> | grep -E "isForeground|types="`** confirmam um `VpnService` no ar (no API 36, `systemExempted` aparece como `types=0x00000400`). `dumpsys wifi | grep -A3 "Multicast Locks held"` mostra o `MulticastLock` pela tag.
+- **Tablet como telefone de 360 dp, sem tocar nos emuladores do usuário:** `emulator -avd <AVD de tablet> -port 5562 -read-only -no-window -no-snapshot-save`, depois `adb -s emulator-5562 shell wm size 1080x2340` e `wm density 480`. `-read-only` permite uma segunda instância do mesmo AVD e não grava nada nele; `adb -s emulator-5562 emu kill` ao terminar.
 
 ## Rust / JNI no app
 
@@ -513,3 +522,5 @@
 - **O teste da própria fonte pode não compilar ou falhar** (constante errada no vetor de teste, API que não existe na versão citada). → compile o trecho numa cópia antes de usá-lo como evidência, e registre o número certo.
 - **Nem toda suspeita é erro:** meça antes de pôr na tabela, e registre também o que foi conferido e estava certo.
 - **Código que já estava no projeto do usuário entra na tabela com prefixo próprio** (não é "a fonte"), e o primeiro passo é um teste de caracterização contra o arquivo como ele está.
+- **O rodapé de página do PDF exportado desloca a atribuição em uma página:** o texto logo acima de "N/214" é da página N, mas uma busca no arquivo inteiro faz parecer que é da seguinte. → gere um arquivo por página (`pdftotext -layout -f N -l N`) e procure neles; revise todas as páginas citadas em comentários de código e no GUIA antes de fechar.
+- **Tabela de "resultados" e teste que "passa" descrevem a intenção, não uma execução:** o benchmark "51 × 2" media 51 × 51, o teste do nó esperava `(0, 1)` e deu `(1, 0)`, o teste da reconexão usava uma propriedade que não existia. → copie o trecho como espécime no source set de teste e escreva o teste de caracterização com o valor medido.
