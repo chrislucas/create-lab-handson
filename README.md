@@ -82,6 +82,7 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | ETag | *Entity Tag*: identificador de versão de uma resposta HTTP, usado em requisições condicionais |
 | FAB | *Floating Action Button*: o botão flutuante do Material |
 | ext4, f2fs | sistemas de arquivos da partição `/data` do Android (o custo do `fsync` depende deles) |
+| FCM | *Firebase Cloud Messaging*: o serviço de mensagens push do Google, que acorda o app a partir do servidor |
 | FIFO, LIFO | *First In, First Out* (fila) e *Last In, First Out* (pilha) |
 | FIN, RST | os sinais do TCP que encerram uma conexão (*finish*, fim ordenado; *reset*, fim abrupto). Conexão que some sem nenhum dos dois fica "meio aberta" |
 | FK | *Foreign Key*: chave estrangeira (coluna que aponta para a chave de outra tabela) |
@@ -125,6 +126,7 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | JSONL | *JSON Lines*: um JSON por linha (o `itens.jsonl` do receptor do Sentry Lab) |
 | JVM | *Java Virtual Machine* |
 | KB, MB, GB / KiB, MiB, GiB | kilo/mega/gigabyte (potências de 1000) / kibi/mebi/gibibyte (potências de 1024) |
+| KDoc | o formato de comentário de documentação do Kotlin (`/** … */`), equivalente ao Javadoc |
 | KMP | *Kotlin Multiplatform* |
 | KMS | *Key Management Service*: serviço que guarda e usa chaves de criptografia |
 | KNN | *k-Nearest Neighbors*: os k vizinhos mais próximos |
