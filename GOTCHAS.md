@@ -567,3 +567,22 @@
 - **Emulador como telefone de 360 dp:** `adb shell wm size 1080x2340 && adb shell wm density 480` num AVD de tablet; desfaça com `wm size reset` e `wm density reset`. Sensores: `adb emu sensor set acceleration x:y:z`; quem está registrado: `adb shell dumpsys sensorservice` (conexões ativas antes de "Previous Registrations"; o histórico traz `+`/`-` com o `samplingPeriod`).
 - **`uiautomator dump` não acha nós fora da janela:** role antes (`input swipe`) ou ponha o que se quer ler no topo da tela.
 
+
+## Testes de coroutines e tempo virtual (lab `coroutines/testes_de_coroutines`)
+
+🔬 `kotlinx-coroutines-test` 1.11.0, Konsist 0.18.1, Robolectric 4.18.1.
+
+- **`UncompletedCoroutinesError` é classe interna:** `assertThrows(UncompletedCoroutinesError::class.java)` não compila. Capture `AssertionError` e confira `e::class.simpleName`. Mensagem: `After waiting for 1s, the test body did not run to completion`.
+- **Dois schedulers têm dois sintomas.** `withContext(StandardTestDispatcher())` criado fora do `runTest` falha na hora (`IllegalStateException: Detected use of different schedulers…`). O mesmo dispatcher num `CoroutineScope` próprio não acusa: a coroutine nunca roda e o teste morre no prazo real. Um 💥 de "dois schedulers" precisa dizer qual dos dois.
+- **`withTimeout` dentro do `runTest` conta tempo virtual**, e a mensagem diz: `Timed out after 2s of _virtual_ (kotlinx.coroutines.test) time`. Com trabalho num dispatcher real por baixo, o prazo estoura na hora (para o scheduler não há mais tarefas).
+- **Dois prazos no mesmo instante virtual** (prazo de fora 5 s; duas tentativas de 2 s + 1 s de espera) rodam na ordem de agendamento e o teste falha por um evento a mais. Escolha números que não coincidam.
+- **Laço infinito no `viewModelScope` trava o `runTest` e o prazo dele não dispara.** O escopo não é filho do `TestScope`, mas usa o mesmo scheduler (pela Main); `advanceUntilIdle()` e a espera final do `runTest` nunca voltam. Medido: `SharingStarted.Eagerly` com um pulso de 1 s → mais de 9 min a 99% de CPU. Não sirva como 💥 sem avisar; mate só o seu processo (`pgrep -fl 'Gradle Test Executor'`). Em script de mutação, prazo externo.
+- **`StateFlow` junta estados e imita debounce:** três `value = …` seguidos com coletor na fila viram uma busca só, com ou sem `debounce`. Teste de debounce tem de pôr tempo entre as entradas.
+- **Dublê sem latência esconde defeito:** `{ 42 }` não suspende, e a corrida de olhar e agir some (1 chamada em vez de 10). Todo servidor falso de lab leva `delay`, e latência desigual onde a ordem importa.
+- **Teste de estresse precisa de volume:** 8 × 1 000 incrementos num contador errado deu total certo em 1 de 200 rodadas; 8 × 100 000 perdeu em todas. Meça em laço antes de afirmar "perde".
+- **`RateLimiter` sem `Mutex` passa em todos os testes de tempo virtual.** Não sirva "tire a trava" como 💥 se não houver teste que acuse; diga isso no guia.
+- **Konsist, regra por texto:** proibir o *import* de `Dispatchers` reprova `Dispatchers.Main.immediate` (esqueleto, `ObserveAsEvents.kt`); procurar `runBlocking` reprova o próprio arquivo das regras e o `AppContainerTest` do esqueleto. Use regex sobre o código sem comentários, exclua `/architecture/` e escreva um contraexemplo por regra. A exceção é `KoAssertionFailedException`, não `AssertionError`.
+- **Latência do servidor falso tem de caber em dedo humano:** com 500 ms para a consulta lenta, ninguém digita rápido o bastante para ver a resposta fora de ordem no aparelho. Parâmetro separado: 500 ms nos testes, 2,5 s no app.
+- **O teclado cobre o resultado:** numa tela de busca, mostradores e lista vão logo abaixo do campo; e `KeyboardOptions(capitalization = None, autoCorrectEnabled = false)`, ou o texto digitado por `adb shell input text` muda.
+- **`AppNavigation.kt` do esqueleto sai da solução, não do snapshot do passo 2** (que ainda é o do kit, com `Lab1Destination`). Gere-o trocando as `Route`s por `LabPlaceholder` e confira o `guideStep` de cada um contra o guia.
+- **`guia.py reproduzir` com Roborazzi:** os PNG gravados aparecem como "só na referência" na comparação final; é esperado (o leitor os gera com `recordRoborazziDebug`).
