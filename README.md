@@ -20,6 +20,7 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | AES-GCM | *Advanced Encryption Standard* em *Galois/Counter Mode*: cifra simétrica autenticada |
 | AFN | Autômato Finito Não determinístico |
 | AGP | *Android Gradle Plugin* |
+| AGSL | *Android Graphics Shading Language*: a linguagem de shader do Skia no Android (API 33+); parecida com GLSL, mas não compatível |
 | AICore | o serviço do sistema Android que guarda e executa o Gemini Nano no aparelho (modelo compartilhado entre apps, fora do APK) |
 | AIDL | *Android Interface Definition Language*: a linguagem que descreve a interface de um serviço chamado de outro processo (Binder) |
 | ANR | *Application Not Responding*: a main thread travada por tempo demais |
@@ -92,10 +93,12 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | FNV | *Fowler–Noll–Vo*: família de funções de hash (FNV-1a) |
 | FTS | *Full-Text Search*: busca textual por índice invertido (no SQLite, FTS4 e FTS5) |
 | FTS4, FTS5 | *Full-Text Search* versões 4 e 5: busca textual do SQLite (o Room gera tabelas FTS4 com `@Fts4` e FTS5 com `@Fts5`; o prefixo tem sintaxe diferente nas duas) |
+| G1, C1 | continuidade geométrica (mesma direção da tangente na emenda de duas curvas) e paramétrica (mesma direção e velocidade) de ordem 1 |
 | GA4 | Google Analytics 4 |
 | GC | *Garbage Collector*: coletor de lixo |
 | gcc, gdb | *GNU Compiler Collection* e *GNU Debugger* |
 | GDPR | *General Data Protection Regulation*: a lei europeia de proteção de dados |
+| GLSL | *OpenGL Shading Language*: a linguagem de shader do OpenGL |
 | GMD | *Gradle Managed Device*: emulador criado e controlado pelo Gradle |
 | gRPC | *gRPC Remote Procedure Calls*: RPC sobre HTTP/2 com Protocol Buffers |
 | HDU | *Hangzhou Dianzi University*: juiz online |
@@ -252,6 +255,7 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | WAL | *Write-Ahead Logging*: modo de journal do SQLite |
 | WAN | *Wide Area Network*: a rede de longa distância; num roteador doméstico, o lado da internet |
 | Wasm | *WebAssembly* |
+| WCAG | *Web Content Accessibility Guidelines*: as diretrizes de acessibilidade do W3C, com critérios numerados (ex.: 2.2.2 Pausar, parar, ocultar) |
 | xcconfig | *Xcode configuration file*: arquivo de configurações de build do Xcode, por configuração (Debug, Release); `//` começa um comentário |
 | XCUITest | o framework de testes de UI do Xcode, que dirige o app por acessibilidade |
 | XML | *eXtensible Markup Language* |
