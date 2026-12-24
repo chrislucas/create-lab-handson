@@ -16,7 +16,7 @@ Regras:
 -->
 # <Tema>: problemas de juízes online
 
-> Pratique depois do [`03_projeto_pratico/GUIA.md`](03_projeto_pratico/GUIA.md) (o passo indicado em cada problema é o pré-requisito). Teoria: [`01_teoria.md`](01_teoria.md).
+> Pratique depois do [`<nome-do-lab>/GUIA.md`](<nome-do-lab>/GUIA.md) (o passo indicado em cada problema é o pré-requisito). Teoria: [`01_teoria.md`](01_teoria.md).
 > Links conferidos em <dd/mm/aaaa>. Soluções validadas com o juiz local em <linguagem e versão>.
 > **🎤** aparece em entrevistas · **🏆** estilo competição · **✅** resolvido aqui (solução em `<details>`).
 
@@ -32,7 +32,7 @@ Regras:
 
 ## Como resolver aqui
 
-1. Crie `03_projeto_pratico/problemas/<pasta do problema>/` com a solução num arquivo só: `Main.kt` / `Main.java` / `main.go` / `main.rs`. Os casos já estão em `testes/` (os do enunciado e outros nossos).
+1. Crie `<nome-do-lab>/problemas/<pasta do problema>/` com a solução num arquivo só: `Main.kt` / `Main.java` / `main.go` / `main.rs`. Os casos já estão em `testes/` (os do enunciado e outros nossos).
 2. Teste: `make juiz P=problemas/<pasta>` (ou `python3 problemas/juiz.py testar problemas/<pasta>`).
 3. Quando houver oráculo de força bruta: `python3 problemas/juiz.py estresse problemas/<pasta> --gerador '…{seed}' --oraculo '…'`.
 4. Só então envie ao juiz. Anote o veredito e o tempo na tabela de progresso.

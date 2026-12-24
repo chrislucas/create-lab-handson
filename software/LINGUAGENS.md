@@ -58,7 +58,7 @@ Quando a escolha é livre, o que cada uma ensina de diferente num lab de algorit
 | `guia.py` | `--raiz M=` (caminhos a partir da raiz) · `--cmd 'gofmt -l . \| (! grep .) && go vet ./... && go test -v -count=1 ./...'` · `--contar go` |
 
 ```
-03_projeto_pratico/
+<nome-do-lab>/
 ├── go.mod                         ✅ módulo handson/<algolab>
 ├── Makefile                       ✅ list, run, test (-race), lint, bench
 ├── testdata/                      ✅ .gitkeep → instâncias do lab
@@ -89,7 +89,7 @@ Idiomas para o núcleo: índices `int32` em *slices* paralelos (`left`, `right`,
 | `guia.py` | `--raiz M=src/main/java/dev/handson/<algolab>/ --raiz T=src/test/java/dev/handson/<algolab>/` · `--cmd './gradlew test -q'` · `--junit 'build/test-results/test/*.xml'` |
 
 ```
-03_projeto_pratico/
+<nome-do-lab>/
 ├── settings.gradle.kts · build.gradle.kts · gradle/libs.versions.toml · gradlew   ✅
 ├── Makefile                                                                         ✅
 └── src/
@@ -183,7 +183,7 @@ O `kmp` mais uma interface Compose comum e as cascas de cada plataforma.
 | `guia.py` | `--raiz M=` · `--cmd 'cargo fmt --check && cargo clippy -q --all-targets -- -D warnings && cargo test -q 2>&1'` · `--contar cargo` |
 
 ```
-03_projeto_pratico/
+<nome-do-lab>/
 ├── Cargo.toml · rustfmt.toml · Makefile   ✅ crate <algolab>, binário lab
 ├── tests/
 │   ├── smoke.rs                           ✅ instrumentos e CLI pela API pública
@@ -216,7 +216,7 @@ Idiomas: estruturas ligadas como **arena de índices** (`Vec<Node>` com `usize`)
 | `guia.py` | `--raiz R=` · `--cmd 'rm -rf build && make -s lint test'` · `--contar go` (a saída imita a do `go test -v`) |
 
 ```
-03_projeto_pratico/
+<nome-do-lab>/
 ├── Makefile · .clang-format · docker/Dockerfile   ✅
 ├── lab.mk                                          (opcional) alvos e variáveis do lab
 ├── tests/  testing.h · testing.c · test_*.c        ✅ framework + fumaça; um test_<tema>.c por passo

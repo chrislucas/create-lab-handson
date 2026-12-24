@@ -5,7 +5,7 @@ Não renumere depois de publicar; acrescente subseções (§3.5) em vez de inser
 -->
 # <Tema> — Teoria (estado em <mês/ano>)
 
-> Leia antes de [`02_perguntas_e_respostas.md`](02_perguntas_e_respostas.md). Pratique com o [`03_projeto_pratico`](03_projeto_pratico/README.md).
+> Leia antes de [`02_perguntas_e_respostas.md`](02_perguntas_e_respostas.md). Pratique com o [`<nome-do-lab>`](<nome-do-lab>/README.md).
 > Fontes: <links relativos para os PDFs/.md da pasta>.
 > Versões de referência: <bibliotecas e API levels>.
 > Complementa (sem repetir): <links para temas vizinhos do repositório, se houver>.

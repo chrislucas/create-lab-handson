@@ -22,7 +22,7 @@ Ambiente:
   $ANDROID_HOME, $ANDROID_SDK_ROOT, ~/Library/Android/sdk, ~/Android/Sdk. Sem nenhum: avisa e não o cria.
 
 Exemplos:
-  novo_projeto.sh <tema>/03_projeto_pratico meulab MeuLab "Meu Lab"
+  novo_projeto.sh <tema>/meu-lab meulab MeuLab "Meu Lab"
   ANDROID_HOME=/opt/android-sdk novo_projeto.sh /tmp/teste meulab MeuLab
 
 Saída: 0 criado (mesmo sem SDK, com aviso) · 1 argumento faltando ou inválido, opção desconhecida,

@@ -119,7 +119,7 @@ Mesmo mapa: entrada (`main`), `platform/` (config, log, relógio, erros, middlew
 
 ## 8. Lado Android num lab `mobile+backend`
 
-- Criado com `KIT/scripts/novo_projeto.sh TEMA/03_projeto_pratico/android …` e o padrão de [`../ARQUITETURA.md`](../ARQUITETURA.md).
+- Criado com `KIT/scripts/novo_projeto.sh TEMA/<nome-do-lab>/android …` e o padrão de [`../ARQUITETURA.md`](../ARQUITETURA.md).
 - Rede: OkHttp 5 / Retrofit 3 (já opcionais no catálogo do esqueleto), `mockwebserver3` nos testes, com as fixtures do contrato copiadas para `app/src/test/resources/contrato/` (ou lidas de `../contrato/` por caminho relativo no teste).
 - URL base por `BuildConfig` (debug: `http://10.0.2.2:8080/`), `network_security_config` permitindo HTTP **só** para `10.0.2.2`/`localhost` no source set `debug`.
 - Para comandos de validação ponta a ponta, ver `GOTCHAS.md` (mobile + backend).

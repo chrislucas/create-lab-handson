@@ -1,5 +1,5 @@
 <!--
-MODELO de TEMA/03_projeto_pratico/README.md. Curto: é a porta de entrada.
+MODELO de TEMA/<nome-do-lab>/README.md. Curto: é a porta de entrada.
 O progresso (checkboxes) vive no GUIA.md; aqui só o link.
 -->
 # Projeto prático — <Tema>

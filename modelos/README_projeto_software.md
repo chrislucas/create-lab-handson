@@ -1,5 +1,5 @@
 <!--
-MODELO de DESTINO/03_projeto_pratico/README.md (ou PROJETO/labs/<algolab>/README.md) para labs de software.
+MODELO de DESTINO/<nome-do-lab>/README.md (ou PROJETO/labs/<algolab>/README.md) para labs de software.
 Curto: é a porta de entrada. O progresso (checkboxes) vive no GUIA.md; aqui só o link.
 -->
 # Projeto prático: <Tema>

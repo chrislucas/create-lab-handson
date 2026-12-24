@@ -1,5 +1,5 @@
 <!--
-MODELO de TEMA/03_projeto_pratico/ARQUITETURA.md para labs `backend` e `mobile+backend`.
+MODELO de TEMA/<nome-do-lab>/ARQUITETURA.md para labs `backend` e `mobile+backend`.
 Não repita os padrões gerais: linke para KIT/backend/ARQUITETURA_BACKEND.md (servidor) e KIT/ARQUITETURA.md (Android).
 Escreva só o que é DESTE projeto. A seção 4 ("onde mora cada mecanismo") é a mais importante.
 -->
@@ -25,7 +25,7 @@ Escreva só o que é DESTE projeto. A seção 4 ("onde mora cada mecanismo") é 
 ## 2. Estrutura
 
 ```
-03_projeto_pratico/
+<nome-do-lab>/
 ├── contrato/openapi.yaml        <fonte da verdade; exemplos = fixtures dos testes>
 ├── backend/
 │   ├── cmd/server/              <…>

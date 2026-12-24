@@ -1,5 +1,5 @@
 <!--
-MODELO do GUIA.md (TEMA/03_projeto_pratico/GUIA.md). Substitua tudo entre < >.
+MODELO do GUIA.md (TEMA/<nome-do-lab>/GUIA.md). Substitua tudo entre < >.
 Regras:
 - Cada passo segue o bloco "Passo N" abaixo, nesta ordem de seções. Seções sem conteúdo real são omitidas
   (ex.: passo sem 💥), nunca preenchidas com texto vazio.
@@ -47,7 +47,7 @@ Regras:
 🎯 **Objetivo:** abrir, rodar e saber onde cada coisa vai morar.
 
 🛠️ **Faça**
-1. Abra `03_projeto_pratico/` no Android Studio (não a pasta do tema) e espere o sync.
+1. Abra `<nome-do-lab>/` no Android Studio (não a pasta do tema) e espere o sync.
 2. Rode o app: a Home lista os labs; cada um é um placeholder que diz em que passo nasce.
 3. Rode `./gradlew :app:testDebugUnitTest` (<n> testes de fumaça passam).
 4. Leia [`ARQUITETURA.md`](ARQUITETURA.md) e a teoria §1.

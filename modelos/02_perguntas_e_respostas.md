@@ -8,7 +8,7 @@ MODELO de TEMA/02_perguntas_e_respostas.md.
 -->
 # <Tema> — Perguntas e respostas (sênior → staff)
 
-> Leia [`01_teoria.md`](01_teoria.md) antes. Pratique com o [`03_projeto_pratico`](03_projeto_pratico/README.md): cada pergunta indica o passo do GUIA que a demonstra.
+> Leia [`01_teoria.md`](01_teoria.md) antes. Pratique com o [`<nome-do-lab>`](<nome-do-lab>/README.md): cada pergunta indica o passo do GUIA que a demonstra.
 > Etiquetas: **[Sênior]** domínio da API e das armadilhas · **[Staff]** design, escala (milhões de usuários), migração, observabilidade, influência na organização.
 
 ## Índice
