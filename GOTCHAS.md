@@ -586,3 +586,22 @@
 - **O teclado cobre o resultado:** numa tela de busca, mostradores e lista vão logo abaixo do campo; e `KeyboardOptions(capitalization = None, autoCorrectEnabled = false)`, ou o texto digitado por `adb shell input text` muda.
 - **`AppNavigation.kt` do esqueleto sai da solução, não do snapshot do passo 2** (que ainda é o do kit, com `Lab1Destination`). Gere-o trocando as `Route`s por `LabPlaceholder` e confira o `guideStep` de cada um contra o guia.
 - **`guia.py reproduzir` com Roborazzi:** os PNG gravados aparecem como "só na referência" na comparação final; é esperado (o leitor os gera com `recordRoborazziDebug`).
+
+## Dispatchers, threads de verdade e medidas de thread (lab `coroutines/dispatchers_e_troca_de_contexto`)
+
+🔬 kotlinx-coroutines 1.11.0, Retrofit 3.0.0, OkHttp 5.5.1, Robolectric 4.18.1, JVM de 10 núcleos.
+
+- **Nome de thread nos testes tem sufixo ` @coroutine#N`:** o modo de depuração vem ligado com `-ea`. Compare nomes com `Thread.currentThread().name.substringBefore(" @")`, ou "a mesma thread" vira "threads diferentes".
+- **Um prazo não tira ninguém da fila de um dispatcher saturado:** `withTimeoutOrNull(100) { withContext(ioSaturado) { } }` só volta quando o dispatcher executa a tarefa cancelada (medido: 1010 ms). Teste que usa timeout como rede de segurança contra pool cheio fica preso; solte a carga no `finally`.
+- **A volta do `withContext` nem sempre despacha:** se o bloco termina antes de o chamador suspender, o valor volta direto (1 em 180 no lab), e um `awaitAll` soma uma retomada. Afirme o número exato só para as idas; para as voltas, uma faixa.
+- **`Main.immediate` aninhado não roda na hora:** `launch(Main.immediate)` de dentro de uma coroutine em immediate entra no laço de eventos e espera o pai suspender. Experimento de ordem tem de ser função comum (`run(scope, mode, onDone)`), não `suspend`, e separar os modos "immediate" e "immediate aninhado".
+- **`Dispatchers.Main.immediate` lido cedo quebra o teste JVM do container:** `Dispatchers.Main` é preguiçoso, `.immediate` não (`IllegalStateException: Dispatchers.Main was accessed when the platform dispatcher was absent`). No `AppContainer`, `by lazy`.
+- **View de um dispatcher embrulhado não é elástica:** `sonda.limitedParallelism(n)` usa o `LimitedDispatcher` genérico. A faixa de bulkhead nasce do `Dispatchers.IO` real, no container e nos fixtures de teste, e é injetada pronta.
+- **"A view de 1 muda de thread" precisa de tráfego no pool:** com o `IO` ocioso ela reusa a mesma thread e o teste falha de vez em quando (`threads: 1`). Mantenha coroutines de fundo ocupando o `IO` durante a medida (`withIoTraffic`).
+- **Censo de threads depende da ordem dos testes:** o pool cresce e não encolhe na hora. Afirme "pelo menos N" ou a diferença antes/depois, nunca o total.
+- **Medidor de travada: o relógio começa antes do primeiro batimento.** Se o primeiro batimento zera o relógio, uma travada que começa junto com a medida não é vista.
+- **Teste de contrato por travada acusa carga de classes:** a primeira chamada de uma função deu 59 ms sem bloquear nada. Faça uma chamada de aquecimento fora da main antes de medir, e deixe a latência das fontes falsas (40 ms ou mais) acima do limite (30 ms).
+- **Mutação que move 30 cargas para uma main de mentira leva mais de um minuto para falhar.** No 💥, mande rodar só o teste que acusa, pelo nome.
+- **`LogPanel` do esqueleto mostra `lines.asReversed()`:** o ViewModel acrescenta em ordem cronológica (`log + linha`) e os testes leem `log.last()`.
+- **Vigia com `sleep` segura o pipe:** em `( sleep N; pkill … ) &`, redirecione a saída do subshell para `/dev/null` e mate o filho (`pkill -P`), ou um `script | grep` espera o `sleep` inteiro.
+- **Benchmark copiado de artigo:** conte o trabalho de cada variante (leituras, dispatches) antes de olhar o tempo. No de Kame, a variante "0 trocas" não fazia a leitura que as outras faziam.
