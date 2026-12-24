@@ -20,8 +20,8 @@ src/test/.../SkeletonTest.kt         ✅ 3 testes de fumaça (healthz, 501 com o
 ## Usar num lab
 
 ```bash
-cp -R create-lab-handson/esqueleto_backend/ktor TEMA/03_projeto_pratico/backend
-cd TEMA/03_projeto_pratico/backend
+cp -R create-lab-handson/esqueleto_backend/ktor TEMA/<nome-do-lab>/backend
+cd TEMA/<nome-do-lab>/backend
 # troque o pacote e os nomes (macOS: sed -i ''):
 grep -rl algolab . --exclude-dir=gradle | xargs sed -i '' -e 's/dev\.handson\.algolab/dev.handson.<nome>/g' -e 's/algolab-server/<nome>-server/g' -e 's/algolab\.handson\.dev/<nome>.handson.dev/g'
 mv src/main/kotlin/dev/handson/algolab src/main/kotlin/dev/handson/<nome>

@@ -32,7 +32,7 @@ Ambiente (kmp e cmp):
   $ANDROID_HOME, $ANDROID_SDK_ROOT, ~/Library/Android/sdk, ~/Android/Sdk. Sem nenhum: avisa.
 
 Exemplos:
-  novo_software.sh <tema>/03_projeto_pratico kotlin dlxlab "DLX Lab"
+  novo_software.sh <tema>/dlx-lab kotlin dlxlab "DLX Lab"
   novo_software.sh /tmp/x go dlxlab
   novo_software.sh /tmp/x cmp dlxlab "DLX Lab"     → app iOS DLXLab, bundle id dev.handson.dlxlab.DLXLab
 

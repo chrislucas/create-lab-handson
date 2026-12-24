@@ -36,7 +36,7 @@ Versões exatas: [`esqueleto/gradle/libs.versions.toml`](esqueleto/gradle/libs.v
 ## 3. Estrutura de pastas (Small app, módulo único)
 
 ```
-<projeto>/                                   = TEMA/03_projeto_pratico
+<projeto>/                                   = TEMA/<nome-do-lab>
 ├── settings.gradle.kts · build.gradle.kts · gradle/libs.versions.toml
 └── app/src/
     ├── main/kotlin/dev/handson/<algolab>/

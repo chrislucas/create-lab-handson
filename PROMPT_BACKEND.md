@@ -39,8 +39,8 @@ Leia, antes de escrever qualquer coisa:
 
 | Modo | Quando | Projeto |
 |---|---|---|
-| `backend` | o assunto é o servidor (API, concorrência, banco, filas, segurança no servidor) e não há app no tema | `TEMA/03_projeto_pratico/` é a raiz do projeto backend |
-| `mobile+backend` | o assunto atravessa os dois lados (protocolo, sincronização, autenticação, 2FA, atestação, push, contrato de API, resiliência de rede) | `TEMA/03_projeto_pratico/` com `backend/`, `android/` e `contrato/` |
+| `backend` | o assunto é o servidor (API, concorrência, banco, filas, segurança no servidor) e não há app no tema | `TEMA/<nome-do-lab>/` é a raiz do projeto backend |
+| `mobile+backend` | o assunto atravessa os dois lados (protocolo, sincronização, autenticação, 2FA, atestação, push, contrato de API, resiliência de rede) | `TEMA/<nome-do-lab>/` com `backend/`, `android/` e `contrato/` |
 | `android` | o servidor é só um **instrumento** para testar o app (ex.: servidor SSE local do lab de SSE) | use o [`PROMPT.md`](PROMPT.md); o servidor vai pronto no esqueleto |
 
 **Stack do backend.** Siga a ordem de evidências de [`backend/STACKS.md` §1](backend/STACKS.md#1-como-identificar-a-linguagem-e-o-framework): `AJUSTES` → código nas `FONTES` (arquivos de build, extensões, imports) → texto das fontes (título, trechos de código, bibliotecas citadas) → projetos vizinhos → padrão do kit. Registre a decisão no plano e no `ARQUITETURA.md` do projeto: **linguagem e versão, framework (ou "só a biblioteca padrão"), bibliotecas, ferramentas de teste e lint, e a evidência que decidiu**. Se as fontes usam uma linguagem, mantenha-a, mesmo que o código delas tenha problemas: corrigir o código é parte do lab; trocar de linguagem não.
@@ -51,7 +51,7 @@ Versões: use a **estável mais recente**, conferida na fonte oficial (página d
 
 Em `TEMA/`: `01_teoria.md` e `02_perguntas_e_respostas.md`, como no [`PROMPT.md` §3](PROMPT.md#3-entregáveis). A teoria cobre o servidor **e** o contrato; no modo `mobile+backend`, também o lado do app.
 
-Em `TEMA/03_projeto_pratico/`:
+Em `TEMA/<nome-do-lab>/` (nome pelo tema: [`PROMPT.md` §1.4](PROMPT.md#14-nome-do-lab)):
 
 | Modo `backend` | Modo `mobile+backend` |
 |---|---|
@@ -84,10 +84,10 @@ Um `Makefile` (ou `scripts/dev.sh`) com os alvos `run`, `test`, `lint` é bem-vi
 
 **Fase 4 (Esqueleto).**
 - Backend: compila, sobe, responde `GET /healthz`, tem os instrumentos e testes de fumaça. Cada rota do assunto existe e responde **`501 Not Implemented`** com `{"passo": N}` (o `LabPlaceholder` do backend; ver `STACKS.md`). Pastas que o usuário vai preencher ganham `.gitkeep`.
-- Android (se houver): `KIT/scripts/novo_projeto.sh TEMA/03_projeto_pratico/android <algolab> <AlgoLab> "<Algo Lab>"` + instrumentos, como no `PROMPT.md`; com projeto existente, os instrumentos entram nele (`PROMPT.md` §1.2 e fase 4).
+- Android (se houver): `KIT/scripts/novo_projeto.sh TEMA/<nome-do-lab>/android <algolab> <AlgoLab> "<Algo Lab>"` + instrumentos, como no `PROMPT.md`; com projeto existente, os instrumentos entram nele (`PROMPT.md` §1.2 e fase 4).
 - Rode build + testes dos dois lados. Confirme que **nenhum** código do assunto ficou no esqueleto.
 
-**Fase 5 (Documentos).** Como no `PROMPT.md`, gerando o GUIA com [`scripts/guia.py`](scripts/guia.py): uma raiz por lado (ex.: `--raiz B=backend/ --raiz A=android/app/src/main/kotlin/dev/handson/<algolab>/ --raiz T=android/app/src/test/kotlin/dev/handson/<algolab>/`) e `reproduzir` com um `--cmd` que testa os dois lados. Cada bloco de código do GUIA diz o lado e o caminho a partir de `03_projeto_pratico/`.
+**Fase 5 (Documentos).** Como no `PROMPT.md`, gerando o GUIA com [`scripts/guia.py`](scripts/guia.py): uma raiz por lado (ex.: `--raiz B=backend/ --raiz A=android/app/src/main/kotlin/dev/handson/<algolab>/ --raiz T=android/app/src/test/kotlin/dev/handson/<algolab>/`) e `reproduzir` com um `--cmd` que testa os dois lados. Cada bloco de código do GUIA diz o lado e o caminho a partir de `<nome-do-lab>/`.
 
 **Fase 6 (Fechamento).** Como no `PROMPT.md`. Se `TEMA` estiver fora deste repositório, não há índice da raiz a atualizar: diga onde o lab ficou. Novas armadilhas vão para `GOTCHAS.md` (seções de backend e de mobile + backend).
 

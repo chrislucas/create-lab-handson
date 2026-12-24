@@ -17,8 +17,8 @@ Argumentos (só posicionais; não há outras opções):
   nome      minúsculo, sem ponto nem hífen (totplab) → Go: módulo handson/totplab, título "totplab API"
 
 Exemplos:
-  novo_backend.sh <tema>/03_projeto_pratico go totplab              lab só de backend
-  novo_backend.sh <tema>/03_projeto_pratico/backend go xlab         lado servidor de um lab mobile+backend
+  novo_backend.sh <tema>/totp-lab go totplab              lab só de backend
+  novo_backend.sh <tema>/x-lab/backend go xlab         lado servidor de um lab mobile+backend
 
 Saída: 0 criado · 1 argumento faltando ou inválido, opção desconhecida, stack sem esqueleto,
 destino com arquivos. -h/--help: 0.

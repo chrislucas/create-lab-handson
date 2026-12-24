@@ -1,5 +1,5 @@
 <!--
-MODELO de TEMA/03_projeto_pratico/ARQUITETURA.md.
+MODELO de TEMA/<nome-do-lab>/ARQUITETURA.md.
 Não repita o padrão geral (create-lab-handson/ARQUITETURA.md): linke para ele e escreva só o que é
 DESTE projeto. A seção 3 ("onde mora cada mecanismo") é a mais importante: é onde o tema encontra a arquitetura.
 -->

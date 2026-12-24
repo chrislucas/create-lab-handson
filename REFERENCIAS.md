@@ -53,6 +53,8 @@ Para forma e tom de UI, os labs Android acima continuam valendo.
 
 ## O que ler em cada um
 
+> Estes labs usam o nome antigo da pasta, `03_projeto_pratico/`. Copie a forma, não o nome: labs novos seguem o [`PROMPT.md` §1.4](PROMPT.md#14-nome-do-lab).
+
 1. `03_projeto_pratico/README.md`: como o lab se apresenta (o que o app faz, pronto × você escreve, perguntas cobertas).
 2. `03_projeto_pratico/GUIA.md`: o **sumário**, o **passo 0** e **dois passos completos** (um com 💥 validado e um de testes). Observe o tamanho: cada passo tem o código inteiro dos arquivos, o porquê, a verificação, o experimento que quebra e a pergunta de entrevista.
 3. `03_projeto_pratico/ARQUITETURA.md`: a seção "onde mora cada mecanismo" e a de escala.

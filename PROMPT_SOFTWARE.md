@@ -100,17 +100,17 @@ Pare na **primeira** evidência que decidir e registre qual foi:
 
 **Kotlin Multiplatform.** `kmp` e `cmp` são Kotlin em `commonMain`, rodando e testados em JVM, Android, iOS e Wasm. Escolha `kmp` quando a descrição pedir o algoritmo em várias plataformas, ou o mesmo resultado em todas. Escolha `cmp` quando, além disso, pedir uma interface: ver o algoritmo (tabuleiro, matriz, grafo), um jogo ou um app de estudo. Um pedido de "app" sem dizer "só Android" também é `cmp`. Algoritmo sem plataforma nem tela continua no padrão, Kotlin (JVM).
 
-Com esqueleto pronto: **C, Go, Java, Kotlin, Rust, KMP, CMP** ([`software/LINGUAGENS.md`](software/LINGUAGENS.md)). Outra linguagem: siga o roteiro "outras linguagens" de lá. Se `LINGUAGEM` for diferente da linguagem do `PROJETO`, **pergunte** antes: usar o projeto (e a linguagem dele) ou criar `DESTINO/03_projeto_pratico/` na linguagem pedida.
+Com esqueleto pronto: **C, Go, Java, Kotlin, Rust, KMP, CMP** ([`software/LINGUAGENS.md`](software/LINGUAGENS.md)). Outra linguagem: siga o roteiro "outras linguagens" de lá. Se `LINGUAGEM` for diferente da linguagem do `PROJETO`, **pergunte** antes: usar o projeto (e a linguagem dele) ou criar `DESTINO/<nome-do-lab>/` na linguagem pedida.
 
 Versões: a estável mais recente, conferida na fonte oficial no dia (anote a data). Se `AMBIENTE_LOCAL.md` disser que a máquina tem uma versão recente instalada, prefira-a.
 
 #### 1.4 Projeto existente no destino
 
-Procure um build no `DESTINO` e nas subpastas até 2 níveis: `settings.gradle(.kts)` / `build.gradle(.kts)` / `pom.xml`, `go.mod`, `Cargo.toml`, `package.json`, `pyproject.toml`. Não contam: `build/`, `target/`, `.gradle/`, `node_modules/`, `buildSrc/`, `build-logic/`, qualquer `03_projeto_pratico/`.
+Procure um build no `DESTINO` e nas subpastas até 2 níveis: `settings.gradle(.kts)` / `build.gradle(.kts)` / `pom.xml`, `go.mod`, `Cargo.toml`, `package.json`, `pyproject.toml`. Não contam: `build/`, `target/`, `.gradle/`, `node_modules/`, `buildSrc/`, `build-logic/`, qualquer lab deste kit (tem um `GUIA.md` de passos; os antigos se chamam `03_projeto_pratico/`).
 
 | Resultado | O que fazer |
 |---|---|
-| nenhum | fluxo padrão: esqueleto do kit em `DESTINO/03_projeto_pratico/` |
+| nenhum | fluxo padrão: esqueleto do kit em `DESTINO/<nome-do-lab>/` (nome pelo tema: [`PROMPT.md` §1.4](PROMPT.md#14-nome-do-lab)) |
 | um projeto **Kotlin Multiplatform** (plugin `org.jetbrains.kotlin.multiplatform`; com `org.jetbrains.compose` é CMP), mesmo com `androidApp` | é o `PROJETO`, na linguagem `kmp` ou `cmp`. O algoritmo vai para o `commonMain` de um módulo de Kotlin puro (ex.: `:core`, `:core:engine`), com testes em `commonTest`, que rodam em todos os alvos. As telas ficam no módulo Compose (ex.: `:shared`). A arquitetura documentada do projeto vale (ex.: `.kiro/steering/`, `docs/`, `ARQUITETURA.md`) |
 | um projeto **Android** (sem KMP) | é o tipo Android ([§1.1](#11-tipo-de-lab)) ou um algoritmo que roda no app: pergunte, a menos que a descrição deixe claro |
 | um projeto da linguagem | ele é o `PROJETO`: o lab é construído nele (regras abaixo). Diga no plano |
@@ -125,8 +125,8 @@ Procure um build no `DESTINO` e nas subpastas até 2 níveis: `settings.gradle(.
 | Item | Fluxo padrão | Com `PROJETO` |
 |---|---|---|
 | Teoria e perguntas | `DESTINO/01_teoria.md`, `02_…` | `PROJETO/docs/<algolab>/` (ao lado das fontes, se elas estiverem em `docs/`) |
-| Projeto | `DESTINO/03_projeto_pratico/` (esqueleto do kit) | o próprio `PROJETO`; não crie `03_projeto_pratico/` |
-| `GUIA.md`, `README.md`, `ARQUITETURA.md` do lab | `03_projeto_pratico/` | `PROJETO/labs/<algolab>/`, com links relativos para a teoria |
+| Projeto | `DESTINO/<nome-do-lab>/` (esqueleto do kit) | o próprio `PROJETO`; não crie `<nome-do-lab>/` |
+| `GUIA.md`, `README.md`, `ARQUITETURA.md` do lab | `<nome-do-lab>/` | `PROJETO/labs/<algolab>/`, com links relativos para a teoria |
 | Pacote | `dev.handson.<algolab>` (módulo `handson/<algolab>`, crate `<algolab>`) | o do projeto; o código do lab em `<pacote>.<algolab>` (ou um módulo novo, se o projeto já é multi-módulo) |
 | Instrumentos | vêm no esqueleto | copie de `KIT/esqueleto_software/<linguagem>/` (pacotes `lab`, `instrument`, `experiments`) para o pacote do lab, ajustando o pacote |
 | Stack e convenções | `software/LINGUAGENS.md` | **as do projeto vencem** (versões, toolchain, bibliotecas de teste). Não atualize dependências sem motivo; acrescente só o que o tema exige. Todo conflito vira "desvio consciente" no `ARQUITETURA.md` do lab |
@@ -160,7 +160,7 @@ Em `DESTINO/` (com `PROJETO`: [§1.4](#14-projeto-existente-no-destino)):
 | `04_problemas.md` | `KIT/modelos/04_problemas.md` | **algoritmos e estruturas de dados** (nos outros tipos, só se houver problemas de juiz sobre o tema): 12 a 25 problemas reais de juízes online (Codeforces, AtCoder, CSES, SPOJ, UVa, beecrowd, Kattis, LeetCode), em escada 🟢 1 → 🔴 5, cada um ligado ao passo do GUIA que é pré-requisito; pelo menos um **resolvido e validado** por nível que tiver problema; os demais com dicas graduais |
 | `05_<assunto>.md` (opcional) | — | só se a descrição ou as fontes pedirem uma discussão própria (ex.: "DLX × SAT solver") |
 
-Em `DESTINO/03_projeto_pratico/`:
+Em `DESTINO/<nome-do-lab>/`:
 
 | Arquivo | Modelo |
 |---|---|
@@ -198,7 +198,7 @@ Com `PROJETO`: `rsync -a` dele para o scratchpad (sem `build/`, `target/`, `.gra
 
 **Fase 4 (Esqueleto).**
 ```bash
-KIT/scripts/novo_software.sh DESTINO/03_projeto_pratico <linguagem> <algolab> "<Algo Lab>"
+KIT/scripts/novo_software.sh DESTINO/<nome-do-lab> <linguagem> <algolab> "<Algo Lab>"
 ```
 Copie da solução só os **instrumentos** e o que não é o assunto: o registro de experimentos com **todos** os experimentos do lab, cada um com o placeholder do passo em que nasce (`lab.Pending(N)` / `pending(N)`); instâncias de `testdata/`; as pastas de `problemas/` só com `testes/` (sem as soluções); geradores e verificadores que não são o assunto; testes de fumaça dos instrumentos. Pastas que o usuário vai preencher ganham `.gitkeep`. Rode build + testes + lint: têm de passar. Confirme que **nenhum** código do assunto ficou no esqueleto (nem o oráculo, se escrevê-lo for parte do aprendizado).
 Com `PROJETO`: os instrumentos e placeholders entram direto nele, no pacote do lab; a linha de base inteira continua passando.
@@ -236,7 +236,7 @@ Com `PROJETO`: os instrumentos e placeholders entram direto nele, no pacote do l
 | Ajuste | Efeito |
 |---|---|
 | `Ajustes: linguagem <go/java/kotlin/rust/kmp/cmp/…>` | igual a `Linguagem:` |
-| `Ajustes: comparar <linguagem A> e <linguagem B>` | um projeto por linguagem em `03_projeto_pratico/<linguagem>/`, com `testdata/` comum na raiz; o GUIA faz cada passo nas duas e compara contadores (iguais) e tempos |
+| `Ajustes: comparar <linguagem A> e <linguagem B>` | um projeto por linguagem em `<nome-do-lab>/<linguagem>/`, com `testdata/` comum na raiz; o GUIA faz cada passo nas duas e compara contadores (iguais) e tempos |
 | `Ajustes: foco em <subtema/aplicação>` | menos camadas e aplicações, mais profundidade |
 | `Ajustes: sem benchmark` | só contadores; nada de tempo medido |
 | `Ajustes: sem problemas de juiz` | sem `04_problemas.md`, sem `problemas/` e sem o passo de versão de competição |
@@ -247,6 +247,6 @@ Com `PROJETO`: os instrumentos e placeholders entram direto nele, no pacote do l
 | `Ajustes: menos ajuda nos passos X–Y` | assinatura + testes; implementação em `<details>` |
 | `Ajustes: só a teoria e as perguntas` | para na fase 1 |
 | `Ajustes: me mostre o plano antes` | para na fase 2 e espera aprovação (`novo_lab.py --plano`) |
-| `Ajustes: use o esqueleto` | ignora o projeto do `DESTINO` e cria `03_projeto_pratico/` |
+| `Ajustes: use o esqueleto` | ignora o projeto do `DESTINO` e cria `<nome-do-lab>/` |
 | `Ajustes: projeto em <caminho>` | usa esse projeto como `PROJETO`, sem procurar |
 | os demais do [`PROMPT.md` §6](PROMPT.md#6-ajustes-que-você-pode-pedir) | valem quando fizerem sentido fora do Android |

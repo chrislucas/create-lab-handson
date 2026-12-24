@@ -177,13 +177,13 @@ No fim, se ainda restar `labkit`/`LabKit` em `app/` ou `settings.gradle.kts`, o 
 
 ```bash
 # Esqueleto do lab, na pasta do tema (fase 4)
-$KIT/scripts/novo_projeto.sh jetpack_compose/modifier_labs/03_projeto_pratico modifierlab ModifierLab "Modifier Lab"
+$KIT/scripts/novo_projeto.sh jetpack_compose/modifier_labs/modifier-lab modifierlab ModifierLab "Modifier Lab"
 
 # Solução completa, no scratchpad (fase 3): mesmo pacote e nome, outro destino
 $KIT/scripts/novo_projeto.sh /tmp/…/modlab/sol modifierlab ModifierLab "Modifier Lab"
 
 # Lado Android de um lab mobile+backend
-$KIT/scripts/novo_projeto.sh seguranca/x/03_projeto_pratico/android xlab XLab "X Lab"
+$KIT/scripts/novo_projeto.sh seguranca/x/x-lab/android xlab XLab "X Lab"
 
 # Sem rótulo: o app aparece como "MeuLab"
 $KIT/scripts/novo_projeto.sh /tmp/teste meulab MeuLab
@@ -237,11 +237,11 @@ O que não é copiado: `bin/`, `build/`, `.gradle/`, `node_modules/` e `.venv/`.
 ### Exemplos
 
 ```bash
-# Lab só de backend: o projeto é a raiz de 03_projeto_pratico
-$KIT/scripts/novo_backend.sh /…/my-topt-authenticator/03_projeto_pratico go totplab
+# Lab só de backend: o projeto é a raiz da pasta do lab
+$KIT/scripts/novo_backend.sh /…/my-topt-authenticator/totp-lab go totplab
 
 # Lab mobile+backend: o servidor fica em backend/
-$KIT/scripts/novo_backend.sh seguranca/x/03_projeto_pratico/backend go xlab
+$KIT/scripts/novo_backend.sh seguranca/x/x-lab/backend go xlab
 ```
 
 Validar (Go): `(cd <destino> && gofmt -l . && go vet ./... && go test -race ./...)`.
@@ -290,14 +290,14 @@ Não copia `bin/`, `build/`, `.gradle/`, `.kotlin/`, `.idea/`, `target/`, `xcuse
 
 ```bash
 # Esqueleto do lab (fase 4)
-$KIT/scripts/novo_software.sh ~/labs/dlx/03_projeto_pratico kotlin dlxlab "DLX Lab"
+$KIT/scripts/novo_software.sh ~/labs/dlx/dlx-lab kotlin dlxlab "DLX Lab"
 # Solução (fase 3), no scratchpad
 $KIT/scripts/novo_software.sh <scratch>/dlxlab_solucao kotlin dlxlab "DLX Lab"
 # Comparar linguagens: um projeto por linguagem
-$KIT/scripts/novo_software.sh ~/labs/dlx/03_projeto_pratico/go go dlxlab "DLX Lab"
-$KIT/scripts/novo_software.sh ~/labs/dlx/03_projeto_pratico/rust rust dlxlab "DLX Lab"
+$KIT/scripts/novo_software.sh ~/labs/dlx/dlx-lab/go go dlxlab "DLX Lab"
+$KIT/scripts/novo_software.sh ~/labs/dlx/dlx-lab/rust rust dlxlab "DLX Lab"
 # Multiplataforma: o DLX com uma tela que mostra a matriz (Android, iOS, Desktop, Web)
-$KIT/scripts/novo_software.sh ~/labs/dlx/03_projeto_pratico cmp dlxlab "DLX Lab"
+$KIT/scripts/novo_software.sh ~/labs/dlx/dlx-lab cmp dlxlab "DLX Lab"
 ```
 
 Validar: `make lint test && make list` (Go, Rust), `./gradlew test && ./gradlew -q run` (Java, Kotlin) ou `make test && make list` e, antes de fechar, `make test-all` (KMP, CMP; o CMP também tem `make desktop`, `web`, `android` e `ios`).
