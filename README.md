@@ -40,9 +40,11 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | BOM | *Bill of Materials*: uma versão que fixa as de um conjunto de bibliotecas (ex.: Compose BOM) |
 | BPF | *Berkeley Packet Filter*: a linguagem de filtros de pacotes do `tcpdump` |
 | BTC, ETH | Bitcoin e Ether, as criptomoedas cujas cotações o lab Offline usa (`BTC-USD`, `ETH-USD`) |
+| CA | *Certificate Authority*: autoridade certificadora (quem assina certificados TLS) |
 | CAN | *Controller Area Network*: o barramento de comunicação entre os módulos de um veículo |
 | CAS | *Compare-And-Swap*: troca atômica que só grava se o valor ainda é o que foi lido (base do `AtomicReference` e do `MutableStateFlow.update`) |
 | CCB | Congregação Cristã no Brasil: a igreja cujo ensaio musical o lab Ensaio registra |
+| CD | *Continuous Delivery* / *Deployment*: entrega ou implantação contínua (em CI/CD) |
 | CDCL | *Conflict-Driven Clause Learning*: técnica dos solvers SAT modernos |
 | CDN | *Content Delivery Network*: rede de servidores que entrega conteúdo estático perto do usuário |
 | CEH | `CoroutineExceptionHandler`: o último recurso de uma coroutine raiz para uma exceção não tratada (registrar, mandar ao relatório de quedas); num filho comum é ignorado |
@@ -62,6 +64,7 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | CSES | *Code Submission Evaluation System*: juiz online (CSES Problem Set) |
 | CSV | *Comma-Separated Values*: texto em linhas com campos separados por vírgula |
 | CV | coeficiente de variação: desvio padrão dividido pela média (o microbenchmark mostra em %) |
+| CVE | *Common Vulnerabilities and Exposures*: o identificador público de uma falha de segurança conhecida |
 | CvRDT | *Convergent Replicated Data Type*: CRDT por estado; o merge é associativo, comutativo e idempotente |
 | DAO | *Data Access Object*: a interface de consultas do Room |
 | DAU | *Daily Active Users*: usuários ativos por dia |
@@ -81,6 +84,8 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | DTO | *Data Transfer Object* |
 | e2e | *end-to-end*: ponta a ponta |
 | ECN | *Explicit Congestion Notification*: aviso de congestionamento marcado nos cabeçalhos IP e TCP |
+| ECR | *Elastic Container Registry*: o registry de imagens da AWS |
+| ECS | *Elastic Container Service*: o serviço da AWS que roda contêineres sem um cluster Kubernetes |
 | EGL | a interface entre o OpenGL ES e o sistema de janelas; o contexto EGL pertence à thread que o criou (exemplo de afinidade de thread) |
 | EOF | *End Of File*; no heredoc, o marcador que fecha o texto |
 | EPERM | *Operation not permitted*: código de erro do sistema (no Android 17, UDP sem a permissão de rede local) |
@@ -100,6 +105,7 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | GC | *Garbage Collector*: coletor de lixo |
 | gcc, gdb | *GNU Compiler Collection* e *GNU Debugger* |
 | GDPR | *General Data Protection Regulation*: a lei europeia de proteção de dados |
+| GHCR | *GitHub Container Registry*: o registry de imagens do GitHub (`ghcr.io`) |
 | GLSL | *OpenGL Shading Language*: a linguagem de shader do OpenGL |
 | GMD | *Gradle Managed Device*: emulador criado e controlado pelo Gradle |
 | GPS | *Global Positioning System*: localização por satélite; nos labs, o exemplo de recurso caro que um listener esquecido mantém ligado |
@@ -119,8 +125,9 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | IGMP | *Internet Group Management Protocol*: como um host avisa a rede de que entrou num grupo multicast IPv4 |
 | IHL | *Internet Header Length*: o tamanho do cabeçalho IPv4, em palavras de 32 bits |
 | IME | *Input Method Editor*: o teclado virtual |
-| I/O (IO) | *Input/Output*: entrada e saída (`Dispatchers.IO`) |
+| I/O (IO), E/S | *Input/Output*: entrada e saída (`Dispatchers.IO`); nos textos em português, E/S |
 | IP | *Internet Protocol* |
+| IPC | *Inter-Process Communication*: comunicação entre processos (no Linux, também o nome do namespace que isola filas e memória compartilhada) |
 | ISO 8601 | o padrão de data e hora em texto (`2026-12-22T12:00:34Z`) |
 | JAR | *Java Archive* |
 | JDBC | *Java Database Connectivity*: a API bloqueante de acesso a banco da JVM |
@@ -171,8 +178,10 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | NSC | *Network Security Config*: o XML do Android que diz quais destinos aceitam HTTP sem TLS e em quais certificados confiar |
 | NSD | *Network Service Discovery*: a API do Android para mDNS/DNS-SD (`NsdManager`) |
 | NTP | *Network Time Protocol*: sincroniza o relógio do aparelho com servidores de hora |
+| OCI | *Open Container Initiative*: as especificações abertas do formato de imagem e da execução de contêineres |
 | OCR | *Optical Character Recognition*: reconhecimento de texto numa imagem |
 | OOM | *Out Of Memory*: falta de memória |
+| OPA | *Open Policy Agent*: motor de políticas (regras como código) usado em CI e na admissão de clusters |
 | OpenAPI | a especificação (3.1) que descreve uma API HTTP: rotas, corpos, respostas e erros, em YAML ou JSON |
 | ORM | *Object-Relational Mapping*: biblioteca que mapeia tabelas para objetos (Exposed, Hibernate, Room) |
 | OR-Set | *Observed-Remove Set*: conjunto CRDT em que a adição vence a remoção concorrente |
@@ -182,6 +191,7 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | p50, p90, p95, p99 | percentis: 50%, 90%, 95% ou 99% das medidas ficam abaixo deste valor |
 | PDF | *Portable Document Format* |
 | PEP | *Python Enhancement Proposal* |
+| PHP | *PHP: Hypertext Preprocessor*: a linguagem do app Laravel do livro de Docker |
 | PID | *Process ID*: identificador do processo |
 | PII | *Personally Identifiable Information*: dado que identifica uma pessoa (nome, e-mail, CPF) |
 | PIN | *Personal Identification Number* |
@@ -207,12 +217,14 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | RTL | *Right-To-Left*: idiomas escritos da direita para a esquerda |
 | RUM | *Real User Monitoring*: medição do desempenho na experiência real dos usuários |
 | SAT | *Boolean Satisfiability*: satisfatibilidade booleana |
+| SBOM | *Software Bill of Materials*: a lista de componentes (pacotes e versões) que há dentro de um artefato |
 | SDK | *Software Development Kit* |
 | SEC | *Strong Eventual Consistency*: réplicas que receberam as mesmas atualizações estão no mesmo estado |
 | SIGINT, SIGKILL, SIGSEGV, SIGTERM | sinais POSIX: interromper (o Ctrl+C), matar o processo (não pode ser tratado), acesso inválido à memória (o crash nativo) e pedir que termine (pode ser tratado) |
 | SLAAC | *Stateless Address Autoconfiguration*: o aparelho monta o próprio endereço IPv6 a partir do prefixo anunciado pelo roteador |
 | SLI, SLO | *Service Level Indicator* (a medida, ex.: % de pagamentos concluídos) e *Service Level Objective* (a meta para ela) |
 | SNMP | *Simple Network Management Protocol*: protocolo de gerência de equipamentos de rede |
+| SO | sistema operacional |
 | SPOJ | *Sphere Online Judge* |
 | SQL | *Structured Query Language* |
 | SRE | *Site Reliability Engineering*: a disciplina, e o time, de confiabilidade em produção |
@@ -248,6 +260,7 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | USB | *Universal Serial Bus* |
 | UTC | *Coordinated Universal Time*: Tempo Universal Coordenado |
 | UTF-8, UTF-16 | *Unicode Transformation Format*: codificações do Unicode em 8 e 16 bits |
+| UTS | *UNIX Time-sharing System*: o namespace do Linux que isola o nome da máquina (hostname) |
 | UUID | *Universally Unique Identifier*: identificador de 128 bits (o `event_id` do Sentry é um UUID sem hífens) |
 | UVa | *Universidad de Valladolid*: o juiz online UVa |
 | VLM | *Vision-Language Model*: modelo de linguagem que também recebe imagem (ex.: `qwen2.5vl`) |
@@ -260,6 +273,7 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | WAN | *Wide Area Network*: a rede de longa distância; num roteador doméstico, o lado da internet |
 | Wasm | *WebAssembly* |
 | WCAG | *Web Content Accessibility Guidelines*: as diretrizes de acessibilidade do W3C, com critérios numerados (ex.: 2.2.2 Pausar, parar, ocultar) |
+| WSL | *Windows Subsystem for Linux*: o Linux que roda dentro do Windows (o Docker Desktop usa o WSL 2) |
 | xcconfig | *Xcode configuration file*: arquivo de configurações de build do Xcode, por configuração (Debug, Release); `//` começa um comentário |
 | XCUITest | o framework de testes de UI do Xcode, que dirige o app por acessibilidade |
 | XML | *eXtensible Markup Language* |
