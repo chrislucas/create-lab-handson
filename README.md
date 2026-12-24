@@ -45,6 +45,7 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | CCB | Congregação Cristã no Brasil: a igreja cujo ensaio musical o lab Ensaio registra |
 | CDCL | *Conflict-Driven Clause Learning*: técnica dos solvers SAT modernos |
 | CDN | *Content Delivery Network*: rede de servidores que entrega conteúdo estático perto do usuário |
+| CEH | `CoroutineExceptionHandler`: o último recurso de uma coroutine raiz para uma exceção não tratada (registrar, mandar ao relatório de quedas); num filho comum é ignorado |
 | CEP | Código de Endereçamento Postal (Brasil) |
 | CGNAT | *Carrier-Grade NAT*: a tradução de endereços feita pela operadora (bloco `100.64.0.0/10`) |
 | CI | *Continuous Integration*: integração contínua |
@@ -101,6 +102,7 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | GDPR | *General Data Protection Regulation*: a lei europeia de proteção de dados |
 | GLSL | *OpenGL Shading Language*: a linguagem de shader do OpenGL |
 | GMD | *Gradle Managed Device*: emulador criado e controlado pelo Gradle |
+| GPS | *Global Positioning System*: localização por satélite; nos labs, o exemplo de recurso caro que um listener esquecido mantém ligado |
 | gRPC | *gRPC Remote Procedure Calls*: RPC sobre HTTP/2 com Protocol Buffers |
 | HDU | *Hangzhou Dianzi University*: juiz online |
 | HLC | *Hybrid Logical Clock*: relógio híbrido, hora física + contador lógico |
