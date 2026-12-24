@@ -80,6 +80,7 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | DTO | *Data Transfer Object* |
 | e2e | *end-to-end*: ponta a ponta |
 | ECN | *Explicit Congestion Notification*: aviso de congestionamento marcado nos cabeçalhos IP e TCP |
+| EGL | a interface entre o OpenGL ES e o sistema de janelas; o contexto EGL pertence à thread que o criou (exemplo de afinidade de thread) |
 | EOF | *End Of File*; no heredoc, o marcador que fecha o texto |
 | EPERM | *Operation not permitted*: código de erro do sistema (no Android 17, UDP sem a permissão de rede local) |
 | ETag | *Entity Tag*: identificador de versão de uma resposta HTTP, usado em requisições condicionais |
@@ -224,6 +225,7 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | TAOCP | *The Art of Computer Programming*, de Donald Knuth |
 | TCC | *Transparency, Consent, and Control*: o controle de privacidade do macOS que nega acesso a pastas como `~/Documents` a quem não tem permissão |
 | TCP | *Transmission Control Protocol* |
+| TLB | *Translation Lookaside Buffer*: o cache de tradução de endereços da CPU, esvaziado numa troca de processo |
 | TLE | *Time Limit Exceeded*: veredito do juiz, passou do tempo |
 | TLS | *Transport Layer Security* |
 | TOTP | *Time-based One-Time Password*: o código de 6 dígitos do autenticador |
