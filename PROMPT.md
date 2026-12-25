@@ -131,7 +131,7 @@ O nome vem do **tema**, não da posição na pasta. Escolha um só e use-o em to
   - **Correção**: o que é correto, em uma ou duas frases. Se a correção estiver no código, aponte o arquivo do projeto que a contém e o teste que a prova (ex.: `src/main/…/Search.kt`, passo 6, teste `aCompleteSearchProvesNonExistence`). Use link relativo só para arquivos que já existem no esqueleto entregue; um arquivo que o aluno escreve num passo do GUIA ainda não existe no repositório (o link quebraria o `links.py`): dê o caminho sem link, o passo e um link para o passo do GUIA.
 
   Entram só afirmações **erradas ou desatualizadas**: fatos falsos, código que não compila ou dá resultado diferente do impresso, números que não conferem, nomes errados. Omissões e aprofundamentos continuam só na tabela "⚠️ O que as fontes erram, omitem ou desatualizaram" da teoria (§8), que segue existindo e tem a evidência. Cada linha do README tem de corresponder a uma linha da §8, e a evidência fica lá. Se nenhum erro for encontrado, a seção diz isso numa frase ("Nenhum erro encontrado nas fontes; omissões na teoria, §8"), em vez de ser apagada. Antes de registrar a página, confira-a no PDF (`pdftotext -f P -l P`).
-- **Sugestões sem código também contam.** Quando as fontes sugerem uma implementação, um experimento ou uma técnica sem mostrar o código (uma linha de tabela, um "você também poderia…", uma oferta de próximo passo), analise: se fizer sentido para o objetivo (problema real, nível sênior/staff, cabe no lab), **implemente e valide como o resto** (passo do GUIA ou bônus, com teste). Se não fizer, registre na tabela "⚠️ O que as fontes erram, omitem ou desatualizaram" por que ficou de fora.
+- **Sugestões sem código também contam.** Quando as fontes sugerem uma implementação, um experimento ou uma técnica sem mostrar o código (uma linha de tabela, um "você também poderia…", uma oferta de próximo passo), analise: se fizer sentido para o objetivo (problema real, nível sênior/staff, cabe no lab), **implemente e valide como o resto** (passo do GUIA ou bônus, com teste). Se não fizer, ponha-a na lista do que ficaria de fora ([§5](#5-regras-de-qualidade)) e espere a minha decisão; o que eu confirmar como fora vai, com o motivo, para a tabela "⚠️ O que as fontes erram, omitem ou desatualizaram".
 - **Profundidade de staff.** Além do "como": o porquê, trade-offs, quando **não** fazer, comportamento em produção, como evitar regressão numa organização grande (CI, métricas, donos, migração).
 - **Uma variável por vez.** Quando o lab compara versões (ingênua × correta, estratégia A × B), elas convivem na mesma build e se alternam em runtime (chips na tela; extra de Intent se houver teste/benchmark) ou por flag Gradle (→ `BuildConfig`) quando o problema acontece antes de qualquer tela (ex.: startup).
 
@@ -160,15 +160,17 @@ Não crie `PROMPT.md` no projeto: o prompt mora no kit.
 
 **Fase 1 — Estudo.** Leia `FONTES` inteiras. Escreva (ou revise) `01_teoria.md` e `02_perguntas_e_respostas.md`. Pesquise a documentação oficial quando as fontes forem vagas ou antigas; versões de referência no topo da teoria.
 
-**Fase 2 — Plano do laboratório.** Liste também as sugestões das fontes que vieram sem código e decida, uma a uma, se entram (§2). Decida e registre (vai para o README e a ARQUITETURA do projeto):
-- **Arquivos soltos** ([§1.3](#13-arquivos-de-código-soltos)): veredito de cada um (ponto de partida, referência ou descartado) e onde entra no lab.
+**Fase 2 — Plano do laboratório.** Liste também as sugestões das fontes que vieram sem código e avalie, uma a uma, se entram (§2). Decida e registre (vai para o README e a ARQUITETURA do projeto):
+- **Arquivos soltos** ([§1.3](#13-arquivos-de-código-soltos)): veredito de cada um (ponto de partida, referência ou descartado) e onde entra no lab. Os descartados entram também na lista do que ficaria de fora.
 - **Nome do lab** pela [§1.4](#14-nome-do-lab): pasta (`<nome-do-lab>`), app (`<AlgoLab>`, PascalCase) e **pacote** (`dev.handson.<algolab>`). Com `PROJETO`: diga qual projeto será usado e qual o pacote do lab (`<namespace>.labs.<algolab>`); `<algolab>` continua sendo o nome curto do lab.
 - **Labs** (2 a 5 features): cada um demonstra um eixo do tema. Para cada lab: o problema real, a versão ingênua, o sintoma, a ferramenta que o mostra, a correção, o teste que a valida.
 - **Instrumentos** (vêm prontos no esqueleto): o que não é o foco, mas é necessário para observar (fakes de rede/banco com contadores, diário que sobrevive ao processo, gerador de carga, painel de métricas).
 - **Você escreve** (fica no GUIA): todo o código do tema.
 - **DI**: manual (padrão) ou Koin, pela regra de `KIT/ARQUITETURA.md` §6. **Bibliotecas** do tema (catálogo do esqueleto; acrescente o que faltar com a versão estável mais recente e registre em `GOTCHAS.md` se algo morder).
 - **Passos** do GUIA (tipicamente 10 a 15, de 0 a N + bônus), cada um ligado a seções da teoria e a perguntas. Lab com tela tem, antes do bônus, o passo **"Layout responsivo e prints de tela"** ([§5](#5-regras-de-qualidade)).
-Mostre o plano em poucas linhas no chat e siga sem esperar resposta, salvo se `AJUSTES` pedir aprovação.
+- **O que ficaria de fora**: a lista numerada da [§5](#5-regras-de-qualidade), para eu decidir.
+
+Mostre o plano em poucas linhas no chat. Se a lista do que ficaria de fora tiver algum item, **espere a minha resposta** antes da fase 3. Se estiver vazia, diga isso e siga sem esperar, salvo se `AJUSTES` pedir aprovação.
 
 **Fase 3 — Solução completa, fora do projeto.** No diretório temporário da sessão (scratchpad):
 ```bash
@@ -177,7 +179,7 @@ KIT/scripts/novo_projeto.sh <scratch>/<algolab>_solucao <algolab> <AlgoLab> "<Al
 Com `PROJETO`, a solução é uma cópia dele: `rsync -a --exclude build --exclude .gradle --exclude .idea --exclude .kotlin PROJETO/ <scratch>/<algolab>_solucao/` (sem o `novo_projeto.sh`). Rode a linha de base na cópia antes de começar.
 Implemente **tudo** o que o GUIA vai pedir, passo a passo, na ordem do GUIA (o código de cada passo tem de compilar sozinho, sem depender dos passos seguintes). A cada passo: `./gradlew :app:assembleDebug :app:testDebugUnitTest`. Depois:
 - **Valide cada 💥 por mutação:** aplique o bug numa cópia, rode, e guarde a mensagem real (falha de teste, log, número). É ela que vai no GUIA.
-- **Comportamento de runtime** (processo, sistema, rede, renderização, performance): rode no emulador/aparelho (comandos em `GOTCHAS.md` e `AMBIENTE_LOCAL.md`), **um agente por vez em cada aparelho** ([§5](#5-regras-de-qualidade)), e marque com 🔬 o que foi verificado. O que não der para reproduzir vira "roteiro" com a ressalva explícita.
+- **Comportamento de runtime** (processo, sistema, rede, renderização, performance): rode no emulador/aparelho (comandos em `GOTCHAS.md` e `AMBIENTE_LOCAL.md`), **um agente por vez em cada aparelho** ([§5](#5-regras-de-qualidade)), e marque com 🔬 o que foi verificado. O que não der para reproduzir entra na lista do que ficaria de fora ([§5](#5-regras-de-qualidade)); se eu concordar, vira "roteiro" com a ressalva explícita.
 - **Arquivos que evoluem por vários passos** (o app cresce em versões: v1 simples → v2 → …): ao fim de cada passo verde, guarde uma cópia da solução (`snap/pN`). O GUIA mostra cada arquivo na versão do passo com `@@M caminho @pN@@` e o `reproduzir` lê de `--versao pN=snap/pN` (ver [`scripts/README.md`](scripts/README.md)). Versões que o usuário quer guardar viram branches sugeridas no GUIA.
 - **Testes com threads reais ou tempo real:** rode várias vezes; crie disputa artificial se o ambiente ocioso esconder o bug.
 - Anote os **números** medidos (com aparelho/API: números de emulador são só relativos).
@@ -203,7 +205,7 @@ Revise os links relativos (`../01_teoria.md#…`, `../02_perguntas_e_respostas.m
 3. Acrescente a `KIT/GOTCHAS.md` toda armadilha nova de build/teste/emulador que custou mais de uma tentativa (genérica; o que for só desta máquina vai em `KIT/AMBIENTE_LOCAL.md`).
 4. **Atualize o glossário** de `KIT/README.md` (seção "Glossário"): toda sigla que o lab usa (teoria, perguntas, GUIA, READMEs, comentários do código) e que ainda não está na tabela entra nela, na ordem alfabética, com a forma por extenso (em itálico, se for em inglês) e, quando o nome não disser o que é, o que é em poucas palavras. Uma sigla com dois sentidos no kit ganha os dois na mesma linha. O kit é um repositório git próprio: a mudança no glossário vai num commit e num PR **do kit**, separados dos do lab.
 5. **O PR que entrega o lab** (quando o usuário pedir para abri-lo) tem na descrição a seção `## Glossário`, com duas tabelas: **siglas novas** (as que o passo 4 acrescentou ao glossário do kit, com o significado) e **termos novos** (os conceitos do tema que o lab define e que um leitor de fora não conhece, com uma frase cada e o link para onde a teoria os explica). Sem sigla ou termo novo, diga isso em uma frase. O PR do kit do passo 4 cita o PR do lab, e vice-versa.
-6. Responda com: o que foi criado (com `PROJETO`: qual projeto foi usado, a linha de base e a lista de arquivos dele que foram alterados); resultado de build e testes do esqueleto e da solução (quantos testes); quantos passos o GUIA tem; o que foi verificado no emulador (🔬) e o que ficou como roteiro; as siglas acrescentadas ao glossário; o que ficou de fora e por quê.
+6. Responda com: o que foi criado (com `PROJETO`: qual projeto foi usado, a linha de base e a lista de arquivos dele que foram alterados); resultado de build e testes do esqueleto e da solução (quantos testes); quantos passos o GUIA tem; o que foi verificado no emulador (🔬) e o que ficou como roteiro; as siglas acrescentadas ao glossário; o que ficou de fora **por decisão minha**. Se nesta hora você notar algo de fora que eu não decidi, não o apresente como fato consumado: pergunte, com a lista da [§5](#5-regras-de-qualidade).
 
 ### 5. Regras de qualidade
 
@@ -212,6 +214,16 @@ Revise os links relativos (`../01_teoria.md#…`, `../02_perguntas_e_respostas.m
 - A arquitetura segue `KIT/ARQUITETURA.md`. Desvio é permitido quando o experimento exige, e então é **explicado** no `ARQUITETURA.md` do projeto ("desvios conscientes").
 - Textos em **português do Brasil**; nomes de código em inglês. Sem jargão sem explicação na primeira vez.
 - Não apague nada do usuário sem perguntar. Se substituir um arquivo existente, diga.
+- **Pergunte antes de deixar algo de fora.** Quem decide o que está fora do escopo sou eu. Enumere tudo o que você julga que deve ficar de fora e espere a minha resposta:
+
+  | # | O que ficaria de fora | Por quê | O que custa incluir | Sua recomendação |
+  |---|---|---|---|---|
+  | 1 | a mesma correção na mensagem de erro dos testes | o pedido citou só os documentos | 2 arquivos e uma rodada de testes | incluir |
+
+  - **O que entra na lista:** sugestão ou parte das fontes que você não vai usar, passo que viraria só roteiro, teste ou verificação que não vai rodar, e problema que você encontrou no caminho e não vai corrigir, inclusive um igual ao do pedido em outro arquivo.
+  - **Quando:** no plano (fase 2) e sempre que surgir um item novo, em qualquer fase, e também nas correções e nos PRs depois da entrega. Pergunte **antes** de fechar o trabalho ou abrir o PR, não no relatório final. Junte os itens numa pergunta só e, enquanto espera, adiante o que não depende da resposta.
+  - **Eu respondo pelos números** (ex.: "inclua 1 e 3"). Item sem resposta continua pendente: não o descarte nem o inclua por conta própria.
+  - **Não pergunte de novo** o que eu já decidi: a seção "Fora do escopo" da descrição, uma linha de `Ajustes:` ou uma resposta anterior.
 - **Todo projeto ignora o `.DS_Store`** (o arquivo que o Finder do macOS cria em cada pasta aberta). Os esqueletos do kit trazem a linha `.DS_Store` no `.gitignore`, e os scripts `novo_*.sh` não copiam os `.DS_Store` do kit. Se o lab ficar dentro de um repositório sem `.gitignore` na raiz, ou com um que não ignora o `.DS_Store`, crie o arquivo ou acrescente a linha, e diga isso no fechamento. Um `.DS_Store` já versionado sai do índice com `git rm --cached` (o arquivo local fica), mas só depois de perguntar.
 - **Um agente por vez em cada emulador ou telefone.** Se outro agente (ou eu) estiver executando um app no aparelho, **espere ele terminar** antes de instalar, abrir ou testar o seu. Vale para `adb install`, `am start`, `connectedAndroidTest`, macrobenchmark, captura de tela e mudança de configuração (rotação, fonte, rede).
   - **Reserve antes de usar.** A reserva é uma pasta por serial; o `mkdir` só dá certo para um agente:

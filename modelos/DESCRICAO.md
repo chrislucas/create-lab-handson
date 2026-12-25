@@ -37,4 +37,6 @@ Donald Knuth e explorar usos como solução de sudoku e outras aplicações das 
 
 ## Fora do escopo
 
+<!-- O que estiver aqui já está decidido. Para o resto que o assistente quiser deixar de fora, ele pergunta antes (PROMPT.md §5). -->
+
 <ex.: versão com cores (Algorithm C), paralelismo>
