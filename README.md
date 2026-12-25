@@ -112,6 +112,7 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | gRPC | *gRPC Remote Procedure Calls*: RPC sobre HTTP/2 com Protocol Buffers |
 | HDU | *Hangzhou Dianzi University*: juiz online |
 | HLC | *Hybrid Logical Clock*: relógio híbrido, hora física + contador lógico |
+| HPROF | *Heap Profile*: o formato de arquivo do heap dump completo da JVM e do ART, com os valores dos campos |
 | HTML | *HyperText Markup Language* |
 | HTTP | *Hypertext Transfer Protocol*: o protocolo de requisição e resposta da web |
 | HTTP, HTTPS | *HyperText Transfer Protocol* (*Secure*: sobre TLS) |
