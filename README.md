@@ -12,6 +12,7 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | Sigla | Significado |
 |---|---|
 | 2FA | *Two-Factor Authentication*: autenticação em dois fatores |
+| 2PC | *Two-Phase Commit*: protocolo que confirma uma transação em vários sistemas, com um coordenador |
 | AAR | *Android Archive*: o pacote de uma biblioteca Android (código, recursos e regras de consumo do R8) |
 | A/B | comparação de duas variantes com tudo o mais igual |
 | ABI | *Application Binary Interface*: contrato binário entre código compilado (arquitetura de CPU no Android: `arm64-v8a`, `x86_64`) |
@@ -24,6 +25,7 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | AICore | o serviço do sistema Android que guarda e executa o Gemini Nano no aparelho (modelo compartilhado entre apps, fora do APK) |
 | AIDL | *Android Interface Definition Language*: a linguagem que descreve a interface de um serviço chamado de outro processo (Binder) |
 | ANR | *Application Not Responding*: a main thread travada por tempo demais |
+| AOF | *Append Only File*: persistência do Redis que grava cada escrita num log |
 | AOSP | *Android Open Source Project* |
 | AOT | *Ahead-Of-Time*: compilado (ou cacheado) antes da execução |
 | API | *Application Programming Interface* |
@@ -45,6 +47,7 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | CAS | *Compare-And-Swap*: troca atômica que só grava se o valor ainda é o que foi lido (base do `AtomicReference` e do `MutableStateFlow.update`) |
 | CCB | Congregação Cristã no Brasil: a igreja cujo ensaio musical o lab Ensaio registra |
 | CD | *Continuous Delivery* / *Deployment*: entrega ou implantação contínua (em CI/CD) |
+| CDC | *Change Data Capture*: publicar as mudanças de um banco a partir do log de transações dele |
 | CDCL | *Conflict-Driven Clause Learning*: técnica dos solvers SAT modernos |
 | CDN | *Content Delivery Network*: rede de servidores que entrega conteúdo estático perto do usuário |
 | CEH | `CoroutineExceptionHandler`: o último recurso de uma coroutine raiz para uma exceção não tratada (registrar, mandar ao relatório de quedas); num filho comum é ignorado |
@@ -59,8 +62,10 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | CP | *Constraint Programming*: programação por restrições |
 | CPF | Cadastro de Pessoas Físicas: o documento fiscal brasileiro; dado pessoal que não pode sair na telemetria |
 | CPU, GPU | *Central* / *Graphics Processing Unit* |
+| CQRS | *Command Query Responsibility Segregation*: modelos separados para escrever e para ler |
 | CRDT | *Conflict-free Replicated Data Type*: estrutura replicada que converge sem coordenação |
 | CRLF | *Carriage Return + Line Feed*: fim de linha do Windows (`\r\n`) |
+| CRUD | *Create, Read, Update, Delete*: guardar só o estado atual e alterá-lo no lugar |
 | CSES | *Code Submission Evaluation System*: juiz online (CSES Problem Set) |
 | CSV | *Comma-Separated Values*: texto em linhas com campos separados por vírgula |
 | CV | coeficiente de variação: desvio padrão dividido pela média (o microbenchmark mostra em %) |
@@ -86,6 +91,7 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | ECN | *Explicit Congestion Notification*: aviso de congestionamento marcado nos cabeçalhos IP e TCP |
 | ECR | *Elastic Container Registry*: o registry de imagens da AWS |
 | ECS | *Elastic Container Service*: o serviço da AWS que roda contêineres sem um cluster Kubernetes |
+| EDPB | *European Data Protection Board*: comitê europeu de proteção de dados |
 | EGL | a interface entre o OpenGL ES e o sistema de janelas; o contexto EGL pertence à thread que o criou (exemplo de afinidade de thread) |
 | EOF | *End Of File*; no heredoc, o marcador que fecha o texto |
 | EPERM | *Operation not permitted*: código de erro do sistema (no Android 17, UDP sem a permissão de rede local) |
@@ -157,7 +163,7 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | LMK | *Low Memory Killer*: o mecanismo do Android que mata processos quando falta memória |
 | LRU | *Least Recently Used*: política de cache que descarta o menos usado recentemente |
 | LSM-tree | *Log-Structured Merge-tree*: estrutura de armazenamento otimizada para escrita |
-| LWW | *Last-Writer-Wins*: registrador em que a escrita com o maior carimbo vence |
+| LWW | *Last-Writer-Wins* (ou *Last-Write-Wins*): vence a escrita com o maior carimbo ou a maior versão |
 | M3 | *Material 3* (Material Design 3) |
 | MAC | *Media Access Control*: o endereço de 48 bits da interface de rede |
 | mDNS | *Multicast DNS*: resolução de nomes na rede local sem servidor DNS |
@@ -270,7 +276,7 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | VPN | *Virtual Private Network*: rede privada sobre a internet; no Android, mais uma `Network` ao lado do Wi-Fi e do celular |
 | W3C | *World Wide Web Consortium*: o órgão de padrões da web (W3C Trace Context: `traceparent`, `baggage`) |
 | WA | *Wrong Answer*: veredito do juiz, resposta errada |
-| WAL | *Write-Ahead Logging*: modo de journal do SQLite |
+| WAL | *Write-Ahead Log(ging)*: gravar a mudança num log antes de aplicá-la; modo de journal do SQLite e log de transações do Postgres |
 | WAN | *Wide Area Network*: a rede de longa distância; num roteador doméstico, o lado da internet |
 | Wasm | *WebAssembly* |
 | WCAG | *Web Content Accessibility Guidelines*: as diretrizes de acessibilidade do W3C, com critérios numerados (ex.: 2.2.2 Pausar, parar, ocultar) |
