@@ -671,3 +671,14 @@
 - **Provar que um dado NÃO está num arquivo pede controle positivo:** a mesma busca, no mesmo processo, sobre um arquivo em que ele está. O ART guarda string só-ASCII com 1 byte por caractere e as outras com 2: procure as duas formas.
 - **`collectLatest` num `StateFlow` devolve `Nothing`:** `suspend fun f() = flow.collectLatest { }` não compila (`Return type 'Nothing' needs to be specified explicitly`). Use corpo de bloco.
 - **Mutação que sobrevive é informação:** `requiredHits = 1` deixou tudo verde e revelou que o parâmetro da fonte nunca decide; apagar um `job?.cancel()` deixou tudo verde e revelou um teste que faltava. Não troque a mutação por outra antes de entender por quê.
+
+## Postgres + Kafka reais em Go (lab `system-design-workbook-2026/cap30_event_sourcing`)
+
+- **Um schema do Postgres e um tópico do Kafka por teste** deixam os pacotes do `go test` rodarem em paralelo no mesmo servidor. Trava *advisory* é global no banco: inclua `current_schema()` na chave, senão um teste trava o outro. `pg_snapshot_xmin` também é global: transações de outros testes seguram o horizonte, então espere em laço com prazo, e não afirme na primeira leitura.
+- **Muitas transações pequenas custam `fsync`:** 2.800 levaram 18 s (e 400 `TRUNCATE`, mais uns 17 s). Se o que se prova é a lógica e não o commit, rode as rodadas numa transação só, com um id por rodada: 41 s → 4,6 s no pacote.
+- **Esperar pelo estado final não prova reentrega.** O saldo já estava certo antes da queda, e o teste terminava antes de o Kafka repetir. → conte as entregas e espere a contagem.
+- **Transação aberta que pede outra conexão ao pool** (`s.DB.Exec` dentro de `tx`) trava tudo quando os pedidos simultâneos passam do tamanho do pool. Bom 💥, e fácil de escrever sem querer.
+- **Teste de passo antigo com campo zerado:** um evento montado à mão sem `SchemaVersion` quebrou quando o passo 13 passou a validá-lo. → preencha todos os campos obrigatórios desde o primeiro passo.
+- **`postgres` 18+ monta o volume em `/var/lib/postgresql`**, e não em `…/data`.
+- **`xargs -I{}` do macOS recusa comando longo** (`command line cannot be assembled, too long`). → ponha o comando num script e use `xargs -n 1 -P 3 ./script.sh`.
+- **`timeout` não existe no macOS:** sai com 127, e um laço que ignora o código parece ter rodado.
