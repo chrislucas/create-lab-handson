@@ -682,3 +682,15 @@
 - **`postgres` 18+ monta o volume em `/var/lib/postgresql`**, e não em `…/data`.
 - **`xargs -I{}` do macOS recusa comando longo** (`command line cannot be assembled, too long`). → ponha o comando num script e use `xargs -n 1 -P 3 ./script.sh`.
 - **`timeout` não existe no macOS:** sai com 127, e um laço que ignora o código parece ter rodado.
+
+## Operadores de Flow e relógio virtual na tela (lab `flow/operadores_de_flow`)
+
+- **`channelFlow` que falha descarta o que estava no buffer:** um `send` feito logo antes da exceção pode nunca chegar ao coletor, e o teste "não vê" a emissão. Para gravar o que aconteceu até a falha, anote dentro do produtor (ou trate a exceção dentro do `channelFlow`) em vez de confiar no que o coletor recebeu.
+- **Padrões do kotlinx lidos por propriedade de sistema (`kotlinx.coroutines.channels.defaultBuffer`, `kotlinx.coroutines.flow.defaultConcurrency`) são lidos uma vez por JVM**, na inicialização da classe: `System.setProperty` no teste chega tarde. → uma tarefa `Test` própria (`tasks.register<Test>`) que reaproveita `testClassesDirs`/`classpath` do `testDebugUnitTest`, com `systemProperty(...)` e `filter`, e `assumeTrue` no teste para ele se desligar na suíte comum.
+- **Medir um operador marcado *deprecated* com nível ERROR num `StateFlow`/`SharedFlow`** (`flowOn`, `conflate`, `distinctUntilChanged`, `cancellable`, em `Lint.kt`): com o receptor tipado como `StateFlow` não compila. Guarde a instância numa variável `Flow<T>` e o operador comum é chamado.
+- **Room de verdade + relógio real:** o valor do replay de um `shareIn` pode chegar ao coletor antes de o contador de assinaturas do DAO subir. Afirmar a contagem logo depois do primeiro valor dá corrida. → espere a contagem (`counter.first { it >= n }`) e, para afirmar que **não** subiu, dê um `delay` curto antes.
+- **Compose: `maxWidth` dentro do conteúdo de um `Text` num `BoxWithConstraints`** não compila (`cannot be called in this context with an implicit receiver`): o lambda do `Text` não é o escopo do `BoxWithConstraints`. → `val width = maxWidth` no começo do bloco.
+- **Emulador: o texto ao lado de um `Switch` do Compose é outro nó.** Tocar no rótulo não liga o interruptor; o dump mostra o `Switch` como `android.view.View` `checkable` sem texto. → toque no nó `checkable` (ou use `Modifier.toggleable` na linha inteira, que também ajuda a acessibilidade).
+- **Ver o `WhileSubscribed(5_000)` no emulador:** `adb shell input keyevent 3` (Home do aparelho) manda o app para segundo plano e a tela para de coletar. O "Voltar" do app tira a entrada da pilha do Navigation 3 e limpa o ViewModel: o experimento vira outro. Volte com `am start -n <pacote>/.MainActivity` ("its current task has been brought to the front").
+- **Rotação no emulador sem sensor:** `adb shell settings put system accelerometer_rotation 0` e `settings put system user_rotation 1` (0 para voltar); `dumpsys window displays | grep mCurrentRotation` confirma. A Activity é recriada (`finishDrawing of relaunch` no logcat).
+- **`guia.py reproduzir --dir-trabalho DIR`:** a pasta tem de existir (o `mkdtemp` falha com `FileNotFoundError`), e passe o caminho absoluto.
