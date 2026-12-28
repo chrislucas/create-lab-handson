@@ -731,3 +731,16 @@
 - **Roborazzi: `captureRoboImage` dentro de `testDebugUnitTest` não grava o PNG** (só em `recordRoborazziDebug`). Para depurar um layout num teste, rode `recordRoborazziDebug --tests '*Teste*'`.
 - **Compose: o primeiro quadro depois de um clique que troca de tela ainda está na animação do `NavDisplay`**: com `autoAdvance = false` e `advanceTimeByFrame()`, a tela nova ainda não tem semântica. Para afirmar "o primeiro valor composto", grave os valores num `SideEffect` e olhe o primeiro depois do clique.
 - **Vibração no emulador:** `adb shell dumpsys vibrator_manager` lista em `Recent vibrations` cada `performHapticFeedback` com o pacote, a constante (`CONFIRM` = 16) e o que tocou (`Prebaked=CLICK`). Na JVM, `CompositionLocalProvider(LocalHapticFeedback provides falso)`.
+
+## Gráficos, simulação e ataques de hash na JVM (lab `jetpack_compose/birthday-paradox`)
+
+- **`TextLayoutResult.hasVisualOverflow` pela ação `GetTextLayoutResult` acusou todo texto de uma linha** (até o "88" de um cartão; BOM 2026.12, Robolectric `NATIVE`, `mdpi`). → compare linha a linha: `didOverflowHeight || (0 until lineCount).any { isLineEllipsized(it) || getLineRight(it) - getLineLeft(it) > size.width + 1 }`.
+- **Rótulo da `NavigationBar` com três abas é cortado em 320 dp com fonte 2x.** → `Text(maxLines = 1, autoSize = TextAutoSize.StepBased(minFontSize = 7.sp, maxFontSize = 12.sp))`.
+- **Mutação que faz um laço nunca parar trava o `runTest`** (o relógio virtual avança enquanto houver tarefa): uma mutação com `SharingStarted.Eagerly` ocupou um núcleo por 5 min. → cancele o `viewModelScope` num `finally` do teste e ponha `timeout.set(Duration.ofSeconds(45))` nas tarefas `Test`, por um init script, em todo script de mutação.
+- **`testDebugUnitTest` depois de apagar os XML pode voltar do build cache em menos de 1 s,** sem executar nada. Para procurar teste instável: `:app:testDebugUnitTest --rerun --no-build-cache`.
+- **`arrayOf(enum, "texto", 1f)` numa lista de parâmetros de teste não compila** (`inferred to the intersection of ['Comparable<*>' & 'Serializable']`). → `arrayOf<Any>(…)`.
+- **`@@edit` do `guia.py`: `\x20` na substituição quebra o `re.sub`** (`bad escape \x`). Para preservar a indentação, capture-a: `^( +)trecho$` → `\1novo\n\1trecho`.
+- **`viewModelOf(::X)` do Koin 4.2 tenta resolver também o parâmetro com valor padrão** e só falha ao abrir a tela (`InstanceCreationException`). → `viewModel { X(get()) }` e um teste que cria cada ViewModel.
+- **TalkBack não se testa por `adb`:** `uiautomator dump` suspende os serviços de acessibilidade, e os toques de `adb shell input` não passam pelo filtro do TalkBack (chegam direto ao app; One UI, Android 14). → ligue por `settings put secure enabled_accessibility_services`, leia por `screencap` e faça os gestos com o dedo. Devolva os ajustes num `trap … EXIT`.
+- **CPU em segundo plano sem mexer na bateria:** campos 14 e 15 de `/proc/<pid>/stat` antes e depois. `dumpsys batterystats --reset` apaga o histórico do aparelho do usuário.
+- **Print só no tema claro esconde contraste ruim no escuro** (`tertiaryContainer` sobre um `Card`). → grave também um caso com o qualificador `night`.
