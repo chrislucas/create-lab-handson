@@ -35,6 +35,7 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | ASCII | *American Standard Code for Information Interchange* |
 | ASP.NET | *Active Server Pages .NET*: framework web da Microsoft |
 | AST | *Abstract Syntax Tree*: árvore sintática abstrata |
+| ATF | *Accessibility Test Framework*: a biblioteca do Google que analisa rótulo, alvo de toque e contraste de uma tela |
 | ATS | *App Transport Security*: a regra do iOS que bloqueia HTTP sem TLS (exceções no `Info.plist`, como `NSAllowsLocalNetworking`) |
 | AVD | *Android Virtual Device*: a configuração de um emulador |
 | BFS, DFS | *Breadth-First Search*, *Depth-First Search*: busca em largura e em profundidade |

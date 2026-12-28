@@ -744,3 +744,15 @@
 - **TalkBack não se testa por `adb`:** `uiautomator dump` suspende os serviços de acessibilidade, e os toques de `adb shell input` não passam pelo filtro do TalkBack (chegam direto ao app; One UI, Android 14). → ligue por `settings put secure enabled_accessibility_services`, leia por `screencap` e faça os gestos com o dedo. Devolva os ajustes num `trap … EXIT`.
 - **CPU em segundo plano sem mexer na bateria:** campos 14 e 15 de `/proc/<pid>/stat` antes e depois. `dumpsys batterystats --reset` apaga o histórico do aparelho do usuário.
 - **Print só no tema claro esconde contraste ruim no escuro** (`tertiaryContainer` sobre um `Card`). → grave também um caso com o qualificador `night`.
+
+## Estado salvo, `retain` e morte de processo (lab `jetpack_compose/viewmodels-savers`)
+
+- **`NavKey` `private` com `rememberNavBackStack` cai ao abrir** (`IllegalAccessException … cannot access a member of class`): o serializer é achado por reflexão. → `internal` ou pública.
+- **Reabrir com `adb shell am start -n pacote/.MainActivity` parece perder o estado:** sem `MAIN`/`LAUNCHER`, o ícone depois cria outra Activity na tarefa. → `am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n …`.
+- **`enableAccessibilityChecks()` do Compose não verifica nada no Robolectric** (só registra `Accessibility checks are currently not supported by Robolectric`). → `roborazzi-accessibility-check` com `CheckLevel.Warning` (contraste baixo é aviso, não erro) e um contraexemplo no teste. Campo de texto preenchido dá falso positivo de contraste.
+- **`settings put global always_finish_activities 1` sozinho não liga "Não manter atividades".** → ligue nas Opções do desenvolvedor, e desligue no fim.
+- **`adb install -r` com o app em segundo plano descartou o estado salvo** (emulador, API 36). Não serve para testar migração de `Saver`.
+- **O limite por linha da `CursorWindow` muda com o aparelho,** com o mesmo `config_cursorWindowSize`: emulador API 36 lê 1 MB e falha com 2; Galaxy S25 (API 37) lê 3 e falha com 4. → teste instrumentado com 8 MB, não 2.
+- **`StateRestorationTester` devolve os mesmos objetos:** valor que não cabe no Bundle passa. → escreva e leia o Bundle num `Parcel` antes de restaurar.
+- **`SnapshotStateList.removeLast()` lança `NoSuchMethodError` em teste no JDK 17.** → `removeAt(lastIndex)`.
+- **`mapSaver` grava uma lista plana `chave, valor, chave, valor…`,** e não um `Map`: um dado antigo montado à mão como `Map` dá `ClassCastException`.
