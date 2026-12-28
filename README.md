@@ -80,6 +80,7 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | DNS | *Domain Name System* |
 | DNSBL | *DNS-based Blocklist*: lista de bloqueio de endereços IP consultada por DNS |
 | DNS-SD | *DNS-Based Service Discovery*: descoberta de serviços por registros DNS (PTR, SRV, TXT) |
+| DP | *Dynamic Programming*: programação dinâmica, resolver um problema a partir de subproblemas guardados numa tabela |
 | dpi | *dots per inch*: a densidade da tela (480 dpi = `xxhdpi`, 3 px por dp) |
 | DPO | *Data Protection Officer*: o encarregado de dados pessoais (LGPD, GDPR) |
 | dp, px | *density-independent pixel* e pixel físico |
@@ -166,10 +167,12 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | LWW | *Last-Writer-Wins* (ou *Last-Write-Wins*): vence a escrita com o maior carimbo ou a maior versão |
 | M3 | *Material 3* (Material Design 3) |
 | MAC | *Media Access Control*: o endereço de 48 bits da interface de rede |
+| MD5, SHA | *Message-Digest Algorithm 5* e *Secure Hash Algorithm* (SHA-1, SHA-256): funções de hash criptográfico; MD5 e SHA-1 já têm colisões públicas |
 | mDNS | *Multicast DNS*: resolução de nomes na rede local sem servidor DNS |
 | ML Kit | *Machine Learning Kit*: biblioteca de ML do Google para apps |
 | MRV | *Minimum Remaining Values*: heurística de backtracking (escolha a variável com menos opções) |
 | ms | milissegundo |
+| NBSP | *No-Break Space*: o espaço não separável (U+00A0), igual ao comum na tela e diferente nos bytes |
 | µs | microssegundo (um milésimo de milissegundo) |
 | MTTD, MTTR | *Mean Time To Detect* e *Mean Time To Resolve*: tempo médio para detectar e para resolver um incidente |
 | MTU | *Maximum Transmission Unit*: o maior pacote que um enlace carrega sem fragmentar |
