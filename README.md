@@ -170,6 +170,7 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | ML Kit | *Machine Learning Kit*: biblioteca de ML do Google para apps |
 | MRV | *Minimum Remaining Values*: heurística de backtracking (escolha a variável com menos opções) |
 | ms | milissegundo |
+| µs | microssegundo (um milésimo de milissegundo) |
 | MTTD, MTTR | *Mean Time To Detect* e *Mean Time To Resolve*: tempo médio para detectar e para resolver um incidente |
 | MTU | *Maximum Transmission Unit*: o maior pacote que um enlace carrega sem fragmentar |
 | MVI | *Model-View-Intent* |
@@ -196,6 +197,7 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | OT | *Operational Transformation*: edição colaborativa que transforma operações concorrentes (Google Docs); alternativa aos CRDTs |
 | OTel | OpenTelemetry: padrão aberto de traces, métricas e logs |
 | p50, p90, p95, p99 | percentis: 50%, 90%, 95% ou 99% das medidas ficam abaixo deste valor |
+| P50, P90, P99 | percentis 50, 90 e 99: o valor abaixo do qual ficam 50, 90 e 99 % das medidas (o P50 é a mediana) |
 | PDF | *Portable Document Format* |
 | PEP | *Python Enhancement Proposal* |
 | PHP | *PHP: Hypertext Preprocessor*: a linguagem do app Laravel do livro de Docker |
