@@ -229,6 +229,7 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | RST | *Reset*: a flag do TCP que recusa ou derruba uma conexão |
 | RTL | *Right-To-Left*: idiomas escritos da direita para a esquerda |
 | RUM | *Real User Monitoring*: medição do desempenho na experiência real dos usuários |
+| SAM | *Single Abstract Method*: interface com um único método abstrato, que o Kotlin deixa escrever como lambda |
 | SAT | *Boolean Satisfiability*: satisfatibilidade booleana |
 | SBOM | *Software Bill of Materials*: a lista de componentes (pacotes e versões) que há dentro de um artefato |
 | SDK | *Software Development Kit* |
@@ -262,6 +263,7 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | TUI | *Text-based User Interface*: interface no terminal |
 | TUN | interface de rede virtual que entrega pacotes IP a um programa (a base do `VpnService`) |
 | TXT | registro DNS de texto livre (chave=valor); no DNS-SD, os metadados do serviço anunciado |
+| UAST | *Unified Abstract Syntax Tree*: a árvore de sintaxe que o Android Lint enxerga igual para Kotlin e Java |
 | UDP | *User Datagram Protocol* |
 | UE | União Europeia |
 | UF | Unidade da Federação: o estado brasileiro (SP, MG…) |

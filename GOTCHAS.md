@@ -756,3 +756,15 @@
 - **`StateRestorationTester` devolve os mesmos objetos:** valor que não cabe no Bundle passa. → escreva e leia o Bundle num `Parcel` antes de restaurar.
 - **`SnapshotStateList.removeLast()` lança `NoSuchMethodError` em teste no JDK 17.** → `removeAt(lastIndex)`.
 - **`mapSaver` grava uma lista plana `chave, valor, chave, valor…`,** e não um `Map`: um dado antigo montado à mão como `Map` dá `ClassCastException`.
+
+## Design system em módulos, lint próprio e testes de compilação (lab `jetpack_compose/slots_type_safe`)
+
+- **`abiValidation {}` do Kotlin 2.5 num módulo `com.android.library` com o Kotlin embutido do AGP 9.5:** `updateKotlinAbi` falha com `Cannot query the value of this provider because it has no value available` (`referenceDumpDir`). Com a pasta informada à mão, termina **verde sem gravar nada**. → teste que chama `org.jetbrains.kotlin:abi-tools-embeddable` (`AbiToolsFactory` por `ServiceLoader`) e confere que o dump não saiu vazio.
+- **`lintPublish(project(":regra"))` falha com `Found more than one jar in the 'lintPublish' configuration`:** a stdlib vem junto. → `lintPublish(project(":regra")) { isTransitive = false }`.
+- **Versão do lint = AGP + 23** (AGP 9.5.3 → lint 32.5.3).
+- **`data class` com construtor `internal` tem `copy()` público** (KT-11914; só um aviso). → `@ConsistentCopyVisibility`.
+- **`fun interface` com método `@Composable` aceita a lambda direto no argumento,** sem citar o tipo. Não serve para fechar um slot.
+- **Provar que "não compila":** compilador embutido no teste, com o plugin do Compose passado por propriedade de sistema. O compilador pode emitir mais de um erro para a mesma linha: procure a mensagem na lista.
+- **`createTempFile("cp")` lança `IllegalArgumentException`:** o prefixo precisa de 3 caracteres.
+- **`FilterChip` tem `Role.Checkbox`:** um teste de layout que procura só `Role.Button` passa com os chips espremidos. → aceite os dois papéis.
+- **`List` como parâmetro é comparada por `equals` no Kotlin 2.5.0,** apesar do que se lê sobre strong skipping: no relatório ela sai sem marca, e só o que sai `unstable` (`var`, `ArrayList`) é comparado por `===`. Meça antes de escrever na teoria.
