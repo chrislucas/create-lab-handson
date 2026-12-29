@@ -768,3 +768,20 @@
 - **`createTempFile("cp")` lança `IllegalArgumentException`:** o prefixo precisa de 3 caracteres.
 - **`FilterChip` tem `Role.Checkbox`:** um teste de layout que procura só `Role.Button` passa com os chips espremidos. → aceite os dois papéis.
 - **`List` como parâmetro é comparada por `equals` no Kotlin 2.5.0,** apesar do que se lê sobre strong skipping: no relatório ela sai sem marca, e só o que sai `unstable` (`var`, `ArrayList`) é comparado por `===`. Meça antes de escrever na teoria.
+
+## AIDL, Binder e HAL em C++ (lab `ipc_e_binder/aidl_e_ipc`)
+
+- **`RuntimeException` própria num `Stub` Java não derruba o servidor nem chega ao cliente** (API 36): só aparece no Logcat (`Uncaught remote exception!`), e o cliente lê 0 ou `null`. Um `java.lang.Error`, sim, derruba o processo (`DeadObjectException`). → meça antes de escrever na teoria.
+- **Método AIDL que o servidor não tem devolve 0 em silêncio** no Java gerado pelo SDK. Só com `--version` o compilador gera o `throw`.
+- **Forçar o Proxy na JVM:** um `IBinder by local` que devolve `null` em `queryLocalInterface`. Testa `Parcel`, IDs e exceções no Robolectric; não testa buffer, threads nem UID.
+- **O código da transação não é o ID:** o ID `= N` do `.aidl` vira `FIRST_CALL_TRANSACTION + N`; no Perfetto, o método de ID 2 aparece como `#3`.
+- **Backend NDK sem AOSP:** o Gradle só gera Java. → chame `build-tools/<versão>/aidl --lang=ndk --structured --min_sdk_version=29` por `add_custom_command` no CMake. Os cabeçalhos C++ (`binder_interface_utils.h`) não estão no NDK, e sim em `platforms/android-37.1/optional/libbinder_ndk_cpp`.
+- **`@VintfStability` num `.aidl` de app não serve:** exige o `aidl_interface` do AOSP.
+- **`ServiceSpecificException` é oculta no SDK:** o app recebe, mas não compila `catch`. → confira `error.javaClass.name`.
+- **Teste de corrida em `RemoteCallbackList` sem ouvintes passa com o defeito:** a transmissão acaba antes de a outra começar. → registre uns 20.
+- **Segundo APK com outra assinatura:** `keytool` numa tarefa `Exec` ligada a `validateSigning*`, com a chave em `build/`. Precisa de `<queries>` no manifesto, senão o `bindService` devolve `false`.
+- **`bindService` com o contexto de um `Service` e `unbindService` no `awaitClose`:** o sistema já descartou a conexão no `onDestroy`, e o processo cai com `Service not registered`, às vezes. Aparece como `DeadObjectException` em outro teste. → `context.applicationContext`.
+- **`./gradlew :a:installDebug :b:connectedDebugAndroidTest` não garante a ordem:** com `org.gradle.parallel`, o teste começou antes de o app alvo instalar. → `dependsOn(":a:installDebug")` na tarefa de teste.
+- **Trace do Binder não precisa de root:** `perfetto -o /data/misc/perfetto-traces/x.pb -t 7s --app <pacote> sched binder_driver aidl`, e a tabela `android_binder_txns` (`INCLUDE PERFETTO MODULE android.binder`).
+- **`guia.py reproduzir` não leva o `local.properties`:** todos os passos falham em segundos. → exporte `ANDROID_HOME`.
+- **`@@edit` com `-->` no texto procurado** fecha o comentário HTML antes da hora. → escreva `--\x3e` na regex.

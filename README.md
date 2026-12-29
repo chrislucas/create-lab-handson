@@ -105,6 +105,7 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | FIFO, LIFO | *First In, First Out* (fila) e *Last In, First Out* (pilha) |
 | FIN, RST | os sinais do TCP que encerram uma conexão (*finish*, fim ordenado; *reset*, fim abrupto). Conexão que some sem nenhum dos dois fica "meio aberta" |
 | FK | *Foreign Key*: chave estrangeira (coluna que aponta para a chave de outra tabela) |
+| FMQ | *Fast Message Queue*: fila em memória compartilhada usada por HALs de áudio e sensores |
 | FNV | *Fowler–Noll–Vo*: família de funções de hash (FNV-1a) |
 | FTS | *Full-Text Search*: busca textual por índice invertido (no SQLite, FTS4 e FTS5) |
 | FTS4, FTS5 | *Full-Text Search* versões 4 e 5: busca textual do SQLite (o Room gera tabelas FTS4 com `@Fts4` e FTS5 com `@Fts5`; o prefixo tem sintaxe diferente nas duas) |
@@ -118,7 +119,9 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | GMD | *Gradle Managed Device*: emulador criado e controlado pelo Gradle |
 | GPS | *Global Positioning System*: localização por satélite; nos labs, o exemplo de recurso caro que um listener esquecido mantém ligado |
 | gRPC | *gRPC Remote Procedure Calls*: RPC sobre HTTP/2 com Protocol Buffers |
+| HAL | *Hardware Abstraction Layer*: o processo do fabricante que fala com o hardware, atrás de uma interface estável |
 | HDU | *Hangzhou Dianzi University*: juiz online |
+| HIDL | *HAL Interface Definition Language*: a linguagem das HALs do Android 8 a 10, substituída pelo AIDL |
 | HLC | *Hybrid Logical Clock*: relógio híbrido, hora física + contador lógico |
 | HPROF | *Heap Profile*: o formato de arquivo do heap dump completo da JVM e do ART, com os valores dos campos |
 | HTML | *HyperText Markup Language* |
@@ -226,6 +229,7 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | RELRO | *RELocation Read-Only*: proteção do linker que torna tabelas de relocação somente leitura |
 | REST | *Representational State Transfer* |
 | RFC | *Request for Comments*: as especificações da IETF (ex.: RFC 9457, *Problem Details for HTTP APIs*) |
+| RPC | *Remote Procedure Call*: chamada de função em outro processo ou máquina |
 | RST | *Reset*: a flag do TCP que recusa ou derruba uma conexão |
 | RTL | *Right-To-Left*: idiomas escritos da direita para a esquerda |
 | RUM | *Real User Monitoring*: medição do desempenho na experiência real dos usuários |
@@ -233,8 +237,10 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | SAT | *Boolean Satisfiability*: satisfatibilidade booleana |
 | SBOM | *Software Bill of Materials*: a lista de componentes (pacotes e versões) que há dentro de um artefato |
 | SDK | *Software Development Kit* |
+| SELinux | *Security-Enhanced Linux*: política do kernel que diz que processo acessa o quê |
 | SEC | *Strong Eventual Consistency*: réplicas que receberam as mesmas atualizações estão no mesmo estado |
 | SIGINT, SIGKILL, SIGSEGV, SIGTERM | sinais POSIX: interromper (o Ctrl+C), matar o processo (não pode ser tratado), acesso inválido à memória (o crash nativo) e pedir que termine (pode ser tratado) |
+| SIGQUIT | sinal POSIX que o Android usa para pedir a pilha das threads num ANR |
 | SLAAC | *Stateless Address Autoconfiguration*: o aparelho monta o próprio endereço IPv6 a partir do prefixo anunciado pelo roteador |
 | SLI, SLO | *Service Level Indicator* (a medida, ex.: % de pagamentos concluídos) e *Service Level Objective* (a meta para ela) |
 | SNMP | *Simple Network Management Protocol*: protocolo de gerência de equipamentos de rede |
@@ -278,10 +284,12 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | UTS | *UNIX Time-sharing System*: o namespace do Linux que isola o nome da máquina (hostname) |
 | UUID | *Universally Unique Identifier*: identificador de 128 bits (o `event_id` do Sentry é um UUID sem hífens) |
 | UVa | *Universidad de Valladolid*: o juiz online UVa |
+| VINTF | *Vendor Interface*: a declaração do que o fabricante oferece e do que o framework exige, conferida no build e na atualização |
 | VLM | *Vision-Language Model*: modelo de linguagem que também recebe imagem (ex.: `qwen2.5vl`) |
 | VLSM | *Variable Length Subnet Mask*: dividir um bloco em sub-redes de tamanhos diferentes |
 | VM | *Virtual Machine* (JVM, VM do colima); nas tabelas de Android, abreviação de *ViewModel* |
 | VPN | *Virtual Private Network*: rede privada sobre a internet; no Android, mais uma `Network` ao lado do Wi-Fi e do celular |
+| VTS | *Vendor Test Suite*: os testes que verificam se uma HAL cumpre o contrato |
 | W3C | *World Wide Web Consortium*: o órgão de padrões da web (W3C Trace Context: `traceparent`, `baggage`) |
 | WA | *Wrong Answer*: veredito do juiz, resposta errada |
 | WAL | *Write-Ahead Log(ging)*: gravar a mudança num log antes de aplicá-la; modo de journal do SQLite e log de transações do Postgres |
