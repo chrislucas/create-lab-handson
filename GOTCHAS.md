@@ -147,7 +147,9 @@
 - **Mutação em `@Entity` reescreve `schemas/…/N.json`**, e desfazer o código não restaura o JSON. Restaure do snapshot e confira com `cmp`. O Room não percebe índice apagado por `DROP INDEX` ao reabrir, nem valida o nome de índices `index_*` na migração (só as colunas).
 - **`MigrationTestHelper` na JVM (AGP 9.5):** `sourceSets["test"].assets` não chega ao Robolectric (`Cannot find the schema file in the assets folder`). Funciona com os schemas nos assets de **debug**: `android.sourceSets.getByName("debug").assets.directories.add("$projectDir/schemas")`. Ao subir a versão do banco, rode `assembleDebug` antes dos testes (o `N.json` novo ainda não existe na primeira passada). `context.deleteDatabase` no `@Before`.
 - **Emulador e telefone discordam em medidas de SQLite:** o `fsync` do emulador custa ≈ 25× mais que o do S25 (domina o commit em TRUNCATE só no emulador) e a CursorWindow tem 2 MiB no emulador e no Robolectric e 4 MiB no S25. Não escreva conclusão de teoria com um aparelho só.
-- **Microbenchmark sobrescreve `/data/misc/perfetto-traces/trace_output.pb`** (caminho fixo): no S25 apagou um trace de 39 GB que já estava lá. Avise antes de rodar em aparelho de alguém.
+- **Microbenchmark e Macrobenchmark sobrescrevem `/data/misc/perfetto-traces/trace_output.pb`** (caminho fixo no `PerfettoHelper` do benchmark 1.5.0): no S25 apagou um trace de 39 GB que já estava lá. Avise antes de rodar em aparelho de alguém. No Android 17 o `adb` lê o arquivo, mas não o grava de volta (SELinux): copie antes e devolva em `/data/local/tmp`, não no caminho original.
+- **`StaleObjectException` no Macrobenchmark:** um `UiObject2` guardado fica velho entre dois `drag`. → guarde só o `visibleCenter` e use `device.swipe`.
+- **Degradê por cima do conteúdo mais caro que blur:** ler o estado do gesto num `drawWithContent` regrava o conteúdo inteiro a cada quadro. → `graphicsLayer().drawWithContent { … }.graphicsLayer()` e um teste que conta os desenhos.
 - **Perfil de trabalho:** `pm list packages` sem `--user 0` dá `SecurityException`.
 - **Linha maior que a CursorWindow derruba todo `SELECT *` da tabela** (`SQLiteBlobTooBigException: Row too big to fit into CursorWindow`), inclusive lista e detalhes de outra feature: projete sem a coluna grande.
 - **`PagingData.from(list)` sem `LoadStates` deixa a tela em `Loading`** e trava o `asSnapshot()`; passe `sourceLoadStates`.
@@ -785,3 +787,22 @@
 - **Trace do Binder não precisa de root:** `perfetto -o /data/misc/perfetto-traces/x.pb -t 7s --app <pacote> sched binder_driver aidl`, e a tabela `android_binder_txns` (`INCLUDE PERFETTO MODULE android.binder`).
 - **`guia.py reproduzir` não leva o `local.properties`:** todos os passos falham em segundos. → exporte `ANDROID_HOME`.
 - **`@@edit` com `-->` no texto procurado** fecha o comentário HTML antes da hora. → escreva `--\x3e` na regex.
+
+---
+
+## Blur progressivo, pixels e recomposições (lab `jetpack_compose/progression-blur`)
+
+- **Saber QUEM recompôs, sem tocar no código de produção:** `Composer.setTracer(CompositionTracer)` (`@OptIn(InternalComposeTracingApi::class)`) recebe o nome de cada composable que roda. O `esqueleto/` traz o `RecompositionTracer` pronto. Conte só o seu pacote e compare o mapa inteiro no `assertEquals`: a falha já diz o culpado.
+- **`animateFloatAsState(if (estado) 1f else 0f)` recompõe a cada troca de alvo:** o alvo é um valor, então o estado é lido na composição. → `Animatable` + `snapshotFlow { alvo() }.collectLatest { animateTo(it) }`, com o valor inicial lido em `Snapshot.withoutReadObservation`.
+- **Um campo de um objeto de estado recompõe quando outro campo muda:** soltar o dedo trocava o horizonte e recompunha o botão que só lia `inspectorOpen`. → `derivedStateOf { state().inspectorOpen }`.
+- **`CountCompositions` fora do conteúdo do `BoxWithConstraints` marca 0:** o conteúdo tem escopo de recomposição próprio. → ponha o contador dentro dele.
+- **Blur variável no Robolectric 4.18.1 com `sdk = 33`:** falha com `cannot swizzle value of type 'shader'`. → teste em 35 (variável), 32 (uniforme) e 30 (sem blur); a 33 fica para o emulador.
+- **Fallback de blur por cima do conteúdo nítido:** numa foto parece certo, mas num texto sem fundo a letra nítida aparece por baixo. → nítida × (1 − máscara) + desfocada × máscara, com `BlendMode.Plus` em camadas `Offscreen`.
+- **Limiar absoluto de nitidez muda com a versão da biblioteca gráfica.** → compare faixas da mesma imagem (`topo > base * 3`), e a cena precisa de detalhe fino na faixa medida.
+- **`am kill` + abrir pelo ícone "perde" o estado se o app foi aberto com `am start` e outro Intent:** o launcher cria uma segunda Activity na tarefa. → abra com `-a android.intent.action.MAIN -c android.intent.category.LAUNCHER` desde o começo.
+- **Swipe rápido por `adb` num emulador lento anda menos que o esperado:** com 6 a 8 quadros em 400 ms, 500 px moveram de 80 a 320. → para conferir a conta, use `input motionevent` com pausa entre os eventos.
+- **`connectedBenchmarkAndroidTest` desinstala o app no fim:** o próximo `am start` falha em silêncio dentro de um script. → reinstale antes de seguir.
+- **Print só no tema claro esconde texto preto no escuro:** um `Text` fora de `Surface` usa preto, e ninguém vê até abrir num telefone com tema escuro. → um `@Config(qualifiers = "w360dp-h780dp-night-xhdpi")` a mais no `ScreenshotTest`, com o tema seguindo `isSystemInDarkTheme()` (não fixe `darkTheme = false` na amostra), e **olhe** os prints.
+- **`safeDrawing` num painel preso embaixo deixa um vão no topo:** o painel soma o espaço da barra de status, longe dela. → `consumeWindowInsets(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))` antes dele.
+- **Tempo de quadro sem tocar no trace do dono do aparelho:** `cmd package compile -m speed -f`, `dumpsys gfxinfo <pkg> reset`, gesto, `dumpsys gfxinfo <pkg>`; some os `HISTOGRAM` de várias rodadas (o `framestats` só guarda 120 quadros). Mande `KEYCODE_WAKEUP` antes de cada caso: com a tela apagada, o resultado é 0 quadros, sem erro.
+- **Ensaiar o Macrobenchmark sem aparelho:** `-Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.dryRunMode.enable=true` com `suppressErrors=EMULATOR` prova o roteiro (seletores, Intent, `profileable`); não dá número.
