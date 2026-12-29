@@ -237,6 +237,7 @@ Dispatchers e relógio são **parâmetros** (com default) para que os testes os 
 | Fonte/repositório | fakes com contadores, flows | `runTest`, tempo virtual, Turbine |
 | ViewModel | eventos → estados/efeitos | `MainDispatcherRule`, Turbine |
 | Integração com Android | Worker, Room, Compose UI | Robolectric ou instrumentação, **só se o tema exigir** |
+| Orçamento de recomposições | cada interação de cada tela: gesto contínuo = 0 (`PROMPT.md` §5) | `RecompositionTracer` (no `esqueleto/`), Compose test, Robolectric |
 | Runtime real | process death, freezer, jank, memória | emulador/aparelho + `adb`/Perfetto/Layout Inspector (🔬 no GUIA) |
 
 Cada 💥 do GUIA tem um teste que **falha** com o bug e **passa** com a correção, sempre que o sintoma for testável na JVM.

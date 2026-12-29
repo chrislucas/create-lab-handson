@@ -100,6 +100,7 @@ Um `Makefile` (ou `scripts/dev.sh`) com os alvos `run`, `test`, `lint` é bem-vi
 - **Concorrência:** estado compartilhado protegido; testes com o detector de corridas da linguagem quando existir.
 - **Observabilidade mínima:** log estruturado com ID da requisição; `GET /healthz`.
 - **Código idiomático da stack:** formatador e linter padrão da linguagem passando (ver `STACKS.md`).
+- App Android com tela tem os passos "Layout responsivo e prints de tela" e "O menor número de recomposições" do `PROMPT.md` §5, marcados com `[android]`.
 - Os princípios do `PROMPT.md` §5 continuam valendo: código do GUIA que não compila é bug seu; textos em pt-BR, código em inglês; nada do usuário apagado sem perguntar.
 
 ### 6. O que muda nos documentos
