@@ -806,3 +806,21 @@
 - **`safeDrawing` num painel preso embaixo deixa um vão no topo:** o painel soma o espaço da barra de status, longe dela. → `consumeWindowInsets(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))` antes dele.
 - **Tempo de quadro sem tocar no trace do dono do aparelho:** `cmd package compile -m speed -f`, `dumpsys gfxinfo <pkg> reset`, gesto, `dumpsys gfxinfo <pkg>`; some os `HISTOGRAM` de várias rodadas (o `framestats` só guarda 120 quadros). Mande `KEYCODE_WAKEUP` antes de cada caso: com a tela apagada, o resultado é 0 quadros, sem erro.
 - **Ensaiar o Macrobenchmark sem aparelho:** `-Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.dryRunMode.enable=true` com `suppressErrors=EMULATOR` prova o roteiro (seletores, Intent, `profileable`); não dá número.
+
+---
+
+## KMP com servidor no app, rede local e ciclo de vida do iOS (lab `app-lab-ensaio-kmp`)
+
+- **Texto digitado depressa sai embaralhado no iOS:** um `TextField(value = state.x)` com `StateFlow` mostra o valor velho entre a tecla e a volta. → o campo guarda o próprio `TextFieldValue` e ignora os ecos do que mandou.
+- **`{ state().x }` ainda recompõe todo mundo:** a lambda lê o estado inteiro. Uma mudança na conexão recompôs 15 campos. → `derivedStateOf` em volta da leitura.
+- **`CIContext().createCGImage` devolve `null` no simulador sem GPU.** → `CIImage.CGImage` no QR.
+- **CIO nativo não tem TLS.** → Darwin para o backend, CIO para sockets na rede local.
+- **Servidor CIO que volta na mesma porta no iOS falha no `bind`.** → `reuseAddress = true`.
+- **Frame grande demais fecha com 1009 na JVM e 1000 no iOS.** → o teste comum afirma "fechou", não o código.
+- **"Servidor fora do ar" é uma exceção diferente em cada motor HTTP.** → traduza para uma só no cliente.
+- **`nw_listener` para anunciar Bonjour abre um segundo servidor.** → `NSNetService` com a porta que já escuta, e uma referência forte ao *delegate*.
+- **`NSURLIsExcludedFromBackupKey` some depois de uma gravação atômica:** o arquivo é outro. → marque de novo a cada gravação.
+- **Teste de geometria não enxerga dentro de `clearAndSetSemantics`:** um campo largo demais passou por ele. → só o print pega.
+- **`xcodebuild` sem `-configuration Debug` compila o framework em Release,** muito mais lento.
+- **Teclado numérico do iPhone não tem tecla de fechar.** → toque fora do campo tira o foco, e `imePadding`.
+- **Script de documentação lento: `dict.setdefault(k, f(k))` executa `f` sempre.** Aqui custou 2 min 26 s contra 0,7 s. → `if k not in d`.
