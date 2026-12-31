@@ -19,6 +19,7 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | AC | *Accepted*: veredito do juiz, resposta aceita |
 | adb | *Android Debug Bridge*: CLI que fala com emulador e aparelho |
 | AES-GCM | *Advanced Encryption Standard* em *Galois/Counter Mode*: cifra simétrica autenticada |
+| AFK | *Away From Keyboard*: o programa roda sem ninguém olhando |
 | AFN | Autômato Finito Não determinístico |
 | AGP | *Android Gradle Plugin* |
 | AGSL | *Android Graphics Shading Language*: a linguagem de shader do Skia no Android (API 33+); parecida com GLSL, mas não compatível |
@@ -58,6 +59,7 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | CIDR | *Classless Inter-Domain Routing*: endereçamento IP por prefixo (`/24`), sem classes |
 | CIO | *Coroutine-based I/O*: engine de servidor do Ktor |
 | CLI | *Command-Line Interface* |
+| CORS | *Cross-Origin Resource Sharing*: os cabeçalhos com que um servidor deixa páginas de outra origem lerem as respostas dele |
 | CMP | *Compose Multiplatform* |
 | CmRDT | *Commutative Replicated Data Type*: CRDT por operações; exige entrega exatamente uma vez e causal |
 | CP | *Constraint Programming*: programação por restrições |
@@ -171,6 +173,7 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | LWW | *Last-Writer-Wins* (ou *Last-Write-Wins*): vence a escrita com o maior carimbo ou a maior versão |
 | M3 | *Material 3* (Material Design 3) |
 | MAC | *Media Access Control*: o endereço de 48 bits da interface de rede |
+| MCP | *Model Context Protocol*: o protocolo que liga ferramentas externas a um agente |
 | MD5, SHA | *Message-Digest Algorithm 5* e *Secure Hash Algorithm* (SHA-1, SHA-256): funções de hash criptográfico; MD5 e SHA-1 já têm colisões públicas |
 | mDNS | *Multicast DNS*: resolução de nomes na rede local sem servidor DNS |
 | ML Kit | *Machine Learning Kit*: biblioteca de ML do Google para apps |
@@ -204,7 +207,7 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | OT | *Operational Transformation*: edição colaborativa que transforma operações concorrentes (Google Docs); alternativa aos CRDTs |
 | OTel | OpenTelemetry: padrão aberto de traces, métricas e logs |
 | p50, p90, p95, p99 | percentis: 50%, 90%, 95% ou 99% das medidas ficam abaixo deste valor |
-| P50, P90, P99 | percentis 50, 90 e 99: o valor abaixo do qual ficam 50, 90 e 99 % das medidas (o P50 é a mediana) |
+| P50, P90, P95, P99 | percentis 50, 90, 95 e 99: o valor abaixo do qual ficam 50, 90, 95 e 99 % das medidas (o P50 é a mediana) |
 | PDF | *Portable Document Format* |
 | PEP | *Python Enhancement Proposal* |
 | PHP | *PHP: Hypertext Preprocessor*: a linguagem do app Laravel do livro de Docker |
