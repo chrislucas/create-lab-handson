@@ -821,6 +821,10 @@
 - **`nw_listener` para anunciar Bonjour abre um segundo servidor.** → `NSNetService` com a porta que já escuta, e uma referência forte ao *delegate*.
 - **`NSURLIsExcludedFromBackupKey` some depois de uma gravação atômica:** o arquivo é outro. → marque de novo a cada gravação.
 - **Teste de geometria não enxerga dentro de `clearAndSetSemantics`:** um campo largo demais passou por ele. → só o print pega.
+- **Com o Wi-Fi fraco, o Android usa o 5G como rede padrão:** o NSD acha o host, mas o socket para `192.168.x.x` sai pela operadora e nunca abre. O emulador não mostra. → `bindProcessToNetwork(wifi)` só enquanto a conexão abre.
+- **ML Kit no release cai ao abrir a câmera, sem aviso no build:** o R8 tira o construtor dos `ComponentRegistrar`. → `-keep class * implements com.google.firebase.components.ComponentRegistrar { <init>(); }`, e abra cada tela do release.
+- **`catch (e: CancellationException) { throw e }` num laço de despedida:** o canal de um peer que já caiu lança a mesma exceção, e o servidor fica de pé. Só o alvo iOS mostrou. → `currentCoroutineContext().ensureActive()`.
+- **Câmera dentro de um formulário rolável fica espremida.** → tela cheia, com instrução, fechar e o "voltar" tratado.
 - **`xcodebuild` sem `-configuration Debug` compila o framework em Release,** muito mais lento.
 - **Teclado numérico do iPhone não tem tecla de fechar.** → toque fora do campo tira o foco, e `imePadding`.
 - **Script de documentação lento: `dict.setdefault(k, f(k))` executa `f` sempre.** Aqui custou 2 min 26 s contra 0,7 s. → `if k not in d`.
