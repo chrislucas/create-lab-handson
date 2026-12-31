@@ -828,3 +828,17 @@
 - **`xcodebuild` sem `-configuration Debug` compila o framework em Release,** muito mais lento.
 - **Teclado numérico do iPhone não tem tecla de fechar.** → toque fora do campo tira o foco, e `imePadding`.
 - **Script de documentação lento: `dict.setdefault(k, f(k))` executa `f` sempre.** Aqui custou 2 min 26 s contra 0,7 s. → `if k not in d`.
+
+## Orquestrar processos e agentes em Go (lab `IA/agentic-software-factory`)
+
+- **Teste que confere vazamento de ambiente não pode imprimir o ambiente ao falhar:** a mutação que o derrubou despejou tokens reais no terminal. → compare e mostre só os nomes (`env | cut -d= -f1`), e rode mutações com `env -i PATH=… HOME=…`.
+- **`compile: version "go1.X" does not match go tool version`:** um `go` filho herdou o `GOROOT` do `go run` que o chamou. → não repasse `GOROOT` ao comando.
+- **`exec.CommandContext` não limita quem tem neto:** o neto segura o pipe e `Wait` espera. → `Setpgid`, sinal para `-pid` e `WaitDelay`.
+- **SQLite: `busy_timeout` não salva transação que lê e depois escreve** (código 517, na hora). → `_txlock=immediate` no DSN. Uma transação que já começa por `UPDATE` não mostra o defeito: a mutação só é pega pela que lê antes.
+- **Mutação que sobrevive costuma ser teste frouxo:** portas comparadas só com a mesma variável, `-B` testado com a worktree ainda no lugar, link simbólico só para pasta. → uma mutação por afirmação do GUIA, e leia os "VIVO".
+- **`claude -p` devolve às vezes caminho absoluto**, e no macOS `/var` é link para `/private/var`. → `EvalSymlinks` dos dois lados antes de `filepath.Rel`. As negações de ferramenta vêm em `permission_denials`: sem mostrá-las, "não rodei os testes" fica sem explicação.
+- **Captura de página com SSE no Chrome headless:** `--virtual-time-budget` nunca termina, e sem ele a foto sai antes do `fetch`. → CDP por `--remote-debugging-port`, com espera (Node 20: `--experimental-websocket`).
+- **Prometheus com histórico para testar "ontem":** `promtool tsdb create-blocks-from openmetrics` antes de subir o servidor.
+- **Observar a saída de um processo pode travá-lo:** se quem lê o pipe esperar o banco, o processo para também. → fila limitada que descarta e conta, gravação em lote.
+- **Acrescentar um passo depois de apagar a solução:** os blocos do GUIA.md a reconstroem (caminho + bloco de código); confira pela contagem de testes antes de mudar algo.
+- **Lab sem `snap/pN`:** cada arquivo nasce num passo só, e o registro de experimentos aponta para funções que o passo substitui. O `reproduzir --comparar` sai limpo, e o leitor nunca volta para editar.

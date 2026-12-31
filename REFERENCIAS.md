@@ -49,6 +49,11 @@ Terceira referência de software, para **duas linguagens lado a lado**: o **Algs
 - **O lab como oráculo do juiz local** (`--raw` na CLI): `juiz.py estresse` com `lab juiz --raw -- gerar {seed}` e `lab juiz --raw -- -`.
 - **Tamanho e divisão:** 22 passos e 108 testes por linguagem, `reproduzir` 21 → 216. São ~20.000 linhas (o livro inteiro, duas vezes), divididas em `GUIA.md` (índice, progresso, passo 0, checklist final; ~150 linhas) e seis partes em `guia/`, uma por capítulo, de 2.700 a 4.400 linhas cada. É o teto para "livro inteiro × duas linguagens", não a meta de um tema normal.
 
+Quarta referência de software, para **sistemas** com processos, banco e rede: o **Agentic Factory Lab** (`IA/agentic-software-factory/`, conversa de 233 páginas com IA, Go, esqueleto do kit). Ele exemplifica melhor:
+- **Fonte e lab no mesmo experimento:** cada saída da CLI traz a linha "fonte" (o comportamento do PDF, reproduzido) e a linha "lab".
+- **Real por padrão, falso só na fronteira:** git, SQLite, processos e HTTP são de verdade nos testes; `gh` e o modelo são executáveis falsos em shell. A ARQUITETURA diz o que foi conferido contra o serviço real e o que não foi.
+- **Nenhum arquivo evolui entre os passos 1 e 16**; o 17, acrescentado depois, edita os anteriores com diffs visíveis e `@@edit`. `reproduzir` 29 → 175 testes, cópia igual à solução.
+
 Para forma e tom de UI, os labs Android acima continuam valendo.
 
 **Escada de problemas (`04_problemas.md`)**: o formato está em [`modelos/04_problemas.md`](modelos/04_problemas.md) e segue a convenção do compêndio de competição do usuário (níveis 🟢 1 → 🔴 5, problemas de Codeforces/AtCoder/CSES/SPOJ/UVa/beecrowd/LeetCode com dicas, código pronto para o juiz). Se `AMBIENTE_LOCAL.md` apontar o caminho desse compêndio, leia os documentos dele sobre o tema e linke-os na seção "Para continuar".
