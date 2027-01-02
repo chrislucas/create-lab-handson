@@ -263,7 +263,7 @@ O esqueleto traz pronto o que **não** é o tema, para o usuário gastar tempo s
 
 | Pronto no esqueleto (instrumentos) | O usuário escreve (o assunto, via GUIA) |
 |---|---|
-| Gradle, catálogo, manifesto, tema, Activity/Application | toda a lógica do tema, ViewModels, telas dos labs |
+| Gradle, catálogo, manifesto, tema, logo do lab, Activity/Application | toda a lógica do tema, ViewModels, telas dos labs |
 | navegação com placeholders, Home | as Routes que substituem os placeholders |
 | `core/ui` (LabScaffold, LogPanel, MetricTile, ChoiceRow), `ObserveAsEvents` | componentes específicos dos labs |
 | fakes que **contam** o que importa (duplicatas, requisições, perdas), diário, relógio injetável | os testes que provam cada correção |

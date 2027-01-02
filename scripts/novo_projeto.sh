@@ -94,4 +94,5 @@ if grep -rq 'labkit\|LabKit' "$DEST/app" "$DEST/settings.gradle.kts"; then
   echo "⚠️  restou 'labkit/LabKit' em:"; grep -rl 'labkit\|LabKit' "$DEST/app" "$DEST/settings.gradle.kts"
 fi
 echo "✅ projeto criado em $DEST (pacote dev.handson.$PKG, app ${NAME}App)"
+echo "   troque o ícone padrão pelo logo do lab (PROMPT.md §5) e confira: $KIT_DIR/scripts/conferir_logo.py \"$DEST\""
 echo "   valide: (cd \"$DEST\" && ./gradlew :app:assembleDebug :app:testDebugUnitTest)"
