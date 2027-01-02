@@ -842,3 +842,28 @@
 - **Observar a saída de um processo pode travá-lo:** se quem lê o pipe esperar o banco, o processo para também. → fila limitada que descarta e conta, gravação em lote.
 - **Acrescentar um passo depois de apagar a solução:** os blocos do GUIA.md a reconstroem (caminho + bloco de código); confira pela contagem de testes antes de mudar algo.
 - **Lab sem `snap/pN`:** cada arquivo nasce num passo só, e o registro de experimentos aponta para funções que o passo substitui. O `reproduzir --comparar` sai limpo, e o leitor nunca volta para editar.
+
+## Simulação multicore, geração e recomposição (lab `jetpack_compose/caminhar-da-formiga-aleatorio-na-aresta-dum-cubo`)
+
+- **`cancel()` + iniciar outro job: o `finally` do antigo escreve por cima do novo.** → número de geração conferido em toda escrita, e "reiniciar" como uma operação só.
+- **Laço de CPU sem `yield` não para no `cancel`, e o teste trava em vez de falhar.** → espere o fim com `withTimeout` e uma mensagem própria.
+- **`limitedParallelism` pode não mudar nada mensurável:** com lotes curtos e `yield`, o `Default` inteiro também serve. → teste a view com um lote que demora a ceder; sem ela, foram 0 passos.
+- **Teste de média não vê sorteio viciado em 1%.** → confira também a contagem por categoria, com tolerância em erros padrão.
+- **`derivedStateOf` que cria um objeto novo dentro de outro estado derivado recompõe com conteúdo igual.** → `structuralEqualityPolicy()` explícita.
+- **Falha de um filho do `backgroundScope` derruba o `runTest`.** Para testar um runner que falha → `SupervisorJob(backgroundScope.coroutineContext.job)`.
+- **Lista vazia antes de ler o disco vira "nenhum item" por um instante.** → `.onStart { restored.first { it } }` antes do `stateIn`.
+- **Salvar "estava rodando" depois de pausar grava sempre `false`.** → capture a lista antes da pausa.
+- **`Slider(value, onValueChange)` está depreciado no Material 3 do BOM 2026.12.** → `rememberSliderState` + `Slider(state, onValueChange)`.
+- **Mutação por texto pode acertar um comentário e "sobreviver".** → confira que o trecho trocado é código.
+- **Baseline Profile e ensaio do Macrobenchmark rodam no emulador** (`suppressErrors=EMULATOR`, `dryRunMode.enable=true`): provam o roteiro, não o desempenho.
+- **`BaselineProfileMode.Require` passa só com os perfis das bibliotecas,** mesmo que o do app não tenha sido gerado. → conte as regras do pacote do app em `baseline-prof.txt` antes de medir.
+- **Gerador de perfil que passa no tablet falha no telefone:** lá a lista rola de verdade, e o toque seguinte não abriu o item. → toque antes de rolar.
+- **Macrobenchmark aquece o telefone** (37,5 → 40,5 °C por bloco). → blocos alternados (sem, com, com, sem), filtrados por `tests_regex`, com espera até esfriar; confira `thermalThrottleSleepSeconds` no JSON.
+- **`getCpuHeadroom`/`getGpuHeadroom` (Android 16) são opcionais,** e o Galaxy S25 não os oferece (`dumpsys performance_hint`). → CPU por `Process.getElapsedCpuTime()`; GPU pela soma de `FrameMetrics.GPU_DURATION`; "sem leitura" em vez de zero.
+- **Texto que muda de número de linhas empurra os botões,** e o segundo toque cai em outro. → `minLines` ou textos da mesma altura, com teste na largura do telefone: em tela mais larga, o defeito não aparece.
+- **Roteiro de medida que não confere o que criou mede outra coisa** (pedidas 1.000, criadas 10). → leia o número na tela e recuse a medida.
+- **CPU que para de subir pode ser fila, e não folga.** → meça o trabalho feito por segundo junto com o uso.
+- **Uma lista imutável única num `StateFlow` custa o quadrado do número de itens que mudam sozinhos.** → meça com o teto, ou um `StateFlow` por item.
+- **O Mac em repouso estraga medida guiada por `adb`.** → `caffeinate -i <comando>`. O benchmark que roda no aparelho não sofre.
+- **O caminho dos resultados tem espaços** (`SM-S931B - 17`). → aspas em volta do `$(find …)`, ou o `cp` falha e a rodada seguinte apaga a anterior.
+- **Documento gerado por script: confira o tamanho no destino.** Um README ficou com 0 byte e foi dado como pronto.

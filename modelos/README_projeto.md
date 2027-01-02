@@ -4,6 +4,9 @@ O progresso (checkboxes) vive no GUIA.md; aqui só o link.
 -->
 # Projeto prático — <Tema>
 
+<!-- Lab mobile: logo próprio, ligado ao tema (PROMPT.md §5). Sem app, apague a linha. -->
+<img src="docs/logo.svg" width="96" alt="Logo: <o que o desenho mostra>">
+
 **<Algo Lab>**: <1 parágrafo: o app, os labs, o que você vai quebrar, medir e corrigir>.
 
 > Leia antes: [`../01_teoria.md`](../01_teoria.md). Treine depois: [`../02_perguntas_e_respostas.md`](../02_perguntas_e_respostas.md). Fontes: <links>.

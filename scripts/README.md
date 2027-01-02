@@ -22,6 +22,7 @@ Todos rodam a partir de qualquer diretório: os scripts acham o kit pelo própri
 | `novo_projeto.sh -h` · `novo_backend.sh -h` · `novo_software.sh -h` | argumentos, regras de nome, linguagens/stacks disponíveis, SDK, exemplos |
 | `juiz.py -h` · `juiz.py testar -h` · `juiz.py estresse -h` | os dois comandos, a pasta do problema, vereditos e as opções de cada um |
 | `guia.py -h` · `guia.py gerar -h` · `guia.py reproduzir -h` | os marcadores do modelo e as opções de cada comando |
+| `conferir_logo.py -h` | o que confere e a opção `--modulo` |
 | `limpar.py -h` | as opções, as categorias e exemplos |
 
 Os três `.sh` seguem as mesmas regras:
@@ -195,6 +196,17 @@ ANDROID_HOME=/opt/android-sdk $KIT/scripts/novo_projeto.sh /tmp/teste meulab Meu
 Validar: `(cd <destino> && ./gradlew :app:assembleDebug :app:testDebugUnitTest)`.
 
 ---
+
+## `conferir_logo.py`
+
+Diz se o app de um lab mobile tem logo próprio ([`PROMPT.md` §5](../PROMPT.md#5-regras-de-qualidade)), e não o ícone padrão do esqueleto. Só lê arquivos.
+
+```bash
+conferir_logo.py <projeto>                        # módulo app
+conferir_logo.py <projeto> --modulo androidApp    # labs cmp/kmp
+```
+
+Confere o desenho colorido e o monocromático, a ligação em `mipmap-anydpi-v26/`, as sobras `.webp` do template e o `docs/logo.svg` no `README.md`. Não julga o desenho: isso é olhar, a 48 px. Saída: `0` tudo certo · `1` falta algo, uma linha por falta · `2` pasta sem o módulo.
 
 ## `novo_backend.sh`
 
