@@ -170,6 +170,7 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | LMK | *Low Memory Killer*: o mecanismo do Android que mata processos quando falta memória |
 | LRU | *Least Recently Used*: política de cache que descarta o menos usado recentemente |
 | LSM-tree | *Log-Structured Merge-tree*: estrutura de armazenamento otimizada para escrita |
+| LUT | *Lookup Table*: tabela com respostas prontas, no lugar de um cálculo repetido |
 | LWW | *Last-Writer-Wins* (ou *Last-Write-Wins*): vence a escrita com o maior carimbo ou a maior versão |
 | M3 | *Material 3* (Material Design 3) |
 | MAC | *Media Access Control*: o endereço de 48 bits da interface de rede |
@@ -180,6 +181,7 @@ As siglas usadas no kit (prompts, modelos, gotchas, esqueletos), em ordem alfab�
 | MRV | *Minimum Remaining Values*: heurística de backtracking (escolha a variável com menos opções) |
 | ms | milissegundo |
 | NBSP | *No-Break Space*: o espaço não separável (U+00A0), igual ao comum na tela e diferente nos bytes |
+| PRNG | *Pseudorandom Number Generator*: gerador de números pseudoaleatórios |
 | µs | microssegundo (um milésimo de milissegundo) |
 | MTTD, MTTR | *Mean Time To Detect* e *Mean Time To Resolve*: tempo médio para detectar e para resolver um incidente |
 | MTU | *Maximum Transmission Unit*: o maior pacote que um enlace carrega sem fragmentar |
